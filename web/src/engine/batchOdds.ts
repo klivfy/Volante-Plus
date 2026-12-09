@@ -1,4 +1,4 @@
-import { Lottery, MAX_GAMES } from '../types/domain';
+import { GeneratedGame, Lottery, MAX_GAMES } from '../types/domain';
 import { binomial, prizeProbabilities } from './hypergeometric';
 import { isPrized, lotteryRules } from './prizeRules';
 import { optimalTrevoPairs } from './trevoCoverage';
@@ -29,6 +29,7 @@ import { optimalTrevoPairs } from './trevoCoverage';
 interface VennCell {
   mask: number;
   size: number;
+  members: number[];
 }
 
 /** Distribui as dezenas 1..N pelas células de Venn dos jogos. */
@@ -36,15 +37,17 @@ function vennCells(
   games: readonly (readonly number[])[],
   universeSize: number,
 ): VennCell[] {
-  const sizeByMask = new Map<number, number>();
+  const membersByMask = new Map<number, number[]>();
   for (let number = 1; number <= universeSize; number++) {
     let mask = 0;
     for (let gameIndex = 0; gameIndex < games.length; gameIndex++) {
       if (games[gameIndex].includes(number)) mask |= 1 << gameIndex;
     }
-    sizeByMask.set(mask, (sizeByMask.get(mask) ?? 0) + 1);
+    const members = membersByMask.get(mask) ?? [];
+    members.push(number);
+    membersByMask.set(mask, members);
   }
-  return [...sizeByMask.entries()].map(([mask, size]) => ({ mask, size }));
+  return [...membersByMask].map(([mask, members]) => ({ mask, size: members.length, members }));
 }
 
 /** Partições exatas de K dezenas sorteadas pelas células, com peso exato. */
@@ -52,7 +55,8 @@ function enumerateSplits(
   cells: readonly VennCell[],
   drawn: number,
   gamesCount: number,
-  visit: (gameHits: number[], weight: number) => void,
+  visit: (gameHits: number[], weight: number, takes: number[]) => void,
+  coefficients?: readonly number[][],
 ): void {
   const suffixCapacity = new Array<number>(cells.length + 1).fill(0);
   for (let i = cells.length - 1; i >= 0; i--) {
@@ -60,20 +64,23 @@ function enumerateSplits(
   }
 
   const hits = new Array<number>(gamesCount).fill(0);
+  const takes = new Array<number>(cells.length).fill(0);
 
   const recurse = (cellIndex: number, remaining: number, weight: number): void => {
     if (cellIndex === cells.length) {
-      if (remaining === 0) visit(hits, weight);
+      if (remaining === 0) visit(hits, weight, takes);
       return;
     }
     const { mask, size } = cells[cellIndex];
     const maxTake = Math.min(size, remaining);
     const minTake = Math.max(0, remaining - suffixCapacity[cellIndex + 1]);
     for (let take = minTake; take <= maxTake; take++) {
+      takes[cellIndex] = take;
       for (let i = 0; i < gamesCount; i++) {
         if (mask & (1 << i)) hits[i] += take;
       }
-      recurse(cellIndex + 1, remaining - take, weight * binomial(size, take));
+      const mass = coefficients?.[cellIndex][take] ?? binomial(size, take);
+      recurse(cellIndex + 1, remaining - take, weight * mass);
       for (let i = 0; i < gamesCount; i++) {
         if (mask & (1 << i)) hits[i] -= take;
       }
@@ -81,6 +88,115 @@ function enumerateSplits(
   };
 
   recurse(0, drawn, 1);
+}
+
+/** Coeficientes de ∏(1 + wᵢz) até o grau sorteado. Pesos indexados pelo rótulo - 1. */
+export function subsetMass(weights: readonly number[], drawn: number): number[] {
+  const coefficients = new Array<number>(drawn + 1).fill(0);
+  coefficients[0] = 1;
+  for (const weight of weights) {
+    for (let size = drawn; size > 0; size--) {
+      coefficients[size] += weight * coefficients[size - 1];
+    }
+  }
+  return coefficients;
+}
+
+export interface DrawWeights {
+  numbers: readonly number[];
+  trevos: readonly number[];
+}
+
+export const SINGLE_LABEL_STRESS = 0.02;
+
+/**
+ * Cobertura do evento "ao menos um prêmio". Cada resultado tem massa
+ * proporcional ao produto dos pesos dos rótulos sorteados em cada esfera.
+ * No uniforme, acumula também as interseções do evento com cada rótulo
+ * para calcular exatamente os cenários de perturbação de um rótulo por vez.
+ */
+export function evaluateBatchCoverage(
+  lottery: Lottery,
+  games: readonly GeneratedGame[],
+  weights?: DrawWeights,
+): { probability: number; coveredMass: number; totalResults: number; minimum: number; maximum: number } {
+  const rules = lotteryRules(lottery);
+  const cells = vennCells(games.map(({ numbers }) => numbers), rules.numberUniverse);
+  const numberTotal = binomial(rules.numberUniverse, rules.numbersDrawn);
+  const trevoTotal = binomial(rules.trevoUniverse, rules.trevosDrawn);
+  const numberMass = weights ? subsetMass(weights.numbers, rules.numbersDrawn)[rules.numbersDrawn] : numberTotal;
+  const coefficients = weights
+    ? cells.map(({ members }) => subsetMass(members.map((number) => weights.numbers[number - 1]), rules.numbersDrawn))
+    : undefined;
+
+  const trevoUnions = games.map(({ trevoDuplas }) => new Set((trevoDuplas ?? []).flat()));
+  const pairs: { a: number; b: number; mask: number; mass: number }[] = [];
+  for (let a = 1; a <= rules.trevoUniverse; a++) {
+    for (let b = a + 1; b <= rules.trevoUniverse; b++) {
+      let mask = 0;
+      trevoUnions.forEach((union, i) => {
+        if (union.has(a) || union.has(b)) mask |= 1 << i;
+      });
+      pairs.push({ a, b, mask, mass: weights ? weights.trevos[a - 1] * weights.trevos[b - 1] : 1 });
+    }
+  }
+  const trevoMass = pairs.length ? pairs.reduce((sum, pair) => sum + pair.mass, 0) : 1;
+  const prizeWithoutTrevos = Array.from({ length: rules.numbersDrawn + 1 }, (_, hits) =>
+    isPrized(lottery, hits, 0));
+  const prizeWithTrevos = Array.from({ length: rules.numbersDrawn + 1 }, (_, hits) =>
+    isPrized(lottery, hits, 1));
+  // -1 representa um prêmio independente dos trevos. Os outros valores
+  // identificam quais jogos exigem ao menos um trevo para premiar.
+  const coveredPairs = new Map<number, { mass: number; byTrevo: number[] }>();
+  for (let mask = -1; mask < 1 << games.length; mask++) {
+    const byTrevo = new Array<number>(rules.trevoUniverse).fill(0);
+    let mass = pairs.length === 0 && mask === -1 ? 1 : 0;
+    for (const pair of pairs) {
+      if (mask !== -1 && !(pair.mask & mask)) continue;
+      mass += pair.mass;
+      byTrevo[pair.a - 1]++;
+      byTrevo[pair.b - 1]++;
+    }
+    coveredPairs.set(mask, { mass, byTrevo });
+  }
+
+  let coveredMass = 0;
+  const jointNumbers = cells.map(() => 0);
+  const jointTrevos = new Array<number>(rules.trevoUniverse).fill(0);
+  enumerateSplits(cells, rules.numbersDrawn, games.length, (hits, mass, takes) => {
+    let mask = 0;
+    for (let i = 0; i < hits.length; i++) {
+      if (prizeWithoutTrevos[hits[i]]) {
+        mask = -1;
+        break;
+      }
+      if (prizeWithTrevos[hits[i]]) mask |= 1 << i;
+    }
+    if (mask === 0) return;
+    const covered = coveredPairs.get(mask)!;
+    const splitMass = mass * covered.mass;
+    coveredMass += splitMass;
+    if (weights) return;
+    cells.forEach(({ size }, i) => { jointNumbers[i] += splitMass * takes[i] / size; });
+    covered.byTrevo.forEach((count, i) => { jointTrevos[i] += mass * count; });
+  }, coefficients);
+
+  const probability = coveredMass / (numberMass * trevoMass);
+  let minimum = probability;
+  let maximum = probability;
+  if (!weights) {
+    const total = numberTotal * trevoTotal;
+    const addStress = (joint: number, inclusion: number): void => {
+      for (const delta of [-SINGLE_LABEL_STRESS, SINGLE_LABEL_STRESS]) {
+        const stressed = (probability + delta * joint / total) / (1 + delta * inclusion);
+        minimum = Math.min(minimum, stressed);
+        maximum = Math.max(maximum, stressed);
+      }
+    };
+    jointNumbers.forEach((joint) => addStress(joint, rules.numbersDrawn / rules.numberUniverse));
+    jointTrevos.forEach((joint) => addStress(joint, rules.trevosDrawn / rules.trevoUniverse));
+  }
+  return { probability, coveredMass, totalResults: numberTotal * trevoTotal, minimum, maximum };
 }
 
 /**

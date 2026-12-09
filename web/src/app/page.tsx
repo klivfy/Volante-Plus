@@ -27,13 +27,15 @@ import NotificationOptIn from '@/components/NotificationOptIn';
 import { trackGameGeneration, trackLotterySelection, trackBacktestDataUsage } from '@/services/analytics';
 import { reportUserError, addBreadcrumb } from '@/services/errorReporter';
 import { closureCost, generateClosure, offeredGuarantees } from '@/engine/closureDesigner';
-import { generateGames, maxDistinctGames } from '@/engine/gameGenerator';
+import { maxDistinctGames } from '@/engine/gameGenerator';
 import { BatchOdds, concreteBatchOdds, disjointBatchOdds } from '@/engine/batchOdds';
 import { bayesEvidenceFromPerformances } from '@/engine/bayesEvidence';
 import { guaranteeProbability } from '@/engine/betPlanning';
 import { numberEvidence } from '@/engine/numberEvidence';
 import { evaluatePayoutBatch } from '@/engine/payoutShare';
 import { hasTrevos, lotteryRules } from '@/engine/prizeRules';
+import { suggestCoveredBatch } from '@/engine/suggestionModel';
+import { getDraws } from '@/services/db';
 import { useNextDraw } from '@/hooks/useNextDraw';
 import { usePerformanceCache } from '@/hooks/usePerformanceCache';
 import { pageLottery, useLotteryTheme } from '@/context/LotteryThemeContext';
@@ -46,6 +48,12 @@ import { GameBatch, GameMode, GeneratedGame, Lottery, MIN_GAMES } from '@/types/
 // SSR destes painéis já renderizava vazio), só adia o JS deles.
 const EvidencePanel = dynamic(() => import('@/components/EvidencePanel'), { ssr: false });
 const PayoutSharePanel = dynamic(() => import('@/components/PayoutSharePanel'), { ssr: false });
+const coveragePercent = new Intl.NumberFormat('pt-BR', {
+  style: 'percent',
+  minimumFractionDigits: 5,
+  maximumFractionDigits: 5,
+});
+const coverageCount = new Intl.NumberFormat('pt-BR');
 
 /**
  * `idle`: performances prontas, nenhum lote gerado ainda.
@@ -79,7 +87,11 @@ export default function VolantePage() {
   const [lottery, setLottery] = useState<Lottery>(pageLottery(themeLottery));
   const [generating, setGenerating] = useState(false);
   const [batchCount, setBatchCount] = useState<number>(MIN_GAMES);
-  const [generatedBatch, setGeneratedBatch] = useState<GameBatch | null>(null);
+  const [generated, setGenerated] = useState<{
+    batch: GameBatch;
+    coverage?: ReturnType<typeof suggestCoveredBatch>['coverage'];
+  } | null>(null);
+  const generatedBatch = generated?.batch ?? null;
   const [toast, setToast] = useState<string | null>(null);
   // Apostas no concurso, informadas manualmente: sem elas o efeito do
   // rateio não é calculável — a API pública não expõe a arrecadação do
@@ -133,7 +145,7 @@ export default function VolantePage() {
   const [trackedLottery, setTrackedLottery] = useState(lottery);
   if (lottery !== trackedLottery) {
     setTrackedLottery(lottery);
-    setGeneratedBatch(null);
+    setGenerated(null);
     setPool([]);
     setGuarantee(offeredGuarantees(lottery)[offeredGuarantees(lottery).length - 1] ?? 4);
   }
@@ -157,7 +169,7 @@ export default function VolantePage() {
   // não cobre o pedido, `generateGames` devolve menos jogos — avisamos antes de
   // clicar, em vez de deixar o usuário descobrir pelo lote menor.
   const gamesAvailable =
-    performances.length > 0
+    source === 'manual' && performances.length > 0
       ? maxDistinctGames(lottery, new Set(performances.map(({ number }) => number)).size)
       : batchCount;
   const batchLimited = !loading && batchCount > gamesAvailable;
@@ -214,14 +226,16 @@ export default function VolantePage() {
         lottery: lottery.toString(),
         dataSource: source === 'manual' ? 'manual' : source === 'auto' ? 'auto' : 'worker-computed',
       });
-      const batch = closureMode
-        ? generateClosure(lottery, pool, guarantee)
-        : generateGames(lottery, batchCount, performances, { trevoPerformances });
+      const result = closureMode
+        ? { batch: generateClosure(lottery, pool, guarantee) }
+        : suggestCoveredBatch(lottery, batchCount, await getDraws(lottery), {
+          manual: source === 'manual' ? { numbers: performances, trevos: trevoPerformances } : undefined,
+        });
       trackGameGeneration({
         lottery: lottery.toString(),
-        batchSize: batch.games.length,
+        batchSize: result.batch.games.length,
       });
-      setGeneratedBatch(batch);
+      setGenerated(result);
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : t('volante.generateError');
       reportUserError(err instanceof Error ? err : new Error(errorMsg), {
@@ -296,7 +310,7 @@ export default function VolantePage() {
               value={mode}
               onChange={(next: GameMode) => {
                 setMode(next);
-                setGeneratedBatch(null);
+                setGenerated(null);
               }}
               disabled={isBusy}
               ariaLabel={t('volante.modeLabel')}
@@ -425,6 +439,39 @@ export default function VolantePage() {
             odds={batchOddsView.odds}
             scope={batchOddsView.scope}
           />
+        )}
+
+        {generated?.coverage && (
+          <Alert severity="info" icon={false}>
+            <Stack spacing={0.5}>
+              <Typography variant="subtitle2" component="h2">{t('coverage.title')}</Typography>
+              <Typography variant="body2">
+                {t('coverage.count', {
+                  covered: coverageCount.format(generated.coverage.favorableResults),
+                  total: coverageCount.format(generated.coverage.totalResults),
+                })}
+              </Typography>
+              <Typography variant="body2">
+                {t('coverage.range', {
+                  minimum: coveragePercent.format(generated.coverage.minimum),
+                  maximum: coveragePercent.format(generated.coverage.maximum),
+                })}
+              </Typography>
+              {generated.coverage.mildHistoryProbability !== undefined &&
+                generated.coverage.fullHistoryProbability !== undefined && (
+                <Typography variant="body2">
+                  {t('coverage.historyScenarios', {
+                    mild: coveragePercent.format(generated.coverage.mildHistoryProbability),
+                    full: coveragePercent.format(generated.coverage.fullHistoryProbability),
+                  })}
+                </Typography>
+              )}
+              <Typography variant="body2">
+                {t(generated.coverage.manualPreference ? 'coverage.historyManual' :
+                  generated.coverage.historyEnabled ? 'coverage.historyEnabled' : 'coverage.historyDisabled')}
+              </Typography>
+            </Stack>
+          </Alert>
         )}
 
         {generatedBatch && (

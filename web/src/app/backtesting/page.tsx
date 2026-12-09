@@ -37,6 +37,7 @@ const percentFormatter = new Intl.NumberFormat('pt-BR', {
 });
 
 const decimalFormatter = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
+const evidenceFormatter = new Intl.NumberFormat('pt-BR', { maximumSignificantDigits: 4 });
 
 interface TrendProps {
   observed: number;
@@ -324,6 +325,39 @@ export default function BacktestingPage() {
               </Table>
             </TableContainer>
 
+            <TableContainer component={Card} variant="outlined">
+              <Table size="small" aria-label={t('coverage.validationTitle')}>
+                <TableBody>
+                  <TableRow>
+                    <TableCell component="th" scope="row">{t('coverage.validationTitle')}</TableCell>
+                    <TableCell align="right">
+                      {t('coverage.validationContests', { count: report.coverageValidation.contests })}
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell component="th" scope="row">{t('coverage.validationComparison')}</TableCell>
+                    <TableCell align="right">
+                      {t('coverage.validationComparisonValue', {
+                        historical: report.coverageValidation.historicalPrizes,
+                        uniform: report.coverageValidation.uniformPrizes,
+                      })}
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell component="th" scope="row">{t('coverage.validationEvidence')}</TableCell>
+                    <TableCell align="right">
+                      {t('coverage.validationEvidenceValue', {
+                        p: evidenceFormatter.format(report.coverageValidation.pairedPValue),
+                        gain: evidenceFormatter.format(report.coverageValidation.meanLogGain),
+                      })}
+                    </TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </TableContainer>
+            <Typography variant="caption" color="text.secondary">
+              {t('coverage.validationNote')}
+            </Typography>
             <Typography variant="caption" color="text.secondary">
               {t('backtesting.footnote')}
             </Typography>

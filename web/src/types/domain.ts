@@ -100,6 +100,19 @@ export interface BacktestReport {
   hitDistribution: Record<number, number>;
   performances: NumberPerformance[];
   trevoPerformances: NumberPerformance[];
+  coverageValidation: CoverageValidation;
+}
+
+/** Comparação pareada por concurso, com o mesmo número de apostas por método. */
+export interface CoverageValidation {
+  contests: number;
+  historicalPrizes: number;
+  uniformPrizes: number;
+  historicalOnly: number;
+  uniformOnly: number;
+  pairedPValue: number;
+  meanLogGain: number;
+  historyEnabled: boolean;
 }
 
 /**

@@ -15,6 +15,7 @@ import { generateGames } from './gameGenerator';
 import { expectedNumberHits } from './hypergeometric';
 import { classifyHits, hasTrevos } from './prizeRules';
 import { createSeededRandom, defaultRandom, RandomSource } from './random';
+import { validateCoverageHistory } from './suggestionModel';
 
 /**
  * Motor de backtesting: isola o histórico pela data de corte, mede o
@@ -207,5 +208,6 @@ export function runBacktest(
     hitDistribution,
     performances,
     trevoPerformances,
+    coverageValidation: validateCoverageHistory(lottery, gamesPerContest, trainingDraws, validationDraws, trevoStrategy),
   };
 }

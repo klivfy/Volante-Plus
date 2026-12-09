@@ -24,6 +24,16 @@ function report(requestId: number | null, lottery: Lottery = Lottery.MEGA_SENA):
       hitDistribution: {},
       performances: [],
       trevoPerformances: [],
+      coverageValidation: {
+        contests: 1,
+        historicalPrizes: 0,
+        uniformPrizes: 0,
+        historicalOnly: 0,
+        uniformOnly: 0,
+        pairedPValue: 1,
+        meanLogGain: 0,
+        historyEnabled: false,
+      },
     },
   };
 }

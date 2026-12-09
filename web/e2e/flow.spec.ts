@@ -24,6 +24,19 @@ test('fluxo completo: abrir página → selecionar loteria → gerar jogos → v
   await expect(page.getByText('Jogo 04')).toBeVisible();
   await expect(batchOdds.getByText(/Lote em tela/)).toBeVisible();
   await expect(batchOdds.getByText('32,99%', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cobertura e análise de sensibilidade' })).toBeVisible();
+  await expect(page.getByText(/78\.632\.720 de 238\.360\.500 resultados possíveis/)).toBeVisible();
+});
+
+test('backtesting exibe o comparativo temporal de cobertura', async ({ page }) => {
+  await page.goto('/backtesting');
+  await page.getByRole('button', { name: '+Milionária' }).click();
+  await page.getByLabel('Data de corte').fill('2026-07-01');
+  await page.getByRole('button', { name: 'Executar backtest' }).click();
+
+  const comparison = page.getByRole('table', { name: 'Validação temporal de cobertura' });
+  await expect(comparison).toBeVisible({ timeout: 15_000 });
+  await expect(comparison.getByText(/Histórico \d+ · uniforme \d+/)).toBeVisible();
 });
 
 test('rateio do prêmio só aparece quando o número de apostas é informado', async ({ page }) => {
