@@ -1,0 +1,263 @@
+{
+  "protocolo": "v1",
+  "alfa_por_confirmacao": 0.005555555555555556,
+  "controles": {
+    "paineis_nulos": 64,
+    "sementes_com_alerta": [
+      20261213,
+      20261272
+    ],
+    "positivo": {
+      "megasena_par": {
+        "n": 500,
+        "observados": 163,
+        "esperados": 4.237288135593221,
+        "p": 5.160611338328892e-204,
+        "alerta": true,
+        "par": [
+          1,
+          2
+        ],
+        "candidatos": 1770,
+        "n_selecao": 500,
+        "observados_selecao": 211,
+        "p_ingenuo": 1.5463500734228818e-292
+      },
+      "megasena_repeticao": {
+        "n": 499,
+        "observados": 354,
+        "esperados": 241.57367819820524,
+        "p": 1.590592879121375e-24,
+        "alerta": true
+      },
+      "quina_par": {
+        "n": 500,
+        "observados": 174,
+        "esperados": 1.5822784810126582,
+        "p": 3.177133186089347e-297,
+        "alerta": true,
+        "par": [
+          1,
+          2
+        ],
+        "candidatos": 3160,
+        "n_selecao": 500,
+        "observados_selecao": 141,
+        "p_ingenuo": 6.570528951699243e-226
+      },
+      "quina_repeticao": {
+        "n": 499,
+        "observados": 296,
+        "esperados": 140.74584534386335,
+        "p": 1.6194656847469786e-47,
+        "alerta": true
+      },
+      "maismilionaria_par": {
+        "n": 500,
+        "observados": 207,
+        "esperados": 6.122448979591836,
+        "p": 3.1066161321569126e-252,
+        "alerta": true,
+        "par": [
+          1,
+          2
+        ],
+        "candidatos": 1225,
+        "n_selecao": 500,
+        "observados_selecao": 209,
+        "p_ingenuo": 9.39322189847184e-256
+      },
+      "maismilionaria_repeticao": {
+        "n": 499,
+        "observados": 390,
+        "esperados": 277.33154310382804,
+        "p": 4.7529263773020384e-26,
+        "alerta": true
+      },
+      "trevos_par": {
+        "n": 500,
+        "observados": 227,
+        "esperados": 33.333333333333336,
+        "p": 1.0837616349697878e-127,
+        "alerta": true,
+        "par": [
+          1,
+          2
+        ],
+        "candidatos": 15,
+        "n_selecao": 500,
+        "observados_selecao": 219,
+        "p_ingenuo": 2.8492096436275077e-119
+      },
+      "trevos_repeticao": {
+        "n": 499,
+        "observados": 394,
+        "esperados": 299.4,
+        "p": 1.477872999032253e-19,
+        "alerta": true
+      },
+      "associacao_urnas": {
+        "dezena": 1,
+        "dupla": [
+          1,
+          2
+        ],
+        "candidatos": 750,
+        "observados_selecao": 208,
+        "n": 500,
+        "observados": 215,
+        "total_dezena": 250,
+        "total_dupla": 227,
+        "esperados": 113.5,
+        "razao_de_chances": 121.83333333333333,
+        "p": 4.593503487926186e-86,
+        "alerta": true
+      }
+    },
+    "aprovado": true
+  },
+  "fontes": {
+    "megasena": {
+      "sha256": "c8ba05bd22ce09028caa2f797b58eacbb07dc53961ad9b42374b444ce6d930ee",
+      "concursos": [
+        1,
+        3063
+      ],
+      "ultimo_dia": "2026-09-27",
+      "primeiro_da_confirmacao": 1532
+    },
+    "quina": {
+      "sha256": "d39b2497f83aa87352d063841bb99f390d6b274952739e37eb7abdaeab14e76e",
+      "concursos": [
+        1,
+        7149
+      ],
+      "ultimo_dia": "2026-10-22",
+      "primeiro_da_confirmacao": 3575
+    },
+    "maismilionaria": {
+      "sha256": "06b51bbef42e3c77de6c37b5fd25d289e13337807e0d91735b75463538ca52c6",
+      "concursos": [
+        1,
+        393
+      ],
+      "ultimo_dia": "2026-09-27",
+      "primeiro_da_confirmacao": 197
+    }
+  },
+  "confirmacoes": {
+    "megasena_par": {
+      "n": 1532,
+      "observados": 9,
+      "esperados": 12.983050847457626,
+      "p": 0.9004381543308395,
+      "alerta": false,
+      "par": [
+        5,
+        33
+      ],
+      "candidatos": 1770,
+      "n_selecao": 1531,
+      "observados_selecao": 30,
+      "p_ingenuo": 3.332903761632249e-05,
+      "minimo_observado": 24,
+      "poder_com_excesso_20": 0.02775977340178217
+    },
+    "megasena_repeticao": {
+      "n": 1531,
+      "observados": 731,
+      "esperados": 741.1809645720485,
+      "p": 0.7074720989976764,
+      "alerta": false
+    },
+    "quina_par": {
+      "n": 3575,
+      "observados": 9,
+      "esperados": 11.313291139240507,
+      "p": 0.7950766382294469,
+      "alerta": false,
+      "par": [
+        11,
+        29
+      ],
+      "candidatos": 3160,
+      "n_selecao": 3574,
+      "observados_selecao": 25,
+      "p_ingenuo": 0.00029014882230785186,
+      "minimo_observado": 22,
+      "poder_com_excesso_20": 0.021366666377714595
+    },
+    "quina_repeticao": {
+      "n": 3574,
+      "observados": 1007,
+      "esperados": 1008.0674373927206,
+      "p": 0.5221580165825399,
+      "alerta": false
+    },
+    "maismilionaria_par": {
+      "n": 197,
+      "observados": 3,
+      "esperados": 2.4122448979591837,
+      "p": 0.43414833772373296,
+      "alerta": false,
+      "par": [
+        21,
+        22
+      ],
+      "candidatos": 1225,
+      "n_selecao": 196,
+      "observados_selecao": 10,
+      "p_ingenuo": 0.0001759747715382692,
+      "minimo_observado": 8,
+      "poder_com_excesso_20": 0.009225362099945626
+    },
+    "maismilionaria_repeticao": {
+      "n": 196,
+      "observados": 108,
+      "esperados": 108.9318285538082,
+      "p": 0.5825071179499073,
+      "alerta": false
+    },
+    "trevos_par": {
+      "n": 197,
+      "observados": 13,
+      "esperados": 13.133333333333333,
+      "p": 0.5557528936976104,
+      "alerta": false,
+      "par": [
+        2,
+        5
+      ],
+      "candidatos": 15,
+      "n_selecao": 196,
+      "observados_selecao": 18,
+      "p_ingenuo": 0.10561215130364171,
+      "minimo_observado": 24,
+      "poder_com_excesso_20": 0.02619167900676128
+    },
+    "trevos_repeticao": {
+      "n": 196,
+      "observados": 112,
+      "esperados": 117.6,
+      "p": 0.8133638855544122,
+      "alerta": false
+    },
+    "associacao_urnas": {
+      "dezena": 21,
+      "dupla": [
+        3,
+        6
+      ],
+      "candidatos": 750,
+      "observados_selecao": 6,
+      "n": 197,
+      "observados": 0,
+      "total_dezena": 25,
+      "total_dupla": 12,
+      "esperados": 1.5228426395939085,
+      "razao_de_chances": 0.0,
+      "p": 1.0,
+      "alerta": false
+    }
+  }
+}

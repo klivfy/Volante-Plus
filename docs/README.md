@@ -12,6 +12,11 @@ Hilt/Koin). Este documento cobre o app Android — para web e desktop, ver
 > Multiplatform `shared/` — compartilhados com o app desktop (`desktop/`,
 > ver `docs/DESKTOP.md`). Os caminhos abaixo foram atualizados de acordo.
 
+## Estudos sobre as sugestões e os sorteios
+
+- [Cobertura máxima por concurso e orçamento](estudos/cobertura/estudo.md)
+- [Verificação de pares, repetição entre concursos e associação entre urnas](estudos/verificacao/resultado.md)
+
 ## Gerador de Jogos
 
 `domain/generator/GameGenerator.kt` concentra toda a geração de jogos simples.
