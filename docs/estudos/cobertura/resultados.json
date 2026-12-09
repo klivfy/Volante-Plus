@@ -1,0 +1,2722 @@
+[
+  {
+    "modalidade": "megasena",
+    "jogos": 1,
+    "custo_referencia_brl": 6,
+    "sorteios_possiveis": 50063860,
+    "sorteios_com_premio": 21790,
+    "chance_algum_premio": 0.00043524410622752623,
+    "sorteios_com_premio_principal": 1,
+    "chance_premio_principal": 1.997448858318156e-08,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          6,
+          29,
+          32,
+          38,
+          49,
+          54
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "megasena",
+    "jogos": 2,
+    "custo_referencia_brl": 12,
+    "sorteios_possiveis": 50063860,
+    "sorteios_com_premio": 43580,
+    "chance_algum_premio": 0.0008704882124550525,
+    "sorteios_com_premio_principal": 2,
+    "chance_premio_principal": 3.994897716636312e-08,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          6,
+          29,
+          32,
+          38,
+          49,
+          54
+        ]
+      },
+      {
+        "dezenas": [
+          25,
+          30,
+          33,
+          36,
+          55,
+          57
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "megasena",
+    "jogos": 3,
+    "custo_referencia_brl": 18,
+    "sorteios_possiveis": 50063860,
+    "sorteios_com_premio": 65370,
+    "chance_algum_premio": 0.0013057323186825786,
+    "sorteios_com_premio_principal": 3,
+    "chance_premio_principal": 5.992346574954468e-08,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          6,
+          29,
+          32,
+          38,
+          49,
+          54
+        ]
+      },
+      {
+        "dezenas": [
+          25,
+          30,
+          33,
+          36,
+          55,
+          57
+        ]
+      },
+      {
+        "dezenas": [
+          1,
+          7,
+          10,
+          43,
+          56,
+          58
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "megasena",
+    "jogos": 4,
+    "custo_referencia_brl": 24,
+    "sorteios_possiveis": 50063860,
+    "sorteios_com_premio": 87160,
+    "chance_algum_premio": 0.001740976424910105,
+    "sorteios_com_premio_principal": 4,
+    "chance_premio_principal": 7.989795433272624e-08,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          6,
+          29,
+          32,
+          38,
+          49,
+          54
+        ]
+      },
+      {
+        "dezenas": [
+          25,
+          30,
+          33,
+          36,
+          55,
+          57
+        ]
+      },
+      {
+        "dezenas": [
+          1,
+          7,
+          10,
+          43,
+          56,
+          58
+        ]
+      },
+      {
+        "dezenas": [
+          4,
+          20,
+          23,
+          42,
+          53,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "megasena",
+    "jogos": 5,
+    "custo_referencia_brl": 30,
+    "sorteios_possiveis": 50063860,
+    "sorteios_com_premio": 108950,
+    "chance_algum_premio": 0.002176220531137631,
+    "sorteios_com_premio_principal": 5,
+    "chance_premio_principal": 9.98724429159078e-08,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          6,
+          29,
+          32,
+          38,
+          49,
+          54
+        ]
+      },
+      {
+        "dezenas": [
+          25,
+          30,
+          33,
+          36,
+          55,
+          57
+        ]
+      },
+      {
+        "dezenas": [
+          1,
+          7,
+          10,
+          43,
+          56,
+          58
+        ]
+      },
+      {
+        "dezenas": [
+          4,
+          20,
+          23,
+          42,
+          53,
+          60
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          8,
+          9,
+          21,
+          31,
+          34
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "megasena",
+    "jogos": 6,
+    "custo_referencia_brl": 36,
+    "sorteios_possiveis": 50063860,
+    "sorteios_com_premio": 130740,
+    "chance_algum_premio": 0.002611464637365157,
+    "sorteios_com_premio_principal": 6,
+    "chance_premio_principal": 1.1984693149908935e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          6,
+          29,
+          32,
+          38,
+          49,
+          54
+        ]
+      },
+      {
+        "dezenas": [
+          25,
+          30,
+          33,
+          36,
+          55,
+          57
+        ]
+      },
+      {
+        "dezenas": [
+          1,
+          7,
+          10,
+          43,
+          56,
+          58
+        ]
+      },
+      {
+        "dezenas": [
+          4,
+          20,
+          23,
+          42,
+          53,
+          60
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          8,
+          9,
+          21,
+          31,
+          34
+        ]
+      },
+      {
+        "dezenas": [
+          3,
+          14,
+          26,
+          37,
+          39,
+          52
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "megasena",
+    "jogos": 7,
+    "custo_referencia_brl": 42,
+    "sorteios_possiveis": 50063860,
+    "sorteios_com_premio": 152530,
+    "chance_algum_premio": 0.0030467087435926835,
+    "sorteios_com_premio_principal": 7,
+    "chance_premio_principal": 1.3982142008227091e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          6,
+          29,
+          32,
+          38,
+          49,
+          54
+        ]
+      },
+      {
+        "dezenas": [
+          25,
+          30,
+          33,
+          36,
+          55,
+          57
+        ]
+      },
+      {
+        "dezenas": [
+          1,
+          7,
+          10,
+          43,
+          56,
+          58
+        ]
+      },
+      {
+        "dezenas": [
+          4,
+          20,
+          23,
+          42,
+          53,
+          60
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          8,
+          9,
+          21,
+          31,
+          34
+        ]
+      },
+      {
+        "dezenas": [
+          3,
+          14,
+          26,
+          37,
+          39,
+          52
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          12,
+          15,
+          17,
+          28,
+          45
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "megasena",
+    "jogos": 8,
+    "custo_referencia_brl": 48,
+    "sorteios_possiveis": 50063860,
+    "sorteios_com_premio": 174320,
+    "chance_algum_premio": 0.00348195284982021,
+    "sorteios_com_premio_principal": 8,
+    "chance_premio_principal": 1.5979590866545248e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          6,
+          29,
+          32,
+          38,
+          49,
+          54
+        ]
+      },
+      {
+        "dezenas": [
+          25,
+          30,
+          33,
+          36,
+          55,
+          57
+        ]
+      },
+      {
+        "dezenas": [
+          1,
+          7,
+          10,
+          43,
+          56,
+          58
+        ]
+      },
+      {
+        "dezenas": [
+          4,
+          20,
+          23,
+          42,
+          53,
+          60
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          8,
+          9,
+          21,
+          31,
+          34
+        ]
+      },
+      {
+        "dezenas": [
+          3,
+          14,
+          26,
+          37,
+          39,
+          52
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          12,
+          15,
+          17,
+          28,
+          45
+        ]
+      },
+      {
+        "dezenas": [
+          2,
+          13,
+          16,
+          22,
+          44,
+          47
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "megasena",
+    "jogos": 9,
+    "custo_referencia_brl": 54,
+    "sorteios_possiveis": 50063860,
+    "sorteios_com_premio": 196110,
+    "chance_algum_premio": 0.003917196956047736,
+    "sorteios_com_premio_principal": 9,
+    "chance_premio_principal": 1.7977039724863404e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          6,
+          29,
+          32,
+          38,
+          49,
+          54
+        ]
+      },
+      {
+        "dezenas": [
+          25,
+          30,
+          33,
+          36,
+          55,
+          57
+        ]
+      },
+      {
+        "dezenas": [
+          1,
+          7,
+          10,
+          43,
+          56,
+          58
+        ]
+      },
+      {
+        "dezenas": [
+          4,
+          20,
+          23,
+          42,
+          53,
+          60
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          8,
+          9,
+          21,
+          31,
+          34
+        ]
+      },
+      {
+        "dezenas": [
+          3,
+          14,
+          26,
+          37,
+          39,
+          52
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          12,
+          15,
+          17,
+          28,
+          45
+        ]
+      },
+      {
+        "dezenas": [
+          2,
+          13,
+          16,
+          22,
+          44,
+          47
+        ]
+      },
+      {
+        "dezenas": [
+          18,
+          35,
+          40,
+          41,
+          48,
+          51
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "megasena",
+    "jogos": 10,
+    "custo_referencia_brl": 60,
+    "sorteios_possiveis": 50063860,
+    "sorteios_com_premio": 217900,
+    "chance_algum_premio": 0.004352441062275262,
+    "sorteios_com_premio_principal": 10,
+    "chance_premio_principal": 1.997448858318156e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          6,
+          29,
+          32,
+          38,
+          49,
+          54
+        ]
+      },
+      {
+        "dezenas": [
+          25,
+          30,
+          33,
+          36,
+          55,
+          57
+        ]
+      },
+      {
+        "dezenas": [
+          1,
+          7,
+          10,
+          43,
+          56,
+          58
+        ]
+      },
+      {
+        "dezenas": [
+          4,
+          20,
+          23,
+          42,
+          53,
+          60
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          8,
+          9,
+          21,
+          31,
+          34
+        ]
+      },
+      {
+        "dezenas": [
+          3,
+          14,
+          26,
+          37,
+          39,
+          52
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          12,
+          15,
+          17,
+          28,
+          45
+        ]
+      },
+      {
+        "dezenas": [
+          2,
+          13,
+          16,
+          22,
+          44,
+          47
+        ]
+      },
+      {
+        "dezenas": [
+          18,
+          35,
+          40,
+          41,
+          48,
+          51
+        ]
+      },
+      {
+        "dezenas": [
+          19,
+          24,
+          27,
+          46,
+          50,
+          59
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "quina",
+    "jogos": 1,
+    "custo_referencia_brl": 3,
+    "sorteios_possiveis": 24040016,
+    "sorteios_com_premio": 703376,
+    "chance_algum_premio": 0.029258549578336387,
+    "sorteios_com_premio_principal": 1,
+    "chance_premio_principal": 4.159731008498497e-08,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          2,
+          45,
+          49,
+          60,
+          62
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "quina",
+    "jogos": 2,
+    "custo_referencia_brl": 6,
+    "sorteios_possiveis": 24040016,
+    "sorteios_com_premio": 1399552,
+    "chance_algum_premio": 0.05821759852406088,
+    "sorteios_com_premio_principal": 2,
+    "chance_premio_principal": 8.319462016996994e-08,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          2,
+          45,
+          49,
+          60,
+          62
+        ]
+      },
+      {
+        "dezenas": [
+          15,
+          23,
+          66,
+          68,
+          73
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "quina",
+    "jogos": 3,
+    "custo_referencia_brl": 9,
+    "sorteios_possiveis": 24040016,
+    "sorteios_com_premio": 2088528,
+    "chance_algum_premio": 0.08687714683717349,
+    "sorteios_com_premio_principal": 3,
+    "chance_premio_principal": 1.247919302549549e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          2,
+          45,
+          49,
+          60,
+          62
+        ]
+      },
+      {
+        "dezenas": [
+          15,
+          23,
+          66,
+          68,
+          73
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          51,
+          56,
+          69,
+          76
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "quina",
+    "jogos": 4,
+    "custo_referencia_brl": 12,
+    "sorteios_possiveis": 24040016,
+    "sorteios_com_premio": 2770304,
+    "chance_algum_premio": 0.1152371945176742,
+    "sorteios_com_premio_principal": 4,
+    "chance_premio_principal": 1.6638924033993988e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          2,
+          45,
+          49,
+          60,
+          62
+        ]
+      },
+      {
+        "dezenas": [
+          15,
+          23,
+          66,
+          68,
+          73
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          51,
+          56,
+          69,
+          76
+        ]
+      },
+      {
+        "dezenas": [
+          9,
+          39,
+          58,
+          77,
+          78
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "quina",
+    "jogos": 5,
+    "custo_referencia_brl": 15,
+    "sorteios_possiveis": 24040016,
+    "sorteios_com_premio": 3444880,
+    "chance_algum_premio": 0.14329774156556302,
+    "sorteios_com_premio_principal": 5,
+    "chance_premio_principal": 2.0798655042492485e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          2,
+          45,
+          49,
+          60,
+          62
+        ]
+      },
+      {
+        "dezenas": [
+          15,
+          23,
+          66,
+          68,
+          73
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          51,
+          56,
+          69,
+          76
+        ]
+      },
+      {
+        "dezenas": [
+          9,
+          39,
+          58,
+          77,
+          78
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          35,
+          42,
+          64,
+          65
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "quina",
+    "jogos": 6,
+    "custo_referencia_brl": 18,
+    "sorteios_possiveis": 24040016,
+    "sorteios_com_premio": 4112256,
+    "chance_algum_premio": 0.17105878798083995,
+    "sorteios_com_premio_principal": 6,
+    "chance_premio_principal": 2.495838605099098e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          2,
+          45,
+          49,
+          60,
+          62
+        ]
+      },
+      {
+        "dezenas": [
+          15,
+          23,
+          66,
+          68,
+          73
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          51,
+          56,
+          69,
+          76
+        ]
+      },
+      {
+        "dezenas": [
+          9,
+          39,
+          58,
+          77,
+          78
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          35,
+          42,
+          64,
+          65
+        ]
+      },
+      {
+        "dezenas": [
+          19,
+          40,
+          46,
+          50,
+          67
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "quina",
+    "jogos": 7,
+    "custo_referencia_brl": 21,
+    "sorteios_possiveis": 24040016,
+    "sorteios_com_premio": 4772432,
+    "chance_algum_premio": 0.19852033376350497,
+    "sorteios_com_premio_principal": 7,
+    "chance_premio_principal": 2.911811705948948e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          2,
+          45,
+          49,
+          60,
+          62
+        ]
+      },
+      {
+        "dezenas": [
+          15,
+          23,
+          66,
+          68,
+          73
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          51,
+          56,
+          69,
+          76
+        ]
+      },
+      {
+        "dezenas": [
+          9,
+          39,
+          58,
+          77,
+          78
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          35,
+          42,
+          64,
+          65
+        ]
+      },
+      {
+        "dezenas": [
+          19,
+          40,
+          46,
+          50,
+          67
+        ]
+      },
+      {
+        "dezenas": [
+          13,
+          22,
+          33,
+          44,
+          57
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "quina",
+    "jogos": 8,
+    "custo_referencia_brl": 24,
+    "sorteios_possiveis": 24040016,
+    "sorteios_com_premio": 5425408,
+    "chance_algum_premio": 0.22568237891355813,
+    "sorteios_com_premio_principal": 8,
+    "chance_premio_principal": 3.3277848067987977e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          2,
+          45,
+          49,
+          60,
+          62
+        ]
+      },
+      {
+        "dezenas": [
+          15,
+          23,
+          66,
+          68,
+          73
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          51,
+          56,
+          69,
+          76
+        ]
+      },
+      {
+        "dezenas": [
+          9,
+          39,
+          58,
+          77,
+          78
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          35,
+          42,
+          64,
+          65
+        ]
+      },
+      {
+        "dezenas": [
+          19,
+          40,
+          46,
+          50,
+          67
+        ]
+      },
+      {
+        "dezenas": [
+          13,
+          22,
+          33,
+          44,
+          57
+        ]
+      },
+      {
+        "dezenas": [
+          1,
+          3,
+          12,
+          47,
+          74
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "quina",
+    "jogos": 9,
+    "custo_referencia_brl": 27,
+    "sorteios_possiveis": 24040016,
+    "sorteios_com_premio": 6071184,
+    "chance_algum_premio": 0.2525449234309994,
+    "sorteios_com_premio_principal": 9,
+    "chance_premio_principal": 3.7437579076486474e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          2,
+          45,
+          49,
+          60,
+          62
+        ]
+      },
+      {
+        "dezenas": [
+          15,
+          23,
+          66,
+          68,
+          73
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          51,
+          56,
+          69,
+          76
+        ]
+      },
+      {
+        "dezenas": [
+          9,
+          39,
+          58,
+          77,
+          78
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          35,
+          42,
+          64,
+          65
+        ]
+      },
+      {
+        "dezenas": [
+          19,
+          40,
+          46,
+          50,
+          67
+        ]
+      },
+      {
+        "dezenas": [
+          13,
+          22,
+          33,
+          44,
+          57
+        ]
+      },
+      {
+        "dezenas": [
+          1,
+          3,
+          12,
+          47,
+          74
+        ]
+      },
+      {
+        "dezenas": [
+          7,
+          8,
+          14,
+          20,
+          71
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "quina",
+    "jogos": 10,
+    "custo_referencia_brl": 30,
+    "sorteios_possiveis": 24040016,
+    "sorteios_com_premio": 6709760,
+    "chance_algum_premio": 0.27910796731582876,
+    "sorteios_com_premio_principal": 10,
+    "chance_premio_principal": 4.159731008498497e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          2,
+          45,
+          49,
+          60,
+          62
+        ]
+      },
+      {
+        "dezenas": [
+          15,
+          23,
+          66,
+          68,
+          73
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          51,
+          56,
+          69,
+          76
+        ]
+      },
+      {
+        "dezenas": [
+          9,
+          39,
+          58,
+          77,
+          78
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          35,
+          42,
+          64,
+          65
+        ]
+      },
+      {
+        "dezenas": [
+          19,
+          40,
+          46,
+          50,
+          67
+        ]
+      },
+      {
+        "dezenas": [
+          13,
+          22,
+          33,
+          44,
+          57
+        ]
+      },
+      {
+        "dezenas": [
+          1,
+          3,
+          12,
+          47,
+          74
+        ]
+      },
+      {
+        "dezenas": [
+          7,
+          8,
+          14,
+          20,
+          71
+        ]
+      },
+      {
+        "dezenas": [
+          10,
+          29,
+          38,
+          61,
+          79
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "quina",
+    "jogos": 11,
+    "custo_referencia_brl": 33,
+    "sorteios_possiveis": 24040016,
+    "sorteios_com_premio": 7341136,
+    "chance_algum_premio": 0.30537151056804623,
+    "sorteios_com_premio_principal": 11,
+    "chance_premio_principal": 4.5757041093483463e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          2,
+          45,
+          49,
+          60,
+          62
+        ]
+      },
+      {
+        "dezenas": [
+          15,
+          23,
+          66,
+          68,
+          73
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          51,
+          56,
+          69,
+          76
+        ]
+      },
+      {
+        "dezenas": [
+          9,
+          39,
+          58,
+          77,
+          78
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          35,
+          42,
+          64,
+          65
+        ]
+      },
+      {
+        "dezenas": [
+          19,
+          40,
+          46,
+          50,
+          67
+        ]
+      },
+      {
+        "dezenas": [
+          13,
+          22,
+          33,
+          44,
+          57
+        ]
+      },
+      {
+        "dezenas": [
+          1,
+          3,
+          12,
+          47,
+          74
+        ]
+      },
+      {
+        "dezenas": [
+          7,
+          8,
+          14,
+          20,
+          71
+        ]
+      },
+      {
+        "dezenas": [
+          10,
+          29,
+          38,
+          61,
+          79
+        ]
+      },
+      {
+        "dezenas": [
+          16,
+          41,
+          52,
+          59,
+          63
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "quina",
+    "jogos": 12,
+    "custo_referencia_brl": 36,
+    "sorteios_possiveis": 24040016,
+    "sorteios_com_premio": 7965312,
+    "chance_algum_premio": 0.3313355531876518,
+    "sorteios_com_premio_principal": 12,
+    "chance_premio_principal": 4.991677210198197e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          2,
+          45,
+          49,
+          60,
+          62
+        ]
+      },
+      {
+        "dezenas": [
+          15,
+          23,
+          66,
+          68,
+          73
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          51,
+          56,
+          69,
+          76
+        ]
+      },
+      {
+        "dezenas": [
+          9,
+          39,
+          58,
+          77,
+          78
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          35,
+          42,
+          64,
+          65
+        ]
+      },
+      {
+        "dezenas": [
+          19,
+          40,
+          46,
+          50,
+          67
+        ]
+      },
+      {
+        "dezenas": [
+          13,
+          22,
+          33,
+          44,
+          57
+        ]
+      },
+      {
+        "dezenas": [
+          1,
+          3,
+          12,
+          47,
+          74
+        ]
+      },
+      {
+        "dezenas": [
+          7,
+          8,
+          14,
+          20,
+          71
+        ]
+      },
+      {
+        "dezenas": [
+          10,
+          29,
+          38,
+          61,
+          79
+        ]
+      },
+      {
+        "dezenas": [
+          16,
+          41,
+          52,
+          59,
+          63
+        ]
+      },
+      {
+        "dezenas": [
+          17,
+          26,
+          27,
+          28,
+          53
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "quina",
+    "jogos": 13,
+    "custo_referencia_brl": 39,
+    "sorteios_possiveis": 24040016,
+    "sorteios_com_premio": 8582288,
+    "chance_algum_premio": 0.3570000951746455,
+    "sorteios_com_premio_principal": 13,
+    "chance_premio_principal": 5.407650311048046e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          2,
+          45,
+          49,
+          60,
+          62
+        ]
+      },
+      {
+        "dezenas": [
+          15,
+          23,
+          66,
+          68,
+          73
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          51,
+          56,
+          69,
+          76
+        ]
+      },
+      {
+        "dezenas": [
+          9,
+          39,
+          58,
+          77,
+          78
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          35,
+          42,
+          64,
+          65
+        ]
+      },
+      {
+        "dezenas": [
+          19,
+          40,
+          46,
+          50,
+          67
+        ]
+      },
+      {
+        "dezenas": [
+          13,
+          22,
+          33,
+          44,
+          57
+        ]
+      },
+      {
+        "dezenas": [
+          1,
+          3,
+          12,
+          47,
+          74
+        ]
+      },
+      {
+        "dezenas": [
+          7,
+          8,
+          14,
+          20,
+          71
+        ]
+      },
+      {
+        "dezenas": [
+          10,
+          29,
+          38,
+          61,
+          79
+        ]
+      },
+      {
+        "dezenas": [
+          16,
+          41,
+          52,
+          59,
+          63
+        ]
+      },
+      {
+        "dezenas": [
+          17,
+          26,
+          27,
+          28,
+          53
+        ]
+      },
+      {
+        "dezenas": [
+          6,
+          18,
+          55,
+          75,
+          80
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "quina",
+    "jogos": 14,
+    "custo_referencia_brl": 42,
+    "sorteios_possiveis": 24040016,
+    "sorteios_com_premio": 9192064,
+    "chance_algum_premio": 0.38236513652902726,
+    "sorteios_com_premio_principal": 14,
+    "chance_premio_principal": 5.823623411897896e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          2,
+          45,
+          49,
+          60,
+          62
+        ]
+      },
+      {
+        "dezenas": [
+          15,
+          23,
+          66,
+          68,
+          73
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          51,
+          56,
+          69,
+          76
+        ]
+      },
+      {
+        "dezenas": [
+          9,
+          39,
+          58,
+          77,
+          78
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          35,
+          42,
+          64,
+          65
+        ]
+      },
+      {
+        "dezenas": [
+          19,
+          40,
+          46,
+          50,
+          67
+        ]
+      },
+      {
+        "dezenas": [
+          13,
+          22,
+          33,
+          44,
+          57
+        ]
+      },
+      {
+        "dezenas": [
+          1,
+          3,
+          12,
+          47,
+          74
+        ]
+      },
+      {
+        "dezenas": [
+          7,
+          8,
+          14,
+          20,
+          71
+        ]
+      },
+      {
+        "dezenas": [
+          10,
+          29,
+          38,
+          61,
+          79
+        ]
+      },
+      {
+        "dezenas": [
+          16,
+          41,
+          52,
+          59,
+          63
+        ]
+      },
+      {
+        "dezenas": [
+          17,
+          26,
+          27,
+          28,
+          53
+        ]
+      },
+      {
+        "dezenas": [
+          6,
+          18,
+          55,
+          75,
+          80
+        ]
+      },
+      {
+        "dezenas": [
+          21,
+          24,
+          30,
+          32,
+          34
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "quina",
+    "jogos": 15,
+    "custo_referencia_brl": 45,
+    "sorteios_possiveis": 24040016,
+    "sorteios_com_premio": 9794640,
+    "chance_algum_premio": 0.4074306772507972,
+    "sorteios_com_premio_principal": 15,
+    "chance_premio_principal": 6.239596512747746e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          2,
+          45,
+          49,
+          60,
+          62
+        ]
+      },
+      {
+        "dezenas": [
+          15,
+          23,
+          66,
+          68,
+          73
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          51,
+          56,
+          69,
+          76
+        ]
+      },
+      {
+        "dezenas": [
+          9,
+          39,
+          58,
+          77,
+          78
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          35,
+          42,
+          64,
+          65
+        ]
+      },
+      {
+        "dezenas": [
+          19,
+          40,
+          46,
+          50,
+          67
+        ]
+      },
+      {
+        "dezenas": [
+          13,
+          22,
+          33,
+          44,
+          57
+        ]
+      },
+      {
+        "dezenas": [
+          1,
+          3,
+          12,
+          47,
+          74
+        ]
+      },
+      {
+        "dezenas": [
+          7,
+          8,
+          14,
+          20,
+          71
+        ]
+      },
+      {
+        "dezenas": [
+          10,
+          29,
+          38,
+          61,
+          79
+        ]
+      },
+      {
+        "dezenas": [
+          16,
+          41,
+          52,
+          59,
+          63
+        ]
+      },
+      {
+        "dezenas": [
+          17,
+          26,
+          27,
+          28,
+          53
+        ]
+      },
+      {
+        "dezenas": [
+          6,
+          18,
+          55,
+          75,
+          80
+        ]
+      },
+      {
+        "dezenas": [
+          21,
+          24,
+          30,
+          32,
+          34
+        ]
+      },
+      {
+        "dezenas": [
+          4,
+          25,
+          31,
+          43,
+          72
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "quina",
+    "jogos": 16,
+    "custo_referencia_brl": 48,
+    "sorteios_possiveis": 24040016,
+    "sorteios_com_premio": 10390016,
+    "chance_algum_premio": 0.4321967173399552,
+    "sorteios_com_premio_principal": 16,
+    "chance_premio_principal": 6.655569613597595e-07,
+    "configuracoes_de_trevos": 0,
+    "bilhetes": [
+      {
+        "dezenas": [
+          2,
+          45,
+          49,
+          60,
+          62
+        ]
+      },
+      {
+        "dezenas": [
+          15,
+          23,
+          66,
+          68,
+          73
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          51,
+          56,
+          69,
+          76
+        ]
+      },
+      {
+        "dezenas": [
+          9,
+          39,
+          58,
+          77,
+          78
+        ]
+      },
+      {
+        "dezenas": [
+          5,
+          35,
+          42,
+          64,
+          65
+        ]
+      },
+      {
+        "dezenas": [
+          19,
+          40,
+          46,
+          50,
+          67
+        ]
+      },
+      {
+        "dezenas": [
+          13,
+          22,
+          33,
+          44,
+          57
+        ]
+      },
+      {
+        "dezenas": [
+          1,
+          3,
+          12,
+          47,
+          74
+        ]
+      },
+      {
+        "dezenas": [
+          7,
+          8,
+          14,
+          20,
+          71
+        ]
+      },
+      {
+        "dezenas": [
+          10,
+          29,
+          38,
+          61,
+          79
+        ]
+      },
+      {
+        "dezenas": [
+          16,
+          41,
+          52,
+          59,
+          63
+        ]
+      },
+      {
+        "dezenas": [
+          17,
+          26,
+          27,
+          28,
+          53
+        ]
+      },
+      {
+        "dezenas": [
+          6,
+          18,
+          55,
+          75,
+          80
+        ]
+      },
+      {
+        "dezenas": [
+          21,
+          24,
+          30,
+          32,
+          34
+        ]
+      },
+      {
+        "dezenas": [
+          4,
+          25,
+          31,
+          43,
+          72
+        ]
+      },
+      {
+        "dezenas": [
+          36,
+          37,
+          48,
+          54,
+          70
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "maismilionaria",
+    "jogos": 1,
+    "custo_referencia_brl": 6,
+    "sorteios_possiveis": 238360500,
+    "sorteios_com_premio": 20927130,
+    "chance_algum_premio": 0.08779613232897229,
+    "sorteios_com_premio_principal": 1,
+    "chance_premio_principal": 4.19532598731753e-09,
+    "configuracoes_de_trevos": 15,
+    "bilhetes": [
+      {
+        "dezenas": [
+          1,
+          4,
+          5,
+          6,
+          7,
+          36
+        ],
+        "trevos": [
+          2,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "maismilionaria",
+    "jogos": 2,
+    "custo_referencia_brl": 12,
+    "sorteios_possiveis": 238360500,
+    "sorteios_com_premio": 41124710,
+    "chance_algum_premio": 0.17253156458389707,
+    "sorteios_com_premio_principal": 2,
+    "chance_premio_principal": 8.39065197463506e-09,
+    "configuracoes_de_trevos": 120,
+    "bilhetes": [
+      {
+        "dezenas": [
+          1,
+          4,
+          5,
+          6,
+          7,
+          36
+        ],
+        "trevos": [
+          2,
+          4
+        ]
+      },
+      {
+        "dezenas": [
+          10,
+          26,
+          32,
+          33,
+          45,
+          49
+        ],
+        "trevos": [
+          3,
+          6
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "maismilionaria",
+    "jogos": 3,
+    "custo_referencia_brl": 18,
+    "sorteios_possiveis": 238360500,
+    "sorteios_com_premio": 60592740,
+    "chance_algum_premio": 0.25420629676477435,
+    "sorteios_com_premio_principal": 3,
+    "chance_premio_principal": 1.258597796195259e-08,
+    "configuracoes_de_trevos": 680,
+    "bilhetes": [
+      {
+        "dezenas": [
+          1,
+          4,
+          5,
+          6,
+          7,
+          36
+        ],
+        "trevos": [
+          2,
+          4
+        ]
+      },
+      {
+        "dezenas": [
+          10,
+          26,
+          32,
+          33,
+          45,
+          49
+        ],
+        "trevos": [
+          3,
+          6
+        ]
+      },
+      {
+        "dezenas": [
+          3,
+          8,
+          20,
+          28,
+          31,
+          34
+        ],
+        "trevos": [
+          1,
+          5
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "maismilionaria",
+    "jogos": 4,
+    "custo_referencia_brl": 24,
+    "sorteios_possiveis": 238360500,
+    "sorteios_com_premio": 78632720,
+    "chance_algum_premio": 0.32988989366946286,
+    "sorteios_com_premio_principal": 4,
+    "chance_premio_principal": 1.678130394927012e-08,
+    "configuracoes_de_trevos": 3060,
+    "bilhetes": [
+      {
+        "dezenas": [
+          1,
+          4,
+          5,
+          6,
+          7,
+          36
+        ],
+        "trevos": [
+          2,
+          4
+        ]
+      },
+      {
+        "dezenas": [
+          10,
+          26,
+          32,
+          33,
+          45,
+          49
+        ],
+        "trevos": [
+          2,
+          3
+        ]
+      },
+      {
+        "dezenas": [
+          3,
+          8,
+          20,
+          28,
+          31,
+          34
+        ],
+        "trevos": [
+          5,
+          6
+        ]
+      },
+      {
+        "dezenas": [
+          25,
+          29,
+          30,
+          37,
+          43,
+          50
+        ],
+        "trevos": [
+          1,
+          6
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "maismilionaria",
+    "jogos": 5,
+    "custo_referencia_brl": 30,
+    "sorteios_possiveis": 238360500,
+    "sorteios_com_premio": 95960025,
+    "chance_algum_premio": 0.4025835866261398,
+    "sorteios_com_premio_principal": 5,
+    "chance_premio_principal": 2.0976629936587647e-08,
+    "configuracoes_de_trevos": 11628,
+    "bilhetes": [
+      {
+        "dezenas": [
+          1,
+          4,
+          5,
+          6,
+          7,
+          36
+        ],
+        "trevos": [
+          2,
+          4
+        ]
+      },
+      {
+        "dezenas": [
+          10,
+          26,
+          32,
+          33,
+          45,
+          49
+        ],
+        "trevos": [
+          2,
+          3
+        ]
+      },
+      {
+        "dezenas": [
+          3,
+          8,
+          20,
+          28,
+          31,
+          34
+        ],
+        "trevos": [
+          3,
+          4
+        ]
+      },
+      {
+        "dezenas": [
+          25,
+          29,
+          30,
+          37,
+          43,
+          50
+        ],
+        "trevos": [
+          5,
+          6
+        ]
+      },
+      {
+        "dezenas": [
+          9,
+          14,
+          21,
+          23,
+          42,
+          47
+        ],
+        "trevos": [
+          1,
+          6
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "maismilionaria",
+    "jogos": 6,
+    "custo_referencia_brl": 36,
+    "sorteios_possiveis": 238360500,
+    "sorteios_com_premio": 112584780,
+    "chance_algum_premio": 0.4723298533104269,
+    "sorteios_com_premio_principal": 6,
+    "chance_premio_principal": 2.517195592390518e-08,
+    "configuracoes_de_trevos": 38760,
+    "bilhetes": [
+      {
+        "dezenas": [
+          1,
+          4,
+          5,
+          6,
+          7,
+          36
+        ],
+        "trevos": [
+          2,
+          4
+        ]
+      },
+      {
+        "dezenas": [
+          10,
+          26,
+          32,
+          33,
+          45,
+          49
+        ],
+        "trevos": [
+          2,
+          3
+        ]
+      },
+      {
+        "dezenas": [
+          3,
+          8,
+          20,
+          28,
+          31,
+          34
+        ],
+        "trevos": [
+          3,
+          4
+        ]
+      },
+      {
+        "dezenas": [
+          25,
+          29,
+          30,
+          37,
+          43,
+          50
+        ],
+        "trevos": [
+          5,
+          6
+        ]
+      },
+      {
+        "dezenas": [
+          9,
+          14,
+          21,
+          23,
+          42,
+          47
+        ],
+        "trevos": [
+          1,
+          6
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          12,
+          15,
+          17,
+          39,
+          48
+        ],
+        "trevos": [
+          1,
+          5
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "maismilionaria",
+    "jogos": 7,
+    "custo_referencia_brl": 42,
+    "sorteios_possiveis": 238360500,
+    "sorteios_com_premio": 127828735,
+    "chance_algum_premio": 0.5362832138714259,
+    "sorteios_com_premio_principal": 7,
+    "chance_premio_principal": 2.9367281911222707e-08,
+    "configuracoes_de_trevos": 116280,
+    "bilhetes": [
+      {
+        "dezenas": [
+          1,
+          4,
+          5,
+          6,
+          7,
+          36
+        ],
+        "trevos": [
+          2,
+          4
+        ]
+      },
+      {
+        "dezenas": [
+          10,
+          26,
+          32,
+          33,
+          45,
+          49
+        ],
+        "trevos": [
+          2,
+          3
+        ]
+      },
+      {
+        "dezenas": [
+          3,
+          8,
+          20,
+          28,
+          31,
+          34
+        ],
+        "trevos": [
+          2,
+          6
+        ]
+      },
+      {
+        "dezenas": [
+          25,
+          29,
+          30,
+          37,
+          43,
+          50
+        ],
+        "trevos": [
+          4,
+          5
+        ]
+      },
+      {
+        "dezenas": [
+          9,
+          14,
+          21,
+          23,
+          42,
+          47
+        ],
+        "trevos": [
+          3,
+          5
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          12,
+          15,
+          17,
+          39,
+          48
+        ],
+        "trevos": [
+          1,
+          6
+        ]
+      },
+      {
+        "dezenas": [
+          2,
+          13,
+          16,
+          22,
+          38,
+          40
+        ],
+        "trevos": [
+          1,
+          5
+        ]
+      }
+    ]
+  },
+  {
+    "modalidade": "maismilionaria",
+    "jogos": 8,
+    "custo_referencia_brl": 48,
+    "sorteios_possiveis": 238360500,
+    "sorteios_com_premio": 142383640,
+    "chance_algum_premio": 0.5973457850608637,
+    "sorteios_com_premio_principal": 8,
+    "chance_premio_principal": 3.356260789854024e-08,
+    "configuracoes_de_trevos": 319770,
+    "bilhetes": [
+      {
+        "dezenas": [
+          1,
+          4,
+          5,
+          6,
+          7,
+          36
+        ],
+        "trevos": [
+          2,
+          4
+        ]
+      },
+      {
+        "dezenas": [
+          10,
+          26,
+          32,
+          33,
+          45,
+          49
+        ],
+        "trevos": [
+          2,
+          3
+        ]
+      },
+      {
+        "dezenas": [
+          3,
+          8,
+          20,
+          28,
+          31,
+          34
+        ],
+        "trevos": [
+          2,
+          6
+        ]
+      },
+      {
+        "dezenas": [
+          25,
+          29,
+          30,
+          37,
+          43,
+          50
+        ],
+        "trevos": [
+          3,
+          4
+        ]
+      },
+      {
+        "dezenas": [
+          9,
+          14,
+          21,
+          23,
+          42,
+          47
+        ],
+        "trevos": [
+          4,
+          5
+        ]
+      },
+      {
+        "dezenas": [
+          11,
+          12,
+          15,
+          17,
+          39,
+          48
+        ],
+        "trevos": [
+          1,
+          3
+        ]
+      },
+      {
+        "dezenas": [
+          2,
+          13,
+          16,
+          22,
+          38,
+          40
+        ],
+        "trevos": [
+          5,
+          6
+        ]
+      },
+      {
+        "dezenas": [
+          18,
+          24,
+          27,
+          35,
+          41,
+          44
+        ],
+        "trevos": [
+          1,
+          6
+        ]
+      }
+    ]
+  }
+]
