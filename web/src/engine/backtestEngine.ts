@@ -82,6 +82,8 @@ export interface ValidationSimulation {
   totalBets: number;
   /** Apostas premiadas segundo `classifyHits`. */
   prizeCount: number;
+  /** Concursos em que ao menos uma aposta do lote premiou. */
+  prizedContests: number;
 }
 
 /**
@@ -109,6 +111,7 @@ export function simulateValidation(
   const meanHitsPerContest: number[] = [];
   let totalBets = 0;
   let prizeCount = 0;
+  let prizedContests = 0;
 
   for (const draw of validationDraws) {
     const batch = generateGames(lottery, gamesPerContest, performances, {
@@ -119,6 +122,7 @@ export function simulateValidation(
     });
 
     let contestHits = 0;
+    const prizesBeforeContest = prizeCount;
     for (const game of batch.games) {
       const numberHits = game.numbers.filter((number) => draw.numbers.includes(number)).length;
       contestHits += numberHits;
@@ -146,9 +150,10 @@ export function simulateValidation(
     // negativamente correlacionados — agregá-los como i.i.d. produz variância
     // e desvio-padrão inválidos (a média coincide, os erros não).
     meanHitsPerContest.push(batch.games.length > 0 ? contestHits / batch.games.length : 0);
+    if (prizeCount > prizesBeforeContest) prizedContests++;
   }
 
-  return { hitsPerGame, meanHitsPerContest, totalBets, prizeCount };
+  return { hitsPerGame, meanHitsPerContest, totalBets, prizeCount, prizedContests };
 }
 
 /**
@@ -205,6 +210,7 @@ export function runBacktest(
     expectedMeanHits: expectedNumberHits(lottery),
     prizeRate: simulation.totalBets === 0 ? 0 : simulation.prizeCount / simulation.totalBets,
     prizeCount: simulation.prizeCount,
+    prizedContests: simulation.prizedContests,
     hitDistribution,
     performances,
     trevoPerformances,

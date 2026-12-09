@@ -90,7 +90,7 @@ export interface GenerateOptions {
  * Quantos jogos cabem num lote sem repetir nenhuma dezena entre eles.
  *
  * A deduplicação absoluta trata as dezenas elegíveis como um bolo que não se
- * repõe: 4 jogos de Mega-Sena exigem 24 dezenas distintas. Com um fechamento
+ * repõe: 8 jogos de Mega-Sena exigem 48 dezenas distintas. Com um fechamento
  * de 15 dezenas, por exemplo, só há espaço para 2 jogos.
  */
 export function maxDistinctGames(lottery: Lottery, eligibleCount: number): number {

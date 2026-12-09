@@ -97,6 +97,7 @@ export interface BacktestReport {
   expectedMeanHits: number;
   prizeRate: number;
   prizeCount: number;
+  prizedContests: number;
   hitDistribution: Record<number, number>;
   performances: NumberPerformance[];
   trevoPerformances: NumberPerformance[];
@@ -125,7 +126,7 @@ export const MIN_GAMES = 2;
  * Constante: máximo de jogos por análise.
  * Limite superior por praticidade na UI e computação.
  */
-export const MAX_GAMES = 4;
+export const MAX_GAMES = 8;
 
 /**
  * Estratégia de cobertura dos trevos (exclusivo da +Milionária).

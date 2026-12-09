@@ -311,6 +311,7 @@ export function closureCost(gamesCount: number, lottery: Lottery): number {
 
 export interface ClosureOptions {
   random?: RandomSource;
+  maxGames?: number;
 }
 
 /**
@@ -345,6 +346,13 @@ export function generateClosure(
   const design = designClosure(pool, rules.numbersPerBet, guarantee, (numbers) =>
     unpopularityPenalty(lottery, numbers),
   );
+  if (options.maxGames !== undefined &&
+    (design.games.length > options.maxGames || !verifyClosure(design, pool))) {
+    throw new RangeError(
+      `Não foi encontrado um fechamento com esta garantia em até ${options.maxGames} jogos. ` +
+      'Reduza as dezenas marcadas ou escolha outra garantia.',
+    );
+  }
 
   const games: GeneratedGame[] = design.games.map((numbers) => {
     if (!hasTrevos(lottery)) return { numbers };

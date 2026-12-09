@@ -21,6 +21,7 @@ function report(requestId: number | null, lottery: Lottery = Lottery.MEGA_SENA):
       expectedMeanHits: 0,
       prizeRate: 0,
       prizeCount: 0,
+      prizedContests: 0,
       hitDistribution: {},
       performances: [],
       trevoPerformances: [],

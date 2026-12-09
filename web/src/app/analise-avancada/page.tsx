@@ -21,12 +21,16 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import GameCountControl from '@/components/GameCountControl';
 import LotterySelector from '@/components/LotterySelector';
 import { getDraws } from '@/services/db';
-import { Draw, Lottery } from '@/types/domain';
+import { Draw, Lottery, MIN_GAMES } from '@/types/domain';
 import { trackLotterySelection } from '@/services/analytics';
 import { pageLottery, useLotteryTheme } from '@/context/LotteryThemeContext';
 import { calculateEV, kellySimulation, PrizeAverage } from '@/engine/expectedValue';
+import { analyzeBacktest } from '@/engine/backtestAnalyzer';
+import { MonteCarloBankrollResult, monteCarloBankroll } from '@/engine/bankrollSimulation';
+import { prizeProbabilities } from '@/engine/hypergeometric';
 import { MAIS_MILIONARIA_FIXED_PRIZES, lotteryRules } from '@/engine/prizeRules';
 import { frequencyFairnessTest, gapTest, serialCorrelationTest } from '@/engine/fairnessTests';
 import { expectedHitsFor, powerTable } from '@/engine/powerAnalysis';
@@ -86,7 +90,7 @@ export default function AnaliseAvancadaPage() {
 
         <PowerAnalysisSection lottery={lottery} />
         <FairnessSection lottery={lottery} />
-        <BenchmarkSection lottery={lottery} />
+        <BenchmarkSection key={lottery} lottery={lottery} />
         <WheelingSection />
         <ExpectedValueSection lottery={lottery} />
       </Stack>
@@ -291,6 +295,7 @@ function FairnessSection({ lottery }: { lottery: Lottery }) {
 /** Benchmark de estratégias com correção de múltiplas comparações. */
 function BenchmarkSection({ lottery }: { lottery: Lottery }) {
   const { t } = useTranslation();
+  const [gamesPerContest, setGamesPerContest] = useState(MIN_GAMES);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BenchmarkResult | null>(null);
@@ -307,7 +312,7 @@ function BenchmarkSection({ lottery }: { lottery: Lottery }) {
       const validationSize = Math.min(20, Math.floor(history.length * 0.1));
       const training = history.slice(0, history.length - validationSize);
       const validation = history.slice(history.length - validationSize);
-      setResult(runStrategyBenchmark(training, validation, lottery, { simulationRounds: 50 }));
+      setResult(runStrategyBenchmark(training, validation, lottery, { gamesPerContest, simulationRounds: 50 }));
     } catch (err) {
       setError(err instanceof Error ? err.message : t('advanced.runError'));
     } finally {
@@ -318,6 +323,15 @@ function BenchmarkSection({ lottery }: { lottery: Lottery }) {
   return (
     <SectionAccordion title={t('advanced.benchmark.title')} subtitle={t('advanced.benchmark.subtitle')}>
       <Stack spacing={2}>
+        <GameCountControl
+          label={t('backtesting.gamesPerContest')}
+          value={gamesPerContest}
+          onChange={(count) => {
+            setGamesPerContest(count);
+            setResult(null);
+          }}
+          disabled={loading}
+        />
         <Button
           variant="outlined"
           onClick={run}
@@ -356,7 +370,15 @@ function BenchmarkSection({ lottery }: { lottery: Lottery }) {
                         ({decimal.format(row.expectedMeanHits)})
                       </Typography>
                     </TableCell>
-                    <TableCell align="right">{percent.format(row.prizeRate)}</TableCell>
+                    <TableCell align="right">
+                      {percent.format(row.prizeRate)}
+                      <Typography variant="caption" component="p" color="text.secondary">
+                        {t('advanced.benchmark.distinctBets', { distinct: row.distinctBets, bets: row.totalBets })}
+                      </Typography>
+                      <Typography variant="caption" component="p" color="text.secondary">
+                        {t('advanced.benchmark.prizedContests', { observed: row.prizedContests, reference: row.referencePrizedContests })}
+                      </Typography>
+                    </TableCell>
                     <TableCell align="right">{decimal.format(row.pValue)}</TableCell>
                     <TableCell align="right">
                       {result.bonferroni[index].significant ? (
@@ -454,6 +476,13 @@ function ExpectedValueSection({ lottery }: { lottery: Lottery }) {
   // por inteiro a quem acertar, o que é um teto, não uma estimativa — a faixa
   // máxima é rateada entre todos os acertadores.
   const [tickets, setTickets] = useState('');
+  const [gamesPerContest, setGamesPerContest] = useState(MIN_GAMES);
+  const [simulating, setSimulating] = useState(false);
+  const [simulation, setSimulation] = useState<{
+    key: string;
+    result?: MonteCarloBankrollResult;
+    error?: string;
+  } | null>(null);
 
   // Troca de modalidade: o preço da aposta é dado oficial de cada uma, o valor
   // digitado para a anterior não faz sentido continuar em tela. Ajuste durante
@@ -492,6 +521,34 @@ function ExpectedValueSection({ lottery }: { lottery: Lottery }) {
 
   const ev = calculateEV(lottery, prizeAverages, cost, acc, bets);
   const kelly = kellySimulation(bank, lottery, prizeAverages, cost, acc, bets);
+  const simulationKey = JSON.stringify([lottery, cost, acc, bank, bets, gamesPerContest]);
+  const visibleSimulation = simulation?.key === simulationKey ? simulation : null;
+
+  async function simulate(): Promise<void> {
+    setSimulating(true);
+    setSimulation(null);
+    try {
+      const history = (await getDraws(lottery)).sort((a, b) => a.contestNumber - b.contestNumber);
+      if (history.length < 40) throw new Error(t('advanced.benchmark.notEnoughData'));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      const validation = history.slice(-20);
+      const performances = analyzeBacktest(history.slice(0, -20), lottery, 50);
+      const table = Object.fromEntries(prizeAverages.map(({ tier, averagePrize }) => [tier, averagePrize]));
+      table[topTierKey] = ev.accumulatedContribution / prizeProbabilities(lottery)[topTierKey];
+      const result = monteCarloBankroll({
+        initialBankroll: bank,
+        ticketCost: cost,
+        gamesPerWeek: gamesPerContest,
+        weeks: validation.length,
+        strategy: 'tier-weighted',
+      }, validation, lottery, performances, table, 100);
+      setSimulation({ key: simulationKey, result });
+    } catch (error) {
+      setSimulation({ key: simulationKey, error: error instanceof Error ? error.message : t('advanced.runError') });
+    } finally {
+      setSimulating(false);
+    }
+  }
 
   return (
     <SectionAccordion title={t('advanced.ev.title')} subtitle={t('advanced.ev.subtitle')}>
@@ -557,6 +614,35 @@ function ExpectedValueSection({ lottery }: { lottery: Lottery }) {
         <Typography variant="caption" color="text.secondary">
           {t('advanced.ev.footnote')}
         </Typography>
+
+        <GameCountControl
+          label={t('backtesting.gamesPerContest')}
+          value={gamesPerContest}
+          onChange={setGamesPerContest}
+          disabled={simulating}
+        />
+        <Typography variant="body2">
+          {t('advanced.ev.lotValue', {
+            cost: currency.format(cost * gamesPerContest),
+            ev: currency.format(ev.ev * gamesPerContest),
+          })}
+        </Typography>
+        <Button variant="outlined" onClick={simulate} disabled={simulating || cost <= 0 || bank <= 0}>
+          {simulating ? t('advanced.running') : t('advanced.ev.simulateBankroll')}
+        </Button>
+        <Typography variant="caption" color="text.secondary">
+          {t('advanced.ev.bankrollAssumptions')}
+        </Typography>
+        {visibleSimulation?.error && <Alert severity="error">{visibleSimulation.error}</Alert>}
+        {visibleSimulation?.result && (
+          <Alert severity="info">
+            {t('advanced.ev.bankrollResult', {
+              balance: currency.format(visibleSimulation.result.medianFinalBankroll),
+              profit: percent.format(visibleSimulation.result.probProfit),
+              insufficient: percent.format(visibleSimulation.result.bankruptcyRate),
+            })}
+          </Alert>
+        )}
       </Stack>
     </SectionAccordion>
   );

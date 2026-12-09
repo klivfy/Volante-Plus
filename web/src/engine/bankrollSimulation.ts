@@ -1,7 +1,6 @@
-import { Draw, Lottery, NumberPerformance } from '../types/domain';
-import { classifyHits } from './prizeRules';
+import { Draw, Lottery, MAX_GAMES, NumberPerformance } from '../types/domain';
 import { createSeededRandom, defaultRandom, RandomSource } from './random';
-import { StrategyName, generateForStrategy } from './strategyBenchmark';
+import { StrategyName, generateStrategyTickets, scoreStrategyTicket } from './strategyBenchmark';
 
 /**
  * Simulação de gestão de banca (Monte Carlo de cenários).
@@ -50,6 +49,9 @@ export function simulateBankroll(
   prizeTable: Record<string, number>,
   random: RandomSource = defaultRandom,
 ): ScenarioResult {
+  if (!Number.isInteger(scenario.gamesPerWeek) || scenario.gamesPerWeek < 1 || scenario.gamesPerWeek > MAX_GAMES) {
+    throw new RangeError(`Escolha de 1 a ${MAX_GAMES} jogos por concurso`);
+  }
   let bankroll = scenario.initialBankroll;
   let totalSpent = 0;
   let totalWon = 0;
@@ -64,7 +66,9 @@ export function simulateBankroll(
   const effectiveWeeks = Math.min(scenario.weeks, weeklyDraws.length);
 
   for (let week = 0; week < effectiveWeeks; week++) {
-    const weeklyCost = scenario.ticketCost * scenario.gamesPerWeek;
+    const draw = weeklyDraws[week];
+    const games = generateStrategyTickets(scenario.strategy, lottery, performances, scenario.gamesPerWeek, random);
+    const weeklyCost = scenario.ticketCost * games.length;
 
     if (bankroll < weeklyCost) {
       // Falência = não consegue mais pagar a semana, NÃO dinheiro zero: o
@@ -79,31 +83,14 @@ export function simulateBankroll(
     bankroll -= weeklyCost;
     totalSpent += weeklyCost;
 
-    const draw = weeklyDraws[week];
-    if (draw) {
-      const games = generateForStrategy(
-        scenario.strategy,
-        lottery,
-        performances,
-        scenario.gamesPerWeek,
-        random,
-      );
-
-      for (const numbers of games) {
-        const hits = numbers.filter((n) => draw.numbers.includes(n)).length;
-        const tier = classifyHits(lottery, hits);
-        if (tier) {
-          // WHY (contar sempre, pagar só com valor): um prêmio ganho é um
-          // prêmio mesmo que a tabela não tenha o valor (ou valha 0) —
-          // `hitCount` e `probAnyPrize` medem frequência de acerto, não
-          // caixa; o dinheiro só entra quando a tabela define um valor > 0.
-          hitCount[tier.key] = (hitCount[tier.key] ?? 0) + 1;
-          const prize = prizeTable[tier.key];
-          if (prize > 0) {
-            bankroll += prize;
-            totalWon += prize;
-          }
-        }
+    for (const game of games) {
+      const { prize } = scoreStrategyTicket(lottery, game, draw);
+      if (!prize) continue;
+      hitCount[prize.key] = (hitCount[prize.key] ?? 0) + 1;
+      const amount = prizeTable[prize.key];
+      if (amount > 0) {
+        bankroll += amount;
+        totalWon += amount;
       }
     }
 

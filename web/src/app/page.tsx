@@ -6,7 +6,9 @@ import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import CircularProgress from '@mui/material/CircularProgress';
+import Checkbox from '@mui/material/Checkbox';
 import Container from '@mui/material/Container';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import TextField from '@mui/material/TextField';
 import Grid from '@mui/material/Grid';
 import Snackbar from '@mui/material/Snackbar';
@@ -39,7 +41,7 @@ import { getDraws } from '@/services/db';
 import { useNextDraw } from '@/hooks/useNextDraw';
 import { usePerformanceCache } from '@/hooks/usePerformanceCache';
 import { pageLottery, useLotteryTheme } from '@/context/LotteryThemeContext';
-import { GameBatch, GameMode, GeneratedGame, Lottery, MIN_GAMES } from '@/types/domain';
+import { GameBatch, GameMode, GeneratedGame, Lottery, MAX_GAMES, MIN_GAMES } from '@/types/domain';
 
 // PERF (docs/PROPOSTAS-PERF-A11Y.md, P2): os dois painéis pesam na carga
 // inicial e ficam abaixo da dobra — o PayoutSharePanel só existe após gerar
@@ -101,6 +103,7 @@ export default function VolantePage() {
   const [mode, setMode] = useState<GameMode>(GameMode.JOGOS_AVULSOS);
   const [pool, setPool] = useState<number[]>([]);
   const [guarantee, setGuarantee] = useState<number>(4);
+  const [limitClosure, setLimitClosure] = useState(false);
 
   const nextDraw = useNextDraw(lottery);
   const { performances, trevoPerformances, source, loading, error } = usePerformanceCache(lottery);
@@ -160,19 +163,20 @@ export default function VolantePage() {
           ? 'ready'
           : 'idle';
 
-  const canGenerate =
-    (status === 'idle' || status === 'ready') && (!closureMode || pool.length >= minPool);
   const isBusy = status === 'analyzing' || status === 'generating';
 
-  // A deduplicação absoluta gasta dezenas: um lote de 4 jogos de Mega-Sena
-  // precisa de 24 dezenas analisadas distintas. Quando o desempenho disponível
-  // não cobre o pedido, `generateGames` devolve menos jogos — avisamos antes de
-  // clicar, em vez de deixar o usuário descobrir pelo lote menor.
-  const gamesAvailable =
-    source === 'manual' && performances.length > 0
-      ? maxDistinctGames(lottery, new Set(performances.map(({ number }) => number)).size)
-      : batchCount;
+  const eligibleManual = source === 'manual' ? new Set(performances.flatMap(({ number }) =>
+    Number.isInteger(number) && number >= 1 && number <= rules.numberUniverse ? [number] : [],
+  )).size : null;
+  const gamesAvailable = eligibleManual === null ? batchCount : maxDistinctGames(lottery, eligibleManual);
   const batchLimited = !loading && batchCount > gamesAvailable;
+  const canGenerate = (status === 'idle' || status === 'ready') &&
+    (closureMode ? pool.length >= minPool : gamesAvailable > 0);
+
+  function changeBatchCount(count: number) {
+    setBatchCount(count);
+    setGenerated(null);
+  }
 
   const tickets = Number(ticketsInput) >= 1 ? Number(ticketsInput) : undefined;
   // Memoizado: sem isso, `evaluatePayoutBatch` recria o objeto a cada render
@@ -227,7 +231,7 @@ export default function VolantePage() {
         dataSource: source === 'manual' ? 'manual' : source === 'auto' ? 'auto' : 'worker-computed',
       });
       const result = closureMode
-        ? { batch: generateClosure(lottery, pool, guarantee) }
+        ? { batch: generateClosure(lottery, pool, guarantee, { maxGames: limitClosure ? MAX_GAMES : undefined }) }
         : suggestCoveredBatch(lottery, batchCount, await getDraws(lottery), {
           manual: source === 'manual' ? { numbers: performances, trevos: trevoPerformances } : undefined,
         });
@@ -348,10 +352,17 @@ export default function VolantePage() {
                     ? t('fechamento.needMore', { min: minPool })
                     : t('fechamento.costNote', { price: rules.betPriceBrl })}
                 </Typography>
+                <FormControlLabel
+                  control={<Checkbox checked={limitClosure} disabled={isBusy} onChange={(_, checked) => {
+                    setLimitClosure(checked);
+                    setGenerated(null);
+                  }} />}
+                  label={t('fechamento.limitGames', { max: MAX_GAMES })}
+                />
               </>
             ) : (
               <>
-                <GameCountControl value={batchCount} onChange={setBatchCount} disabled={isBusy} />
+                <GameCountControl value={batchCount} onChange={changeBatchCount} disabled={isBusy} />
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
                   {t('volante.strategyNote')}
                 </Typography>
@@ -369,7 +380,7 @@ export default function VolantePage() {
             {!closureMode && batchLimited && (
               <Alert severity="info" sx={{ mt: 2 }}>
                 {t('volante.batchLimited', {
-                  available: performances.length,
+                  available: eligibleManual,
                   max: gamesAvailable,
                 })}
               </Alert>

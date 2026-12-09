@@ -193,16 +193,18 @@ describe('generateGames — distribuição por tiers', () => {
     const source = performances(60, (n) => 61 - n);
     const tierOf = new Map(source.map((p) => [p.number, p.tier]));
     const tally: Record<PerformanceTier, number> = { top: 0, mid: 0, low: 0 };
+    // Com 8 jogos, as 24 dezenas do tier top cobririam no máximo metade das vagas.
+    const count = 4;
 
     for (let seed = 0; seed < 300; seed++) {
-      const batch = generateGames(Lottery.MEGA_SENA, MAX_GAMES, source, seeded(seed));
+      const batch = generateGames(Lottery.MEGA_SENA, count, source, seeded(seed));
       for (const number of allNumbers(batch.games)) {
         tally[tierOf.get(number)!]++;
       }
     }
 
     const total = tally.top + tally.mid + tally.low;
-    expect(total).toBe(300 * MAX_GAMES * 6);
+    expect(total).toBe(300 * count * 6);
     expect(tally.top / total).toBeGreaterThan(0.62);
     expect(tally.top / total).toBeLessThan(0.78);
     expect(tally.mid / total).toBeGreaterThan(0.14);
@@ -216,9 +218,10 @@ describe('generateGames — distribuição por tiers', () => {
     const source = performances(60, (n) => (n === 1 ? 100 : n <= 24 ? 1 : 0.01));
     const counts = new Map<number, number>();
     const lotes = 200;
+    const count = 4;
 
     for (let seed = 0; seed < lotes; seed++) {
-      const batch = generateGames(Lottery.MEGA_SENA, MAX_GAMES, source, seeded(seed));
+      const batch = generateGames(Lottery.MEGA_SENA, count, source, seeded(seed));
       for (const number of allNumbers(batch.games)) {
         counts.set(number, (counts.get(number) ?? 0) + 1);
       }

@@ -23,6 +23,7 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Slider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -44,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.volanteplus.loterias.domain.backtest.BacktestReport
+import com.volanteplus.loterias.domain.generator.GameGenerator
 import com.volanteplus.loterias.domain.model.GameBatch
 import com.volanteplus.loterias.domain.model.Lottery
 import com.volanteplus.loterias.domain.model.TrevoStrategy
@@ -51,6 +53,7 @@ import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Adaptação desktop de `ui/backtest/BacktestScreen.kt` (Android). A diferença
@@ -253,19 +256,17 @@ private fun ConfigSection(
         }
 
         Text(
-            text = "Jogos por concurso",
+            text = "Jogos por concurso: ${state.gamesPerContest}",
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(top = 12.dp),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(2, 3, 5).forEach { count ->
-                FilterChip(
-                    selected = state.gamesPerContest == count,
-                    onClick = { onSetGamesPerContest(count) },
-                    label = { Text("$count") },
-                )
-            }
-        }
+        Slider(
+            value = state.gamesPerContest.toFloat(),
+            onValueChange = { onSetGamesPerContest(it.roundToInt()) },
+            valueRange = GameGenerator.MIN_GAMES.toFloat()..GameGenerator.MAX_GAMES.toFloat(),
+            steps = GameGenerator.MAX_GAMES - GameGenerator.MIN_GAMES - 1,
+            enabled = !state.running,
+        )
 
         OutlinedTextField(
             value = state.cutoffInput,

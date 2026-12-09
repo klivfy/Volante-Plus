@@ -7,7 +7,7 @@ import { optimalTrevoPairs } from './trevoCoverage';
  * Probabilidade de prêmio na escala do LOTE, não do jogo isolado.
  *
  * `prizeProbabilities` (hypergeometric.ts) responde "qual a chance de UM jogo
- * simples premiar". O app, porém, gera LOTES de 2 a 4 jogos com deduplicação
+ * simples premiar". O app gera lotes de 2 a 8 jogos com deduplicação
  * absoluta de dezenas — e a chance de AO MENOS UM jogo premiar não é
  * `1 - (1-p)^G`: os eventos compartilham o mesmo sorteio e são dependentes.
  * Este módulo calcula o valor EXATO, por enumeração de partições do sorteio.
@@ -17,7 +17,7 @@ import { optimalTrevoPairs } from './trevoCoverage';
  * de contagens `x_c` pelas células — hipergeométrica multivariada — e os
  * acertos de cada jogo são somas das células que o contêm. Enumerar todas as
  * partições possíveis com peso Π C(tamanho_c, x_c) / C(N, K) é exato e barato
- * (K ≤ 6, G ≤ 4, ≤ 2^G células). Na +Milionária o lado dos trevos entra como
+ * (K ≤ 6, G ≤ 8, até 9 células quando as dezenas são disjuntas). Na +Milionária o lado dos trevos entra como
  * fator condicional: o sorteio extrai 1 dupla de trevos entre C(6,2) = 15
  * possibilidades, todas enumeráveis.
  *
@@ -109,6 +109,32 @@ export interface DrawWeights {
 
 export const SINGLE_LABEL_STRESS = 0.02;
 
+/** Coeficiente do produto das células, limitando cada jogo aos acertos que perdem. */
+function disjointLosingMass(
+  cells: readonly VennCell[],
+  coefficients: readonly number[][],
+  drawn: number,
+  trevoMask: number,
+  prizeWithoutTrevos: readonly boolean[],
+  prizeWithTrevos: readonly boolean[],
+): number {
+  let product = new Array<number>(drawn + 1).fill(0);
+  product[0] = 1;
+  cells.forEach(({ mask, size }, index) => {
+    const prizes = mask & trevoMask ? prizeWithTrevos : prizeWithoutTrevos;
+    const limit = Math.min(size, drawn);
+    const next = new Array<number>(drawn + 1).fill(0);
+    for (let hits = 0; hits <= limit; hits++) {
+      if (mask !== 0 && prizes[hits]) continue;
+      for (let degree = hits; degree <= drawn; degree++) {
+        next[degree] += product[degree - hits] * coefficients[index][hits];
+      }
+    }
+    product = next;
+  });
+  return product[drawn];
+}
+
 /**
  * Cobertura do evento "ao menos um prêmio". Cada resultado tem massa
  * proporcional ao produto dos pesos dos rótulos sorteados em cada esfera.
@@ -120,6 +146,7 @@ export function evaluateBatchCoverage(
   games: readonly GeneratedGame[],
   weights?: DrawWeights,
 ): { probability: number; coveredMass: number; totalResults: number; minimum: number; maximum: number } {
+  if (games.length > MAX_GAMES) throw new RangeError(`O lote aceita até ${MAX_GAMES} jogos`);
   const rules = lotteryRules(lottery);
   const cells = vennCells(games.map(({ numbers }) => numbers), rules.numberUniverse);
   const numberTotal = binomial(rules.numberUniverse, rules.numbersDrawn);
@@ -145,6 +172,25 @@ export function evaluateBatchCoverage(
     isPrized(lottery, hits, 0));
   const prizeWithTrevos = Array.from({ length: rules.numbersDrawn + 1 }, (_, hits) =>
     isPrized(lottery, hits, 1));
+  if (coefficients && cells.every(({ mask }) => (mask & (mask - 1)) === 0)) {
+    // Uma dezena de cada célula afeta no máximo um jogo. O produto dos
+    // polinômios de perdas substitui a enumeração de partições para pesos.
+    const massByMask = new Map<number, number>();
+    for (const { mask, mass } of pairs) {
+      massByMask.set(mask, (massByMask.get(mask) ?? 0) + mass);
+    }
+    if (pairs.length === 0) massByMask.set(0, 1);
+    let losingMass = 0;
+    for (const [mask, mass] of massByMask) {
+      losingMass += mass * disjointLosingMass(
+        cells, coefficients, rules.numbersDrawn, mask, prizeWithoutTrevos, prizeWithTrevos,
+      );
+    }
+    const totalMass = numberMass * trevoMass;
+    const coveredMass = Math.max(0, totalMass - losingMass);
+    const probability = coveredMass / totalMass;
+    return { probability, coveredMass, totalResults: numberTotal * trevoTotal, minimum: probability, maximum: probability };
+  }
   // -1 representa um prêmio independente dos trevos. Os outros valores
   // identificam quais jogos exigem ao menos um trevo para premiar.
   const coveredPairs = new Map<number, { mass: number; byTrevo: number[] }>();
@@ -309,23 +355,27 @@ export function concreteBatchOdds(
     );
   }
   const anyPrize = batchAnyPrizeProbability(lottery, games, trevoDuplas);
+  const betsCount = trevoDuplas?.reduce((total, pairs) => total + pairs.length, 0) ?? games.length;
   return {
     gamesCount: games.length,
+    betsCount,
     noPrizeProbability: 1 - anyPrize,
     anyPrizeProbability: anyPrize,
     // Linearidade da esperança: vale exatamente, com ou sem sobreposição.
-    expectedPrizedGames: games.length * singleBetAnyPrizeProbability(lottery),
+    expectedPrizedGames: betsCount * singleBetAnyPrizeProbability(lottery),
   };
 }
 
 /** Chances do lote-modelo do app: G jogos disjuntos (+ arranjo ótimo de trevos na +Milionária). */
 export interface BatchOdds {
   gamesCount: number;
+  /** Apostas simples pagas, uma por dupla na +Milionária. */
+  betsCount: number;
   /** P(pelo menos um prêmio no lote). */
   anyPrizeProbability: number;
   /** P(nenhum prêmio no lote). */
   noPrizeProbability: number;
-  /** Número esperado de jogos premiados = G × p(jogo simples) — exato por linearidade. */
+  /** Apostas simples premiadas esperadas, pela linearidade da esperança. */
   expectedPrizedGames: number;
   /**
    * +Milionária: P(ao menos um prêmio) com duplas sorteadas
@@ -384,6 +434,7 @@ export function disjointBatchOdds(lottery: Lottery, gamesCount: number): BatchOd
   const single = singleBetAnyPrizeProbability(lottery);
   return {
     gamesCount,
+    betsCount: gamesCount,
     noPrizeProbability: noPrize,
     anyPrizeProbability: 1 - noPrize,
     expectedPrizedGames: gamesCount * single,

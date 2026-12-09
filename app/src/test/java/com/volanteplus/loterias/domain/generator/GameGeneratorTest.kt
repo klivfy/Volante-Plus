@@ -114,6 +114,8 @@ class GameGeneratorTest {
     @Test
     fun `dezenas de maior peso dominam o lote na proporcao do tier TOP`() = runTest {
         // 24 de 60 dezenas (40%) formam o tier TOP; a meta é 70% das vagas.
+        // Um lote de oito exige 48 dezenas, então seu TOP satura na metade.
+        val count = 5
         val topNumbers = (1..24).toSet()
         val performances = performances { if (it in topNumbers) 1.0 else 0.1 }
 
@@ -123,7 +125,7 @@ class GameGeneratorTest {
         repeat(200) {
             val batch = generator.generate(
                 Lottery.MEGA_SENA,
-                GameGenerator.MAX_GAMES,
+                count,
                 performances,
                 payoutCandidates = 1,
             )
@@ -191,14 +193,11 @@ class GameGeneratorTest {
     }
 
     @Test
-    fun `fechamento minimo aceita jogos repetidos em vez de falhar`() = runTest {
-        // Com exatamente 6 dezenas só existe uma combinação possível: os
-        // resorteios se esgotam e o lote sai com jogos idênticos.
+    fun `fechamento minimo devolve apenas a combinacao possivel`() = runTest {
         val pool = setOf(2, 9, 17, 23, 31, 44)
         val batch = generator().generate(Lottery.MEGA_SENA, 3, performances(), pool = pool)
 
-        assertEquals(3, batch.games.size)
-        assertTrue(batch.games.all { it.numbers == pool.sorted() })
+        assertEquals(pool.sorted(), batch.games.single().numbers)
     }
 
     @Test
@@ -406,6 +405,7 @@ class GameGeneratorTest {
         val topNumbers = (1..24).toSet()
         val performances = performances { if (it in topNumbers) 1.0 else 0.1 }
         val generator = generator()
+        val count = 5
 
         suspend fun fracaoDoTop(payoutCandidates: Int): Double {
             var slots = 0
@@ -413,7 +413,7 @@ class GameGeneratorTest {
             repeat(200) {
                 generator.generate(
                     Lottery.MEGA_SENA,
-                    GameGenerator.MAX_GAMES,
+                    count,
                     performances,
                     payoutCandidates = payoutCandidates,
                 ).games.forEach { game ->

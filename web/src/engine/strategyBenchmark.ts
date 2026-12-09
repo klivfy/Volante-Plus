@@ -1,13 +1,13 @@
-import { Draw, Lottery, NumberPerformance } from '../types/domain';
+import { Draw, GeneratedGame, Lottery, MAX_GAMES, MIN_GAMES, NumberPerformance } from '../types/domain';
 import { gameSumWindow, hasConsecutivePair, parityWindow } from './batchMetrics';
 import { analyzeBacktest } from './backtestAnalyzer';
 import { generateGames } from './gameGenerator';
-import { prizeProbabilityByNumbersAlone } from './powerAnalysis';
 import { lotteryRules, classifyHits } from './prizeRules';
 import { createSeededRandom, defaultRandom, RandomSource } from './random';
 import { binomialExactTest } from './statisticalTests';
 import { shuffleArray } from './statUtils';
 import { bonferroniCorrection, benjaminiHochberg } from './multipleComparisons';
+import { optimalTrevoPairs } from './trevoCoverage';
 
 /**
  * Benchmark comparativo de estratégias de geração de jogos.
@@ -36,6 +36,9 @@ export interface StrategyResult {
   description: string;
   totalGames: number;
   totalBets: number;
+  distinctBets: number;
+  prizedContests: number;
+  referencePrizedContests: number;
   meanHits: number;
   expectedMeanHits: number;
   prizeRate: number;
@@ -124,8 +127,6 @@ function consecutivePairCount(numbers: readonly number[]): number {
 
 /**
  * Gera `count` jogos simples (sem trevos) segundo a estratégia nomeada.
- * Exportada para reuso em `bankrollSimulation.ts` — mesma lógica, sem
- * duplicar a implementação de cada estratégia.
  */
 export function generateForStrategy(
   strategy: StrategyName,
@@ -139,7 +140,7 @@ export function generateForStrategy(
 
   switch (strategy) {
     case 'tier-weighted': {
-      const batch = generateGames(lottery, Math.max(count, 2), performances, {
+      const batch = generateGames(lottery, Math.max(count, MIN_GAMES), performances, {
         random,
         strategy: 'FREQUENCY_TIERS',
       });
@@ -237,14 +238,34 @@ export function generateForStrategy(
   }
 }
 
+/** @internal Bilhetes simples para comparar as estratégias pelo mesmo orçamento. */
+export function generateStrategyTickets(
+  strategy: StrategyName,
+  lottery: Lottery,
+  performances: NumberPerformance[],
+  count: number,
+  random: RandomSource,
+): GeneratedGame[] {
+  const games = generateForStrategy(strategy, lottery, performances, count, random);
+  const { trevoUniverse } = lotteryRules(lottery);
+  if (trevoUniverse === 0) return games.map((numbers) => ({ numbers }));
+  const trevos = shuffleArray(Array.from({ length: trevoUniverse }, (_, i) => i + 1), random);
+  const pairs = optimalTrevoPairs(games.length, trevos);
+  return games.map((numbers, index) => ({ numbers, trevoDuplas: [pairs[index]] }));
+}
+
+/** @internal Pontua um bilhete simples, com uma dupla no modo econômico. */
+export function scoreStrategyTicket(lottery: Lottery, game: GeneratedGame, draw: Draw) {
+  const numberHits = game.numbers.filter((n) => draw.numbers.includes(n)).length;
+  const trevoHits = game.trevoDuplas?.[0].filter((n) => draw.trevos?.includes(n)).length ?? 0;
+  return { numberHits, prize: classifyHits(lottery, numberHits, trevoHits) };
+}
+
 /**
  * Roda todas as estratégias contra os mesmos `training`/`validation` e
  * devolve o comparativo com correção de múltiplas comparações.
- *
- * WHY (apenas dezenas, sem trevos): comparar estratégias de trevos exigiria
- * replicar as duas estratégias de cobertura (`TrevoStrategy`) para cada
- * candidata — fora do escopo de um benchmark exploratório. O app continua
- * usando `generateGames` (com trevos) normalmente para a geração real.
+ * Cada concurso é comparado com um sorteio uniforme independente aplicado
+ * aos mesmos bilhetes. O teste usa os concursos discordantes como unidade.
  */
 export function runStrategyBenchmark(
   training: Draw[],
@@ -252,17 +273,23 @@ export function runStrategyBenchmark(
   lottery: Lottery,
   options: { gamesPerContest?: number; simulationRounds?: number; seed?: number } = {},
 ): BenchmarkResult {
-  const gamesPerContest = options.gamesPerContest ?? 2;
+  const gamesPerContest = options.gamesPerContest ?? MIN_GAMES;
+  if (!Number.isInteger(gamesPerContest) || gamesPerContest < 1 || gamesPerContest > MAX_GAMES) {
+    throw new RangeError(`Escolha de 1 a ${MAX_GAMES} jogos por concurso`);
+  }
   const random: RandomSource =
     options.seed === undefined ? defaultRandom : createSeededRandom(options.seed);
 
   const performances = analyzeBacktest(training, lottery, options.simulationRounds, { random });
   const rules = lotteryRules(lottery);
-  // O benchmark conta prêmios só por dezenas (`classifyHits(lottery, hits)`),
-  // então o baseline tem de ser o da mesma unidade: na +Milionária,
-  // `anyPrizeProbability` incluiria as faixas fixas dependentes de trevo e
-  // inflaria a referência ~96× — ver `prizeProbabilityByNumbersAlone`.
-  const p0 = prizeProbabilityByNumbersAlone(lottery);
+  const referenceRandom = options.seed === undefined ? defaultRandom : createSeededRandom(options.seed ^ 0x5bd1e995);
+  const universe = Array.from({ length: rules.numberUniverse }, (_, i) => i + 1);
+  const trevoUniverse = Array.from({ length: rules.trevoUniverse }, (_, i) => i + 1);
+  const referenceDraws = validation.map((draw): Draw => ({
+    ...draw,
+    numbers: shuffleArray(universe, referenceRandom).slice(0, rules.numbersDrawn),
+    trevos: shuffleArray(trevoUniverse, referenceRandom).slice(0, rules.trevosDrawn),
+  }));
 
   const strategies: StrategyName[] = [
     'tier-weighted',
@@ -276,39 +303,46 @@ export function runStrategyBenchmark(
   ];
 
   const results: StrategyResult[] = strategies.map((strategy) => {
-    const hitsPerGame: number[] = [];
+    let hits = 0;
     let prizeCount = 0;
     let totalBets = 0;
+    let distinctBets = 0;
+    let prizedContests = 0;
+    let referencePrizedContests = 0;
+    let actualOnly = 0;
+    let referenceOnly = 0;
 
-    for (const draw of validation) {
-      const games = generateForStrategy(strategy, lottery, performances, gamesPerContest, random);
-      // Apostas idênticas dentro do concurso NÃO são Bernoulli independentes:
-      // `frequency-pure` devolve o mesmo jogo `gamesPerContest` vezes e o
-      // teste binomial tratava cada cópia como uma aposta — variância
-      // subestimada por fator g, z inflado por √g. Contar só jogos distintos
-      // por concurso restaura a unidade de independência do teste.
-      const seen = new Set<string>();
-      for (const numbers of games) {
-        const key = numbers.join(',');
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const hits = numbers.filter((n) => draw.numbers.includes(n)).length;
-        hitsPerGame.push(hits);
-        totalBets++;
-        if (classifyHits(lottery, hits) !== null) prizeCount++;
+    for (const [index, draw] of validation.entries()) {
+      const games = generateStrategyTickets(strategy, lottery, performances, gamesPerContest, random);
+      totalBets += games.length;
+      distinctBets += new Set(games.map(({ numbers, trevoDuplas }) => `${numbers}|${trevoDuplas ?? ''}`)).size;
+      let contestPrizes = 0;
+      for (const game of games) {
+        const { numberHits, prize } = scoreStrategyTicket(lottery, game, draw);
+        hits += numberHits;
+        contestPrizes += Number(prize !== null);
       }
+      const observedWin = contestPrizes > 0;
+      const referenceWin = games.some((game) => scoreStrategyTicket(lottery, game, referenceDraws[index]).prize !== null);
+      prizeCount += contestPrizes;
+      prizedContests += Number(observedWin);
+      referencePrizedContests += Number(referenceWin);
+      actualOnly += Number(observedWin && !referenceWin);
+      referenceOnly += Number(referenceWin && !observedWin);
     }
 
-    const meanHits =
-      hitsPerGame.length === 0 ? 0 : hitsPerGame.reduce((a, b) => a + b, 0) / hitsPerGame.length;
+    const meanHits = totalBets === 0 ? 0 : hits / totalBets;
     const prizeRate = totalBets === 0 ? 0 : prizeCount / totalBets;
-    const { pValue, significant } = binomialExactTest(prizeCount, totalBets, p0);
+    const { pValue, significant } = binomialExactTest(actualOnly, actualOnly + referenceOnly, 0.5);
 
     return {
       strategy,
       description: STRATEGY_DESCRIPTIONS[strategy],
-      totalGames: hitsPerGame.length,
+      totalGames: totalBets,
       totalBets,
+      distinctBets,
+      prizedContests,
+      referencePrizedContests,
       meanHits,
       expectedMeanHits: (rules.numbersDrawn * rules.numbersPerBet) / rules.numberUniverse,
       prizeRate,

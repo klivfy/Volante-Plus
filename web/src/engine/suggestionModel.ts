@@ -92,8 +92,11 @@ function selectBatch(batches: readonly GameBatch[], weights?: DrawWeights) {
     numbers: weights.numbers.map(Math.sqrt),
     trevos: weights.trevos.map(Math.sqrt),
   };
+  // generateGames entrega blocos disjuntos. Para uma seleção, todos os
+  // candidatos diferem só pelos rótulos de dezenas e trevos. A cobertura
+  // uniforme e os extremos da perturbação de um rótulo são invariantes.
+  const uniform = evaluateBatchCoverage(batches[0].lottery, batches[0].games);
   const scored = batches.map((batch) => {
-    const uniform = evaluateBatchCoverage(batch.lottery, batch.games);
     const mild = softWeights ? evaluateBatchCoverage(batch.lottery, batch.games, softWeights).probability : undefined;
     const historical = weights ? evaluateBatchCoverage(batch.lottery, batch.games, weights).probability : undefined;
     return {

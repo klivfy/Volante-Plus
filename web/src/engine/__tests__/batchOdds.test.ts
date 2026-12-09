@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Lottery, NumberPerformance } from '../../types/domain';
+import { Lottery, MAX_GAMES, NumberPerformance } from '../../types/domain';
 import {
   batchAnyPrizeProbability,
   concursosForNoPrize,
@@ -247,7 +247,7 @@ describe('batchAnyPrizeProbability (lote concreto)', () => {
     ).toThrow(RangeError);
     expect(() => batchAnyPrizeProbability(Lottery.MEGA_SENA, [])).toThrow(RangeError);
     expect(() => disjointBatchOdds(Lottery.MEGA_SENA, 0)).toThrow(RangeError);
-    expect(() => disjointBatchOdds(Lottery.MEGA_SENA, 5)).toThrow(RangeError);
+    expect(() => disjointBatchOdds(Lottery.MEGA_SENA, MAX_GAMES + 1)).toThrow(RangeError);
   });
 });
 
@@ -329,10 +329,10 @@ describe('concordância Monte Carlo do lote gerado com a teoria exata', () => {
 });
 
 describe('concreteBatchOdds (lote em tela, base do painel da UI)', () => {
-  it('lote disjunto canônico reproduce disjointBatchOdds exatamente (Mega e Quina, G=1..4)', () => {
+  it('lote disjunto canônico reproduz disjointBatchOdds exatamente (Mega e Quina)', () => {
     for (const lottery of [Lottery.MEGA_SENA, Lottery.QUINA]) {
       const rules = lotteryRules(lottery);
-      for (let g = 1; g <= 4; g++) {
+      for (let g = 1; g <= MAX_GAMES; g++) {
         const games = Array.from({ length: g }, (_, i) =>
           Array.from(
             { length: rules.numbersPerBet },
@@ -352,7 +352,10 @@ describe('concreteBatchOdds (lote em tela, base do painel da UI)', () => {
   it('+Milionária: a prévia e os lotes gerados atingem a cobertura exata do estudo', () => {
     const lottery = Lottery.MAIS_MILIONARIA;
     // Contagem independente em docs/estudos/cobertura/resultados.json.
-    const winningDraws = [20_927_130, 41_124_710, 60_592_740, 78_632_720];
+    const winningDraws = [
+      20_927_130, 41_124_710, 60_592_740, 78_632_720,
+      95_960_025, 112_584_780, 127_828_735, 142_383_640,
+    ];
     const allDraws = 238_360_500;
     const trevoPerformances = uniformPerformances(6).map((p) => ({ ...p, weight: p.number }));
     for (const [index, winning] of winningDraws.entries()) {
@@ -413,13 +416,9 @@ describe('concreteBatchOdds (lote em tela, base do painel da UI)', () => {
   it('valida o tamanho do lote (vazio e acima do máximo lançam)', () => {
     expect(() => concreteBatchOdds(Lottery.QUINA, [])).toThrow(RangeError);
     expect(() =>
-      concreteBatchOdds(Lottery.QUINA, [
-        [1, 2, 3, 4, 5],
-        [6, 7, 8, 9, 10],
-        [11, 12, 13, 14, 15],
-        [16, 17, 18, 19, 20],
-        [21, 22, 23, 24, 25],
-      ]),
+      concreteBatchOdds(Lottery.QUINA, Array.from({ length: MAX_GAMES + 1 }, (_, i) =>
+        Array.from({ length: 5 }, (_, j) => 5 * i + j + 1),
+      )),
     ).toThrow(RangeError);
   });
 });

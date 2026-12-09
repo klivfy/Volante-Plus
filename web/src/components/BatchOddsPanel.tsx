@@ -9,7 +9,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import { BatchOdds, concursosForNoPrize } from '../engine/batchOdds';
-import { prizeTiers } from '../engine/prizeRules';
+import { lotteryRules, prizeTiers } from '../engine/prizeRules';
 import { Lottery } from '../types/domain';
 
 export interface BatchOddsPanelProps {
@@ -25,6 +25,7 @@ export interface BatchOddsPanelProps {
 
 /** Padrão das outras telas: formatador em escopo de módulo, não por render. */
 const percent = (p: number): string => (p * 100).toFixed(2).replace('.', ',');
+const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
 /**
  * Chance de ao menos um prêmio no lote. O cálculo exato de batchOdds.ts
@@ -67,6 +68,14 @@ export default function BatchOddsPanel({ lottery, odds, scope }: BatchOddsPanelP
         </Box>
 
         <Stack spacing={0.75} sx={{ mt: 1.5 }}>
+          <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
+            <Typography variant="body2" color="text.secondary">
+              {t('batchOdds.costRow', { count: odds.betsCount })}
+            </Typography>
+            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+              {currency.format(odds.betsCount * lotteryRules(lottery).betPriceBrl)}
+            </Typography>
+          </Stack>
           <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
             <Typography variant="body2" color="text.secondary">
               {t('batchOdds.expectedRow')}

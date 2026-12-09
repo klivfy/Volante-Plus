@@ -1,6 +1,6 @@
 import { analyzeBacktest, analyzeTrevoBacktest, DEFAULT_SIMULATIONS_PER_NUMBER } from '../engine/backtestAnalyzer';
 import { runBacktest } from '../engine/backtestEngine';
-import { BacktestReport, Draw, Lottery, NumberPerformance } from '../types/domain';
+import { BacktestReport, Draw, Lottery, NumberPerformance, TrevoStrategy } from '../types/domain';
 
 /**
  * Web Worker de backtesting — a análise varre até centenas de concursos com
@@ -39,6 +39,7 @@ export interface BacktestReportRequest {
   validationDraws: Draw[];
   /** Jogos gerados por concurso de validação; padrão do motor (`MIN_GAMES`). */
   gamesPerContest?: number;
+  trevoStrategy?: TrevoStrategy;
   /** Semente opcional para tornar o relatório reproduzível. */
   seed?: number;
   /** Ver `BacktestAnalyzeRequest.requestId`. */
@@ -72,6 +73,7 @@ export function computeBacktestAnalysis(
     if (request.kind === 'backtest') {
       const report = runBacktest(request.lottery, request.trainingDraws, request.validationDraws, {
         gamesPerContest: request.gamesPerContest,
+        trevoStrategy: request.trevoStrategy,
         seed: request.seed,
       });
       return { type: 'report', ...meta, report };

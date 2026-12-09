@@ -9,7 +9,6 @@ import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import CircularProgress from '@mui/material/CircularProgress';
 import Container from '@mui/material/Container';
-import Slider from '@mui/material/Slider';
 import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -21,14 +20,16 @@ import Typography from '@mui/material/Typography';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import GameCountControl from '@/components/GameCountControl';
 import LotterySelector from '@/components/LotterySelector';
+import SegmentedControl from '@/components/SegmentedControl';
 import { useBacktestWorker } from '@/hooks/useBacktestWorker';
 import { pageLottery, useLotteryTheme } from '@/context/LotteryThemeContext';
 import { trackLotterySelection } from '@/services/analytics';
 import { reportDbError } from '@/services/errorReporter';
 import { getDrawsAfter, getDrawsUpTo, savePerformances } from '@/services/db';
 import { cutoffBounds, todayUtcIso, validateCutoffDate } from '@/engine/backtestCutoff';
-import { Lottery, MAX_GAMES, MIN_GAMES } from '@/types/domain';
+import { Lottery, MIN_GAMES, TrevoStrategy } from '@/types/domain';
 
 const percentFormatter = new Intl.NumberFormat('pt-BR', {
   style: 'percent',
@@ -76,6 +77,7 @@ export default function BacktestingPage() {
   const [lottery, setLottery] = useState<Lottery>(pageLottery(themeLottery));
   const [cutoffDate, setCutoffDate] = useState('');
   const [gamesPerContest, setGamesPerContest] = useState(MIN_GAMES);
+  const [trevoStrategy, setTrevoStrategy] = useState(TrevoStrategy.ECONOMICO);
   const [submitting, setSubmitting] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -155,6 +157,7 @@ export default function BacktestingPage() {
         trainingDraws: training,
         validationDraws: validation,
         gamesPerContest,
+        trevoStrategy: lottery === Lottery.MAIS_MILIONARIA ? trevoStrategy : undefined,
       });
     } catch (error) {
       setLocalError(error instanceof Error ? error.message : t('backtesting.runError'));
@@ -226,28 +229,24 @@ export default function BacktestingPage() {
                 fullWidth
               />
 
-              <Box>
-                {/* Rótulo de slider, não título de documento: `subtitle2` sem
-                    `component` renderiza <h6> e quebra a ordem de headings
-                    (h1 → h6) que leitores de tela usam para navegar. */}
-                <Typography variant="subtitle2" component="p" gutterBottom id="games-per-contest-label">
-                  {t('backtesting.gamesPerContest')}
-                </Typography>
-                <Slider
-                  value={gamesPerContest}
-                  onChange={(_, value) => setGamesPerContest(value as number)}
-                  min={MIN_GAMES}
-                  max={MAX_GAMES}
-                  step={1}
+              <GameCountControl
+                label={t('backtesting.gamesPerContest')}
+                value={gamesPerContest}
+                onChange={setGamesPerContest}
+                disabled={running}
+              />
+              {lottery === Lottery.MAIS_MILIONARIA && (
+                <SegmentedControl
+                  ariaLabel={t('backtesting.trevoMode')}
+                  value={trevoStrategy}
+                  options={[
+                    { value: TrevoStrategy.ECONOMICO, label: t('backtesting.trevoEconomic') },
+                    { value: TrevoStrategy.COBERTURA_TOTAL, label: t('backtesting.trevoFull') },
+                  ]}
+                  onChange={setTrevoStrategy}
                   disabled={running}
-                  aria-labelledby="games-per-contest-label"
-                  marks={Array.from({ length: MAX_GAMES - MIN_GAMES + 1 }, (_, i) => ({
-                    value: MIN_GAMES + i,
-                    label: `${MIN_GAMES + i}`,
-                  }))}
-                  valueLabelDisplay="auto"
                 />
-              </Box>
+              )}
 
               <Button
                 variant="contained"
@@ -318,6 +317,16 @@ export default function BacktestingPage() {
                       {t('backtesting.prizeRateValue', {
                         rate: percentFormatter.format(report.prizeRate),
                         count: report.prizeCount,
+                      })}
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>{t('backtesting.prizedContests')}</TableCell>
+                    <TableCell align="right">
+                      {t('backtesting.prizedContestsValue', {
+                        count: report.prizedContests,
+                        total: report.validationDraws,
+                        rate: percentFormatter.format(report.prizedContests / report.validationDraws),
                       })}
                     </TableCell>
                   </TableRow>

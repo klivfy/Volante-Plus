@@ -9,7 +9,6 @@ import com.volanteplus.loterias.domain.model.Lottery
 import com.volanteplus.loterias.domain.model.TrevoStrategy
 import java.security.SecureRandom
 import java.util.Random
-import java.util.logging.Logger
 import kotlin.math.ceil
 
 /**
@@ -25,8 +24,8 @@ import kotlin.math.ceil
  * Os pesos históricos orientam a escolha das dezenas e dos trevos dentro
  * do arranjo, e a estimativa de popularidade desempata as dezenas.
  *
- * Um pool restrito pode exigir reutilizar dezenas. Nesse caso, o gerador
- * tenta evitar jogos idênticos para entregar a quantidade solicitada.
+ * Um pool restrito pode exigir reutilizar dezenas. Se todas as combinações
+ * distintas se esgotarem, o lote contém apenas os jogos disponíveis.
  *
  * WHY (tiers recalculados aqui): o tier gravado em cada [NumberPerformance]
  * é relativo ao universo inteiro da loteria. No modo Fechamento o universo
@@ -89,18 +88,20 @@ class GameGenerator(private val random: Random = SecureRandom()) {
         val disjoint = eligible.size >= count * lottery.numbersDrawn
         val usedNumbers = mutableSetOf<Int>()
         val games = mutableListOf<GeneratedGame>()
-        repeat(count) {
+        while (games.size < count) {
             val availableTiers = if (disjoint) {
                 numberTiers.map { tier -> tier.filterNot { it.number in usedNumbers } }
             } else {
                 numberTiers
             }
             val game = nextDistinctGame(games, availableTiers, lottery, payoutCandidates)
+                ?: firstUnusedGame(eligible.map { it.number }.sorted(), lottery.numbersDrawn, games)
+                ?: break
             games += game
             if (disjoint) usedNumbers.addAll(game.numbers)
         }
 
-        val duplas = trevoDuplasByGame(lottery, count, trevoStrategy, trevoPerformances)
+        val duplas = trevoDuplasByGame(lottery, games.size, trevoStrategy, trevoPerformances)
         return GameBatch(
             lottery = lottery,
             games = games.mapIndexed { index, game -> game.copy(trevoDuplas = duplas[index]) },
@@ -143,7 +144,7 @@ class GameGenerator(private val random: Random = SecureRandom()) {
         numberTiers: List<List<NumberPerformance>>,
         lottery: Lottery,
         payoutCandidates: Int,
-    ): GeneratedGame {
+    ): GeneratedGame? {
         var candidate =
             leastPopularCandidate(existing, numberTiers, lottery, payoutCandidates)
         var attempts = 1
@@ -152,15 +153,26 @@ class GameGenerator(private val random: Random = SecureRandom()) {
                 leastPopularCandidate(existing, numberTiers, lottery, payoutCandidates)
             attempts++
         }
-        if (existing.any { it.numbers == candidate.numbers }) {
-            // WHY: acontece quando o pool elegível é pequeno demais para
-            // produzir combinações distintas (fechamento de 6 a 8 dezenas).
-            // Falhar seria pior que entregar o lote com um jogo repetido.
-            logger.warning(
-                "Jogo repetido aceito após $MAX_DEDUP_ATTEMPTS tentativas: ${candidate.numbers}"
-            )
+        return candidate.takeUnless { game -> existing.any { it.numbers == game.numbers } }
+    }
+
+    /** Se o sorteio repetir, percorre combinações até achar a primeira livre. */
+    private fun firstUnusedGame(
+        eligible: List<Int>,
+        size: Int,
+        existing: List<GeneratedGame>,
+    ): GeneratedGame? {
+        val indices = IntArray(size) { it }
+        while (true) {
+            val numbers = indices.map { eligible[it] }
+            if (existing.none { it.numbers == numbers }) return GeneratedGame(numbers = numbers)
+
+            var pivot = size - 1
+            while (pivot >= 0 && indices[pivot] == eligible.size - size + pivot) pivot--
+            if (pivot < 0) return null
+            indices[pivot]++
+            for (i in pivot + 1 until size) indices[i] = indices[i - 1] + 1
         }
-        return candidate
     }
 
     private fun buildGame(
@@ -289,15 +301,11 @@ class GameGenerator(private val random: Random = SecureRandom()) {
     }
 
     companion object {
-        private val logger: Logger = Logger.getLogger(GameGenerator::class.java.name)
-
         /** Dezenas da Mega-Sena e da +Milionária; use [Lottery.numbersDrawn] no código novo. */
         const val GAME_SIZE = Draw.NUMBERS_DRAWN
 
-        // WHY: teto reduzido de 10 para 5 — lotes maiores raramente eram usados e
-        // encareciam a geração/renderização; piso de 2 evita lote degenerado de 1 jogo.
         const val MIN_GAMES = 2
-        const val MAX_GAMES = 5
+        const val MAX_GAMES = 8
 
         /** Proporção-alvo de vagas por tier (o LOW fica com o restante, 10%). */
         const val TOP_TIER_SHARE = 0.70
@@ -307,7 +315,7 @@ class GameGenerator(private val random: Random = SecureRandom()) {
         const val TOP_TIER_PERCENTILE = 0.40
         const val MID_TIER_PERCENTILE = 0.30
 
-        /** Resorteios antes de aceitar um jogo repetido no lote. */
+        /** Resorteios antes de procurar uma combinação livre de forma determinística. */
         const val MAX_DEDUP_ATTEMPTS = 10
 
         /**
@@ -350,6 +358,9 @@ class GameGenerator(private val random: Random = SecureRandom()) {
             listOf(0 to 1, 2 to 3, 4 to 5),
             listOf(0 to 1, 0 to 2, 3 to 4, 3 to 5),
             listOf(0 to 1, 0 to 2, 1 to 2, 3 to 4, 3 to 5),
+            listOf(1 to 3, 1 to 2, 2 to 3, 4 to 5, 0 to 5, 0 to 4),
+            listOf(0 to 3, 0 to 2, 0 to 5, 3 to 4, 2 to 4, 1 to 5, 1 to 4),
+            listOf(0 to 3, 0 to 2, 0 to 4, 2 to 3, 3 to 5, 1 to 2, 4 to 5, 1 to 4),
         )
 
         /** As C(6,2) = 15 duplas possíveis de trevos (Cobertura total). */

@@ -13,30 +13,31 @@ test('fluxo completo: abrir página → selecionar loteria → gerar jogos → v
   // histórico vazio do analyzeBacktest, então sempre acaba habilitando.
   await expect(generateButton).toBeEnabled({ timeout: 15_000 });
 
-  await page.getByRole('group', { name: /quantos jogos/i })
-    .getByRole('button', { name: '4', exact: true }).click();
+  await page.getByRole('combobox', { name: /quantos jogos/i }).selectOption('8');
   const batchOdds = page.getByTestId('batch-odds-panel');
-  await expect(batchOdds.getByText('32,99%', { exact: true })).toBeVisible();
+  await expect(batchOdds.getByText('59,73%', { exact: true })).toBeVisible();
 
   await generateButton.click();
 
   await expect(page.getByText('Jogo 01')).toBeVisible();
-  await expect(page.getByText('Jogo 04')).toBeVisible();
+  await expect(page.getByText('Jogo 08')).toBeVisible();
   await expect(batchOdds.getByText(/Lote em tela/)).toBeVisible();
-  await expect(batchOdds.getByText('32,99%', { exact: true })).toBeVisible();
+  await expect(batchOdds.getByText('59,73%', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Cobertura e análise de sensibilidade' })).toBeVisible();
-  await expect(page.getByText(/78\.632\.720 de 238\.360\.500 resultados possíveis/)).toBeVisible();
+  await expect(page.getByText(/142\.383\.640 de 238\.360\.500 resultados possíveis/)).toBeVisible();
 });
 
 test('backtesting exibe o comparativo temporal de cobertura', async ({ page }) => {
   await page.goto('/backtesting');
   await page.getByRole('button', { name: '+Milionária' }).click();
   await page.getByLabel('Data de corte').fill('2026-07-01');
+  await page.getByRole('combobox', { name: 'Jogos por concurso' }).selectOption('8');
   await page.getByRole('button', { name: 'Executar backtest' }).click();
 
   const comparison = page.getByRole('table', { name: 'Validação temporal de cobertura' });
   await expect(comparison).toBeVisible({ timeout: 15_000 });
   await expect(comparison.getByText(/Histórico \d+ · uniforme \d+/)).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Concursos com algum prêmio' })).toBeVisible();
 });
 
 test('rateio do prêmio só aparece quando o número de apostas é informado', async ({ page }) => {
