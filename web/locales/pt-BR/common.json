@@ -185,10 +185,10 @@
     "oneIn": "1 em {{oneIn}} concursos",
     "expectedRow": "Prêmios esperados por concurso",
     "concursosRow": "Concursos para 50% de chance acumulada",
-    "dedupGainRow": "Ganho da deduplicação de duplas de trevo",
+    "dedupGainRow": "Ganho sobre duplas de trevo sorteadas de forma independente",
     "dedupGainValue": "+{{gain}} p.p.",
     "minimumNote": "Prêmio mínimo contabilizado: {{label}}.",
-    "disclaimer": "Teto matemático do lote: vale para qualquer combinação de dezenas e não sobe com a estratégia — a estrutura do lote controla a variância, não a chance. Cada sorteio é independente; nenhum modelo prevê os números sorteados."
+    "disclaimer": "A distribuição das dezenas e dos trevos entre os jogos determina quantos resultados premiam o lote. O cálculo considera todos os resultados igualmente prováveis e concursos independentes."
   },
   "fechamento": {
     "pickLabel": "Marque suas dezenas ({{count}}/{{max}})",

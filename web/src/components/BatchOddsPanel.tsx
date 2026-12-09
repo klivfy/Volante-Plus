@@ -27,14 +27,8 @@ export interface BatchOddsPanelProps {
 const percent = (p: number): string => (p * 100).toFixed(2).replace('.', ',');
 
 /**
- * A chance real do LOTE, não do jogo isolado — o número que o volante inteiro
- * tem de chance de premiar no mínimo a faixa mais baixa da modalidade.
- *
- * Calculado EXATAMENTE (`batchOdds.ts`, partições de Venn + fator de trevos),
- * não simulado. Como o `PayoutSharePanel`, carrega a ressalva no mesmo painel:
- * este é o teto estrutural do lote, idêntico para qualquer combinação — a
- * escolha de dezenas não o move; a estrutura (jogos disjuntos, duplas
- * distintas) só controla a variância. Sorteios são independentes.
+ * Chance de ao menos um prêmio no lote. O cálculo exato de batchOdds.ts
+ * considera as sobreposições entre jogos e as duplas de trevo.
  */
 export default function BatchOddsPanel({ lottery, odds, scope }: BatchOddsPanelProps) {
   const { t } = useTranslation();

@@ -152,10 +152,10 @@ class GameGeneratorTest {
                 performances,
                 payoutCandidates = 1,
             )
-            batch.games.forEach { game ->
-                slots += game.numbers.size
-                pesadas += game.numbers.count { it <= 6 }
-            }
+            // A primeira aposta mede a roleta com o tier ainda cheio.
+            val game = batch.games.first()
+            slots += game.numbers.size
+            pesadas += game.numbers.count { it <= 6 }
         }
         val ratio = pesadas.toDouble() / slots
         assertTrue("dezenas com peso deveriam dominar, obtido $ratio", ratio > 0.5)
@@ -280,11 +280,35 @@ class GameGeneratorTest {
     }
 
     @Test
-    fun `lote evita jogos repetidos quando ha combinacoes suficientes`() = runTest {
-        val batch = generator().generate(Lottery.MEGA_SENA, GameGenerator.MAX_GAMES, performances())
-        val distinct = batch.games.map { it.numbers }.toSet()
-        assertEquals(batch.games.size, distinct.size)
+    fun `lote usa dezenas disjuntas em todas as modalidades`() = runTest {
+        for (lottery in Lottery.entries) {
+            val count = GameGenerator.MAX_GAMES
+            val batch = generator().generate(lottery, count, performances(lottery))
+            assertEquals(count * lottery.numbersDrawn, batch.games.flatMap { it.numbers }.toSet().size)
+        }
     }
+
+    @Test
+    fun `modo economico reproduz a cobertura otima dos trevos`() = runTest {
+        val lottery = Lottery.MAIS_MILIONARIA
+        val expectedByCount = mapOf(
+            2 to mapOf(0 to 1, 1 to 10, 2 to 4),
+            3 to mapOf(1 to 3, 2 to 12),
+            4 to mapOf(2 to 10, 3 to 4, 4 to 1),
+            5 to mapOf(2 to 3, 3 to 9, 4 to 3),
+        )
+        for ((count, expected) in expectedByCount) {
+            val batch = generator().generate(
+                lottery, count, performances(lottery), trevoPerformances { it.toDouble() },
+            )
+            // Para cada sorteio de trevos, conta os jogos que premiam com 2 ou 3 dezenas.
+            val histogram = GameGenerator.allTrevoPairs.groupingBy { drawn ->
+                batch.games.count { game -> game.trevoDuplas.single().any { it in drawn } }
+            }.eachCount()
+            assertEquals("lote de $count jogos", expected, histogram)
+        }
+    }
+
     /**
      * Regressão do viés de tier. Com todos os pesos iguais — o caso de
      * histórico vazio, em que o analisador declara devolver "sorteio puro" —

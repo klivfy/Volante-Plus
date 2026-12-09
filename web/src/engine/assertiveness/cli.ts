@@ -348,11 +348,10 @@ function runBatchMc(
       rules.trevoUniverse > 0 ? sampleUniform(rng, rules.trevoUniverse, rules.trevosDrawn) : null;
     const anyPrize = batch.games.some((game) => {
       const hits = game.numbers.filter((n) => drawn.has(n)).length;
-      const trevoHits = drawnTrevos
-        ? (game.trevoDuplas ?? []).filter(([a, b]) => drawnTrevos.has(a) || drawnTrevos.has(b))
-            .length
-        : 0;
-      return isPrized(lottery, hits, trevoHits);
+      if (!drawnTrevos) return isPrized(lottery, hits);
+      return (game.trevoDuplas ?? []).some(([a, b]) =>
+        isPrized(lottery, hits, Number(drawnTrevos.has(a)) + Number(drawnTrevos.has(b))),
+      );
     });
     if (anyPrize) prizedBatches++;
   }
@@ -598,7 +597,7 @@ function printSummary(report: AssertivenessReport, jsonPath: string): void {
   }
   lines.push(
     '',
-    `  ganho deduplicação de duplas (+Mili, 4 jogos): +${(report.melhorias.dedupDuplasTrevos['4'].ganhoAbsoluto * 100).toFixed(3)} p.p.`,
+    `  ganho sobre duplas independentes (+Mili, 4 jogos): +${(report.melhorias.dedupDuplasTrevos['4'].ganhoAbsoluto * 100).toFixed(3)} p.p.`,
     '',
     `  veredito: ${report.veredictos.todosConfirmados ? 'TODOS OS VEREDICTOS CONFIRMADOS' : 'VEREDICTO REPROVADO'}`,
     `  conteúdo SHA-256: ${report.meta.contentSha256}`,

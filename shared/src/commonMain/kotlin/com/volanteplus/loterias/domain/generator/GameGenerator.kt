@@ -2,7 +2,6 @@ package com.volanteplus.loterias.domain.generator
 
 import com.volanteplus.loterias.domain.backtest.NumberPerformance
 import com.volanteplus.loterias.domain.backtest.PerformanceTier
-import com.volanteplus.loterias.domain.backtest.PayoutShare
 import com.volanteplus.loterias.domain.model.Draw
 import com.volanteplus.loterias.domain.model.GameBatch
 import com.volanteplus.loterias.domain.model.GeneratedGame
@@ -20,45 +19,14 @@ import kotlin.math.ceil
  * `BacktestAnalyzer`. Não existem mais estratégias selecionáveis — todo lote
  * é [GameBatch.STRATEGY_LABEL].
  *
- * ALGORITMO
- * 1. As dezenas elegíveis são ordenadas por [NumberPerformance.weight] e
- *    fatiadas em três tiers por percentil: 40% TOP, 30% MID, 30% LOW.
- * 2. Cada vaga do jogo sorteia primeiro um tier ([TOP_TIER_SHARE] = 70%,
- *    [MID_TIER_SHARE] = 20%, o restante 10% para o LOW) e depois uma dezena
- *    *dentro* do tier, com probabilidade proporcional ao peso.
- * 3. Jogo repetido dentro do lote é resorteado até [MAX_DEDUP_ATTEMPTS]
- *    vezes; passando disso, o jogo é aceito com um aviso no log.
- * 4. **Desempate por rateio**: cada vaga do lote sorteia
- *    [PAYOUT_CANDIDATES] jogos pelo processo acima e fica com o menos
- *    popular segundo [PayoutShare]. Ver WHY abaixo.
+ * O lote maximiza a chance de algum prêmio com dezenas disjuntas sempre
+ * que o conjunto elegível comporta todos os jogos. Na +Milionária econômica
+ * usa o arranjo ótimo de duplas de trevo (docs/estudos/cobertura/estudo.md).
+ * Os pesos históricos orientam a escolha das dezenas e dos trevos dentro
+ * do arranjo, e a estimativa de popularidade desempata as dezenas.
  *
- * WHY (passo 4 — a única otimização que existe): pelo teorema da invariância,
- * todos os candidatos sorteados no passo 3 têm **exatamente** a mesma
- * probabilidade de ganhar. Escolher entre eles não pode, nem em princípio,
- * alterar essa probabilidade. Mas a loteria é pari-mutuel: o prêmio das
- * faixas de rateio é dividido entre os acertadores, e as pessoas não escolhem
- * dezenas ao acaso. Entre candidatos equiprováveis, o menos popular entrega
- * mais prêmio se ganhar — de graça, sem trocar nada em troca. É a única
- * melhoria que a matemática autoriza, e o app faria mal em deixá-la na mesa.
- *
- * ## Quem manda quando os passos 2 e 4 discordam
- * Eles discordam sempre que as dezenas de melhor desempenho medido também
- * são as mais apostadas — o que acontece com frequência, porque a percepção
- * de "dezena quente" é ela própria um dos vieses que tornam uma dezena
- * popular. Nessa disputa **o passo 4 prevalece**, e a proporção real de vagas
- * vindas do tier TOP fica abaixo de [TOP_TIER_SHARE].
- *
- * A escolha não é estética. O passo 2 ordena as dezenas por desempenho
- * histórico, e o próprio laboratório deste app demonstra que isso **não tem
- * efeito nenhum** sobre a chance de acertar: `E[acertos] = K·n/N` não olha
- * para quais dezenas foram marcadas. Já o passo 4 tem efeito medido e
- * verificável sobre quanto se recebe ao ganhar. Entre um mecanismo com
- * efeito comprovadamente nulo e outro com efeito comprovado, prevalecer o
- * segundo é a única decisão que a matemática do projeto sustenta.
- *
- * Quem quiser o lote sem a otimização passa `payoutCandidates = 1` — os dois
- * mecanismos ficam isolados e testáveis um sem o outro, em vez de se
- * anularem em silêncio.
+ * Um pool restrito pode exigir reutilizar dezenas. Nesse caso, o gerador
+ * tenta evitar jogos idênticos para entregar a quantidade solicitada.
  *
  * WHY (tiers recalculados aqui): o tier gravado em cada [NumberPerformance]
  * é relativo ao universo inteiro da loteria. No modo Fechamento o universo
@@ -82,9 +50,7 @@ class GameGenerator(private val random: Random = SecureRandom()) {
      *   cai no fallback de pesos iguais.
      * @param pool modo Fechamento: restringe o sorteio às dezenas marcadas.
      * @param payoutCandidates candidatos avaliados por vaga no desempate por
-     *   rateio (passo 4). `1` desliga o desempate e deixa o lote inteiramente
-     *   a cargo da distribuição por tiers — útil para isolar um mecanismo do
-     *   outro em teste, e para quem quiser o sorteio sem a otimização.
+     *   rateio. `1` usa o primeiro candidato válido sorteado pelos tiers.
      */
     suspend fun generate(
         lottery: Lottery,
@@ -114,23 +80,30 @@ class GameGenerator(private val random: Random = SecureRandom()) {
         val eligible = performances
             .filter { it.number in lottery.numberRange }
             .filter { source == null || it.number in source }
+            .distinctBy { it.number }
         require(eligible.size >= lottery.numbersDrawn) {
             "Desempenho insuficiente para formar um jogo (dezenas elegíveis: ${eligible.size})"
         }
 
         val numberTiers = tiersOf(eligible)
-        val trevoTiers = trevoTiers(lottery, trevoPerformances)
-
+        val disjoint = eligible.size >= count * lottery.numbersDrawn
+        val usedNumbers = mutableSetOf<Int>()
         val games = mutableListOf<GeneratedGame>()
         repeat(count) {
-            games += nextDistinctGame(
-                games, numberTiers, lottery, trevoStrategy, trevoTiers, payoutCandidates,
-            )
+            val availableTiers = if (disjoint) {
+                numberTiers.map { tier -> tier.filterNot { it.number in usedNumbers } }
+            } else {
+                numberTiers
+            }
+            val game = nextDistinctGame(games, availableTiers, lottery, payoutCandidates)
+            games += game
+            if (disjoint) usedNumbers.addAll(game.numbers)
         }
 
+        val duplas = trevoDuplasByGame(lottery, count, trevoStrategy, trevoPerformances)
         return GameBatch(
             lottery = lottery,
-            games = games.toList(),
+            games = games.mapIndexed { index, game -> game.copy(trevoDuplas = duplas[index]) },
             performancesSnapshot = eligible,
             sourcePool = source?.sorted(),
         )
@@ -148,14 +121,12 @@ class GameGenerator(private val random: Random = SecureRandom()) {
         existing: List<GeneratedGame>,
         numberTiers: List<List<NumberPerformance>>,
         lottery: Lottery,
-        trevoStrategy: TrevoStrategy,
-        trevoTiers: List<List<NumberPerformance>>,
         candidates: Int,
     ): GeneratedGame {
         var best: GeneratedGame? = null
         var bestPenalty = Double.MAX_VALUE
         repeat(candidates) {
-            val candidate = buildGame(numberTiers, lottery, trevoStrategy, trevoTiers)
+            val candidate = buildGame(numberTiers, lottery)
             if (existing.any { it.numbers == candidate.numbers }) return@repeat
             val penalty = Unpopularity.penalty(lottery, candidate.numbers)
             if (penalty < bestPenalty) {
@@ -163,7 +134,7 @@ class GameGenerator(private val random: Random = SecureRandom()) {
                 best = candidate
             }
         }
-        return best ?: buildGame(numberTiers, lottery, trevoStrategy, trevoTiers)
+        return best ?: buildGame(numberTiers, lottery)
     }
 
     /** Minimização de repetição: resorteia enquanto o jogo já existir no lote. */
@@ -171,16 +142,14 @@ class GameGenerator(private val random: Random = SecureRandom()) {
         existing: List<GeneratedGame>,
         numberTiers: List<List<NumberPerformance>>,
         lottery: Lottery,
-        trevoStrategy: TrevoStrategy,
-        trevoTiers: List<List<NumberPerformance>>,
         payoutCandidates: Int,
     ): GeneratedGame {
         var candidate =
-            leastPopularCandidate(existing, numberTiers, lottery, trevoStrategy, trevoTiers, payoutCandidates)
+            leastPopularCandidate(existing, numberTiers, lottery, payoutCandidates)
         var attempts = 1
         while (attempts < MAX_DEDUP_ATTEMPTS && existing.any { it.numbers == candidate.numbers }) {
             candidate =
-                leastPopularCandidate(existing, numberTiers, lottery, trevoStrategy, trevoTiers, payoutCandidates)
+                leastPopularCandidate(existing, numberTiers, lottery, payoutCandidates)
             attempts++
         }
         if (existing.any { it.numbers == candidate.numbers }) {
@@ -197,8 +166,6 @@ class GameGenerator(private val random: Random = SecureRandom()) {
     private fun buildGame(
         numberTiers: List<List<NumberPerformance>>,
         lottery: Lottery,
-        trevoStrategy: TrevoStrategy,
-        trevoTiers: List<List<NumberPerformance>>,
     ): GeneratedGame {
         val picked = LinkedHashSet<Int>(lottery.numbersDrawn)
         while (picked.size < lottery.numbersDrawn) {
@@ -207,7 +174,6 @@ class GameGenerator(private val random: Random = SecureRandom()) {
         return GeneratedGame(
             // validação: dezenas sempre em ordem crescente e sem repetição
             numbers = picked.sorted(),
-            trevoDuplas = trevoDuplas(lottery, trevoStrategy, trevoTiers),
         )
     }
 
@@ -282,8 +248,9 @@ class GameGenerator(private val random: Random = SecureRandom()) {
         lottery: Lottery,
         trevoPerformances: List<NumberPerformance>,
     ): List<List<NumberPerformance>> {
-        if (!lottery.hasTrevos) return List(TIER_COUNT) { emptyList() }
-        val covered = trevoPerformances.filter { it.number in Lottery.TREVO_RANGE }
+        val covered = trevoPerformances
+            .filter { it.number in Lottery.TREVO_RANGE }
+            .distinctBy { it.number }
         val complete = covered.map { it.number }.toSet() == Lottery.TREVO_RANGE.toSet()
         val source = if (complete) {
             covered
@@ -302,24 +269,23 @@ class GameGenerator(private val random: Random = SecureRandom()) {
         return tiersOf(source)
     }
 
-    private fun trevoDuplas(
+    private fun trevoDuplasByGame(
         lottery: Lottery,
-        trevoStrategy: TrevoStrategy,
-        trevoTiers: List<List<NumberPerformance>>,
-    ): List<Set<Int>> {
-        if (!lottery.hasTrevos) return emptyList()
-        return when (trevoStrategy) {
-            TrevoStrategy.ECONOMICO -> listOf(pickTrevoDupla(trevoTiers))
-            TrevoStrategy.COBERTURA_TOTAL -> allTrevoPairs
-        }
-    }
+        count: Int,
+        strategy: TrevoStrategy,
+        performances: List<NumberPerformance>,
+    ): List<List<Set<Int>>> {
+        if (!lottery.hasTrevos) return List(count) { emptyList() }
+        if (strategy == TrevoStrategy.COBERTURA_TOTAL) return List(count) { allTrevoPairs }
 
-    private fun pickTrevoDupla(trevoTiers: List<List<NumberPerformance>>): Set<Int> {
-        val dupla = LinkedHashSet<Int>(Lottery.TREVOS_REQUIRED)
-        while (dupla.size < Lottery.TREVOS_REQUIRED) {
-            dupla += pickFromTiers(trevoTiers, dupla) ?: break
+        val tiers = trevoTiers(lottery, performances)
+        val picked = mutableSetOf<Int>()
+        val trevos = List(Lottery.TREVO_RANGE.count()) {
+            checkNotNull(pickFromTiers(tiers, picked)).also { picked.add(it) }
         }
-        return dupla
+        return optimalTrevoPositions[count].map { (first, second) ->
+            listOf(setOf(trevos[first], trevos[second]))
+        }
     }
 
     companion object {
@@ -372,10 +338,19 @@ class GameGenerator(private val random: Random = SecureRandom()) {
          */
         const val UNINFORMATIVE_WEIGHT_SPREAD = 1e-9
 
-        private const val TIER_COUNT = 3
         private const val TOP_TIER_INDEX = 0
         private const val MID_TIER_INDEX = 1
         private const val LOW_TIER_INDEX = 2
+
+        // Mesmo arranjo ótimo de trevoCoverage.ts, indexado pelo total de jogos.
+        private val optimalTrevoPositions = listOf(
+            emptyList(),
+            listOf(0 to 1),
+            listOf(0 to 1, 2 to 3),
+            listOf(0 to 1, 2 to 3, 4 to 5),
+            listOf(0 to 1, 0 to 2, 3 to 4, 3 to 5),
+            listOf(0 to 1, 0 to 2, 1 to 2, 3 to 4, 3 to 5),
+        )
 
         /** As C(6,2) = 15 duplas possíveis de trevos (Cobertura total). */
         val allTrevoPairs: List<Set<Int>> = buildList {

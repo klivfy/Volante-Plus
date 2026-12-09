@@ -157,7 +157,9 @@ export default function VolantePage() {
   // não cobre o pedido, `generateGames` devolve menos jogos — avisamos antes de
   // clicar, em vez de deixar o usuário descobrir pelo lote menor.
   const gamesAvailable =
-    performances.length > 0 ? maxDistinctGames(lottery, performances.length) : batchCount;
+    performances.length > 0
+      ? maxDistinctGames(lottery, new Set(performances.map(({ number }) => number)).size)
+      : batchCount;
   const batchLimited = !loading && batchCount > gamesAvailable;
 
   const tickets = Number(ticketsInput) >= 1 ? Number(ticketsInput) : undefined;
@@ -172,12 +174,8 @@ export default function VolantePage() {
     [generatedBatch, tickets],
   );
 
-  // CHANCE REAL DO LOTE, EM TEMPO REAL. Antes de gerar: a prévia do
-  // lote-modelo (jogos disjuntos) acompanha o seletor "Quantos jogos" e a
-  // troca de modalidade. Depois de gerar: o painel mede o lote CONCRETO em
-  // tela, jogo a jogo (as células de Venn tratam até a sobreposição do
-  // fechamento). Nos dois casos é teto estrutural, calculado exatamente em
-  // `batchOdds.ts` — o mesmo número para qualquer combinação de dezenas.
+  // A prévia mede o arranjo do gerador. Após a geração, o painel mede
+  // os jogos em tela, inclusive as sobreposições de um fechamento.
   const batchOddsView = useMemo<{ odds: BatchOdds; scope: 'model' | 'batch' } | null>(() => {
     if (generatedBatch) {
       try {
@@ -197,8 +195,11 @@ export default function VolantePage() {
       }
     }
     // Fechamento antes de gerar: a chance depende do pool marcado, não há prévia.
-    return closureMode ? null : { odds: disjointBatchOdds(lottery, batchCount), scope: 'model' };
-  }, [generatedBatch, closureMode, lottery, batchCount]);
+    const previewCount = Math.min(batchCount, gamesAvailable);
+    return closureMode || previewCount === 0
+      ? null
+      : { odds: disjointBatchOdds(lottery, previewCount), scope: 'model' };
+  }, [generatedBatch, closureMode, lottery, batchCount, gamesAvailable]);
 
   async function handleGenerate(): Promise<void> {
     setGenerating(true);

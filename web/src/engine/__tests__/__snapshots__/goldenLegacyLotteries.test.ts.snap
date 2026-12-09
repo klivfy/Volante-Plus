@@ -510,65 +510,65 @@ exports[`golden maismilionaria > lote com semente fixa, por estratégia > BACKTE
 [
   {
     "numbers": [
-      2,
-      22,
-      24,
-      44,
-      46,
-      48,
+      6,
+      15,
+      34,
+      35,
+      40,
+      42,
     ],
     "trevoDuplas": [
       [
-        4,
+        2,
         6,
+      ],
+    ],
+  },
+  {
+    "numbers": [
+      4,
+      13,
+      21,
+      33,
+      36,
+      49,
+    ],
+    "trevoDuplas": [
+      [
+        2,
+        4,
       ],
     ],
   },
   {
     "numbers": [
       16,
-      19,
       20,
-      21,
-      33,
+      24,
+      28,
+      39,
       45,
     ],
     "trevoDuplas": [
       [
         1,
-        6,
-      ],
-    ],
-  },
-  {
-    "numbers": [
-      11,
-      31,
-      38,
-      40,
-      42,
-      49,
-    ],
-    "trevoDuplas": [
-      [
-        2,
         3,
       ],
     ],
   },
   {
     "numbers": [
-      8,
-      17,
-      26,
-      32,
-      36,
+      2,
+      14,
+      22,
+      31,
       41,
+      44,
     ],
     "trevoDuplas": [
       [
+        1,
         5,
-        6,
       ],
     ],
   },
@@ -588,38 +588,6 @@ exports[`golden maismilionaria > lote com semente fixa, por estratégia > FREQUE
     ],
     "trevoDuplas": [
       [
-        2,
-        4,
-      ],
-    ],
-  },
-  {
-    "numbers": [
-      20,
-      26,
-      31,
-      34,
-      37,
-      44,
-    ],
-    "trevoDuplas": [
-      [
-        3,
-        4,
-      ],
-    ],
-  },
-  {
-    "numbers": [
-      4,
-      24,
-      35,
-      38,
-      42,
-      45,
-    ],
-    "trevoDuplas": [
-      [
         1,
         6,
       ],
@@ -627,12 +595,44 @@ exports[`golden maismilionaria > lote com semente fixa, por estratégia > FREQUE
   },
   {
     "numbers": [
-      6,
-      8,
-      17,
-      22,
-      28,
+      24,
+      26,
+      34,
+      35,
       40,
+      44,
+    ],
+    "trevoDuplas": [
+      [
+        4,
+        6,
+      ],
+    ],
+  },
+  {
+    "numbers": [
+      6,
+      16,
+      20,
+      31,
+      37,
+      42,
+    ],
+    "trevoDuplas": [
+      [
+        2,
+        3,
+      ],
+    ],
+  },
+  {
+    "numbers": [
+      4,
+      8,
+      22,
+      29,
+      36,
+      38,
     ],
     "trevoDuplas": [
       [

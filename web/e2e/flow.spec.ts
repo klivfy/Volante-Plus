@@ -13,10 +13,17 @@ test('fluxo completo: abrir página → selecionar loteria → gerar jogos → v
   // histórico vazio do analyzeBacktest, então sempre acaba habilitando.
   await expect(generateButton).toBeEnabled({ timeout: 15_000 });
 
+  await page.getByRole('group', { name: /quantos jogos/i })
+    .getByRole('button', { name: '4', exact: true }).click();
+  const batchOdds = page.getByTestId('batch-odds-panel');
+  await expect(batchOdds.getByText('32,99%', { exact: true })).toBeVisible();
+
   await generateButton.click();
 
   await expect(page.getByText('Jogo 01')).toBeVisible();
-  await expect(page.getByText('Jogo 02')).toBeVisible();
+  await expect(page.getByText('Jogo 04')).toBeVisible();
+  await expect(batchOdds.getByText(/Lote em tela/)).toBeVisible();
+  await expect(batchOdds.getByText('32,99%', { exact: true })).toBeVisible();
 });
 
 test('rateio do prêmio só aparece quando o número de apostas é informado', async ({ page }) => {

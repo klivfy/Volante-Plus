@@ -10,6 +10,7 @@ import {
 import { tierCuts } from './backtestAnalyzer';
 import { hasTrevos, lotteryRules } from './prizeRules';
 import { defaultRandom, RandomSource } from './random';
+import { optimalTrevoPairs } from './trevoCoverage';
 import { unpopularityPenalty } from './unpopularity';
 
 /**
@@ -20,23 +21,10 @@ import { unpopularityPenalty } from './unpopularity';
  * backtesting (botão "Usar estes dados para gerar jogos"; ver
  * `usePerformanceCache`). Todo lote é `STRATEGY_LABEL`.
  *
- * ALGORITMO (porta direta do `GameGenerator.kt`)
- * 1. As dezenas elegíveis são ordenadas por `weight` e fatiadas em três tiers
- *    por percentil: 40% top, 30% mid, 30% low. Pesos todos iguais (histórico
- *    vazio) degeneram em tier único — sorteio uniforme, sem viés inventado.
- * 2. Cada vaga do jogo sorteia primeiro um tier (`TOP_TIER_SHARE` = 70%,
- *    `MID_TIER_SHARE` = 20%, o restante 10% para o low) e depois uma dezena
- *    *dentro* do tier, com probabilidade proporcional ao peso.
- * 3. No padrão (`BACKTEST_TIERS`), cada jogo avalia `PAYOUT_CANDIDATES`
- *    candidatas e fica com a de menor `unpopularityPenalty` — não muda a
- *    chance de ganhar (teorema da invariância), só com quanta gente o prêmio
- *    seria dividido.
- * 4. Web-only (extensão da deduplicação do Kotlin): nenhuma dezena se repete
- *    entre os jogos do lote — o lote satura em `maxDistinctGames`.
- * 5. Web-only: nenhuma DUPLA de trevo se repete entre os jogos (modo
- *    `ECONOMICO`). Mesma lógica da deduplicação de dezenas: eventos de trevo
- *    menos correlacionados elevam a P(pelo menos um prêmio) do lote — o
- *    ganho exato está quantificado em `batchOdds.ts`.
+ * O lote maximiza a chance de algum prêmio com dezenas disjuntas e, na
+ * +Milionária econômica, com o arranjo ótimo de duplas de trevo.
+ * Os pesos do backtest orientam a escolha dos números em cada arranjo.
+ * No padrão, a estimativa de popularidade desempata os candidatos.
  *
  * WHY (tiers recalculados aqui): o tier gravado em cada `NumberPerformance` é
  * relativo ao universo inteiro da loteria. No modo Fechamento o universo
@@ -80,9 +68,6 @@ export const UNINFORMATIVE_WEIGHT_SPREAD = 1e-9;
 /** Proporção-alvo de vagas por tier (o low fica com o restante, 10%). */
 export const TOP_TIER_SHARE = 0.7;
 export const MID_TIER_SHARE = 0.2;
-
-/** Resorteios antes de aceitar um jogo repetido no lote. */
-export const MAX_DEDUP_ATTEMPTS = 10;
 
 const TOP_TIER_INDEX = 0;
 const MID_TIER_INDEX = 1;
@@ -158,11 +143,14 @@ export function generateGames(
   }
   const poolSet = pool === null ? null : new Set(pool);
 
-  const eligible = performances.filter(
-    (performance) =>
-      inUniverse(performance.number) &&
-      (poolSet === null || poolSet.has(performance.number)),
-  );
+  const eligibleByNumber = new Map<number, NumberPerformance>();
+  for (const performance of performances) {
+    const { number } = performance;
+    if (inUniverse(number) && (poolSet === null || poolSet.has(number))) {
+      eligibleByNumber.set(number, performance);
+    }
+  }
+  const eligible = [...eligibleByNumber.values()];
   if (eligible.length < rules.numbersPerBet) {
     throw new RangeError(
       `Desempenho insuficiente para formar um jogo (dezenas elegíveis: ${eligible.length})`,
@@ -170,45 +158,40 @@ export function generateGames(
   }
 
   const strategy = options.strategy ?? 'BACKTEST_TIERS';
-  const numberTiers = tiersOf(eligible);
-  const trevoTiers = buildTrevoTiers(lottery, options.trevoPerformances ?? []);
-
-  // DEDUPLICAÇÃO ABSOLUTA: compartilhamos um Set de dezenas usadas entre todos os jogos
-  const usedNumbersGlobal = new Set<number>();
-  // E o mesmo para duplas de trevo (+Milionária, modo ECONOMICO): eventos de
-  // trevo distintos entre jogos elevam P(pelo menos um prêmio) do lote —
-  // quantificado exatamente em `batchOdds.ts` (disjointBatchOdds).
-  const usedDuplas = new Set<string>();
-  const games: GeneratedGame[] = [];
+  const effectiveCount = Math.min(count, maxDistinctGames(lottery, eligible.length));
   const context: BuildContext = {
     gameSize: rules.numbersPerBet,
-    numberTiers,
+    numberTiers: tiersOf(eligible),
     lottery,
-    trevoStrategy,
-    trevoTiers,
     random,
-    usedDuplas,
   };
-
-  // Cada jogo retira `numbersPerBet` dezenas de um bolo que não se repõe, então
-  // o lote satura em `floor(elegíveis / numbersPerBet)`. Sem esse teto, os
-  // jogos seguintes sairiam incompletos (o sorteio simplesmente fica sem
-  // dezenas disponíveis) — pior que devolver menos jogos. Quem chama compara
-  // `games.length` com o pedido para avisar o usuário; ver `maxDistinctGames`.
-  const effectiveCount = Math.min(count, maxDistinctGames(lottery, eligible.length));
+  const usedNumbers = new Set<number>();
+  const games: GeneratedGame[] = [];
 
   for (let index = 0; index < effectiveCount; index++) {
-    const candidate =
+    const numbers =
       strategy === 'BACKTEST_TIERS'
-        ? leastPopularCandidate(usedNumbersGlobal, context)
-        : nextDistinctGameWithGlobalDedup(games, usedNumbersGlobal, context);
-    for (const number of candidate.numbers) {
-      usedNumbersGlobal.add(number);
+        ? leastPopularCandidate(usedNumbers, context)
+        : pickNumbers(context, usedNumbers);
+    numbers.forEach((number) => usedNumbers.add(number));
+    games.push({ numbers });
+  }
+
+  if (hasTrevos(lottery)) {
+    if (trevoStrategy === TrevoStrategy.COBERTURA_TOTAL) {
+      for (const game of games) game.trevoDuplas = allTrevoPairs(lottery);
+    } else {
+      const tiers = buildTrevoTiers(lottery, options.trevoPerformances ?? []);
+      const trevos = new Set<number>();
+      while (trevos.size < rules.trevoUniverse) {
+        const trevo = pickFromTiers(tiers, trevos, random);
+        if (trevo === null) throw new Error('Universo de trevos incompleto');
+        trevos.add(trevo);
+      }
+      optimalTrevoPairs(effectiveCount, [...trevos]).forEach((pair, index) => {
+        games[index].trevoDuplas = [pair];
+      });
     }
-    for (const [a, b] of candidate.trevoDuplas ?? []) {
-      usedDuplas.add(`${a}-${b}`);
-    }
-    games.push(candidate);
   }
 
   return {
@@ -220,96 +203,41 @@ export function generateGames(
   };
 }
 
-/**
- * Porta de `GameGenerator.kt#leastPopularCandidate`: sorteia
- * `PAYOUT_CANDIDATES` jogos pelos tiers (evitando dezenas já usadas no lote —
- * a extensão web da deduplicação absoluta) e devolve o de menor
- * `unpopularityPenalty`.
- *
- * A probabilidade de ganhar é idêntica para todas as candidatas — é o
- * teorema da invariância —, então o desempate não a altera. O que ele altera
- * é com quanta gente o prêmio seria dividido.
- */
+/** Desempate por rateio entre jogos com a mesma cobertura do lote. */
 function leastPopularCandidate(
   usedGlobally: Set<number>,
   context: BuildContext,
-): GeneratedGame {
-  let best: GeneratedGame | null = null;
+): number[] {
+  let best: number[] = [];
   let bestPenalty = Infinity;
   for (let i = 0; i < PAYOUT_CANDIDATES; i++) {
-    const candidate = buildGameAvoidingUsedNumbers(context, usedGlobally);
-    const penalty = unpopularityPenalty(context.lottery, candidate.numbers);
+    const candidate = pickNumbers(context, usedGlobally);
+    const penalty = unpopularityPenalty(context.lottery, candidate);
     if (penalty < bestPenalty) {
       bestPenalty = penalty;
       best = candidate;
     }
   }
-  return best as GeneratedGame;
+  return best;
 }
 
 interface BuildContext {
   gameSize: number;
   numberTiers: NumberPerformance[][];
   lottery: Lottery;
-  trevoStrategy: TrevoStrategy;
-  trevoTiers: NumberPerformance[][];
   random: RandomSource;
-  /** Duplas de trevo já usadas no lote (deduplicação web, modo ECONOMICO). */
-  usedDuplas: Set<string>;
 }
 
-/**
- * Deduplicação absoluta: resorteia enquanto o jogo contém dezenas já usadas
- * em outros jogos do lote. Garante 24 dezenas distintas em 4 jogos.
- * Compartilha um `usedNumbersGlobal` entre todos os jogos do lote.
- */
-function nextDistinctGameWithGlobalDedup(
-  existing: GeneratedGame[],
-  usedNumbersGlobal: Set<number>,
-  context: BuildContext,
-): GeneratedGame {
-  const signatures = new Set(existing.map((game) => game.numbers.join('-')));
-
-  let candidate = buildGameAvoidingUsedNumbers(context, usedNumbersGlobal);
-  let attempts = 1;
-  while (
-    attempts < MAX_DEDUP_ATTEMPTS &&
-    (signatures.has(candidate.numbers.join('-')) ||
-      candidate.numbers.some((n) => usedNumbersGlobal.has(n)))
-  ) {
-    candidate = buildGameAvoidingUsedNumbers(context, usedNumbersGlobal);
-    attempts++;
+function pickNumbers(context: BuildContext, usedGlobally: Set<number>): number[] {
+  const taken = new Set(usedGlobally);
+  const picked: number[] = [];
+  while (picked.length < context.gameSize) {
+    const number = pickFromTiers(context.numberTiers, taken, context.random);
+    if (number === null) throw new Error('Dezenas elegíveis esgotadas');
+    taken.add(number);
+    picked.push(number);
   }
-
-  return candidate;
-}
-
-/**
- * Construir jogo evitando dezenas que já foram usadas globalmente no lote.
- * Estende a estratégia de `pickFromTiers` para rejeitar números já presentes
- * em `usedNumbersGlobal`.
- */
-function buildGameAvoidingUsedNumbers(
-  context: BuildContext,
-  usedNumbersGlobal: Set<number>,
-): GeneratedGame {
-  const picked = new Set<number>();
-  while (picked.size < context.gameSize) {
-    const number = pickFromTiersAvoidingUsed(
-      context.numberTiers,
-      picked,
-      usedNumbersGlobal,
-      context.random,
-    );
-    if (number === null) {
-      break;
-    }
-    picked.add(number);
-  }
-
-  const numbers = [...picked].sort((a, b) => a - b);
-  const duplas = trevoDuplas(context);
-  return duplas.length === 0 ? { numbers } : { numbers, trevoDuplas: duplas };
+  return picked.sort((a, b) => a - b);
 }
 
 /**
@@ -333,36 +261,6 @@ function pickFromTiers(
   for (let offset = 0; offset < tiers.length; offset++) {
     const candidates = tiers[(start + offset) % tiers.length].filter(
       (performance) => !taken.has(performance.number),
-    );
-    if (candidates.length > 0) {
-      return weightedPick(candidates, random);
-    }
-  }
-  return null;
-}
-
-/**
- * Extensão de `pickFromTiers` que também rejeita dezenas já usadas globalmente
- * no lote (deduplicação absoluta). Filtra candidatos removendo tanto `taken`
- * (do jogo atual) quanto `usedGlobally` (de todos os jogos anteriores).
- */
-function pickFromTiersAvoidingUsed(
-  tiers: NumberPerformance[][],
-  taken: Set<number>,
-  usedGlobally: Set<number>,
-  random: RandomSource,
-): number | null {
-  const roll = random.nextFloat();
-  const start =
-    roll < TOP_TIER_SHARE
-      ? TOP_TIER_INDEX
-      : roll < TOP_TIER_SHARE + MID_TIER_SHARE
-        ? MID_TIER_INDEX
-        : LOW_TIER_INDEX;
-
-  for (let offset = 0; offset < tiers.length; offset++) {
-    const candidates = tiers[(start + offset) % tiers.length].filter(
-      (performance) => !taken.has(performance.number) && !usedGlobally.has(performance.number),
     );
     if (candidates.length > 0) {
       return weightedPick(candidates, random);
@@ -430,9 +328,6 @@ function buildTrevoTiers(
   lottery: Lottery,
   trevoPerformances: NumberPerformance[],
 ): NumberPerformance[][] {
-  if (!hasTrevos(lottery)) {
-    return [[], [], []];
-  }
   const universe = trevoUniverse(lottery);
   const covered = trevoPerformances.filter((performance) =>
     universe.includes(performance.number),
@@ -451,38 +346,6 @@ function buildTrevoTiers(
       }));
 
   return tiersOf(source);
-}
-
-function trevoDuplas(context: BuildContext): [number, number][] {
-  if (!hasTrevos(context.lottery)) {
-    return [];
-  }
-  return context.trevoStrategy === TrevoStrategy.COBERTURA_TOTAL
-    ? allTrevoPairs(context.lottery)
-    : [pickTrevoDupla(context)];
-}
-
-function pickTrevoDupla(context: BuildContext): [number, number] {
-  const rules = lotteryRules(context.lottery);
-  let last: [number, number] = [1, 2];
-  for (let attempt = 0; attempt < MAX_DEDUP_ATTEMPTS; attempt++) {
-    const dupla = new Set<number>();
-    while (dupla.size < rules.trevosPerBet) {
-      const trevo = pickFromTiers(context.trevoTiers, dupla, context.random);
-      if (trevo === null) {
-        break;
-      }
-      dupla.add(trevo);
-    }
-    const [first, second] = [...dupla].sort((a, b) => a - b);
-    last = [first, second];
-    // Deduplicação de duplas: com C(6,2) = 15 duplas e lotes de até 4 jogos,
-    // uma dupla inédita quase sempre sai no primeiro ou segundo reesorteio.
-    if (!context.usedDuplas.has(`${first}-${second}`)) {
-      return last;
-    }
-  }
-  return last;
 }
 
 /** As C(6,2) = 15 duplas possíveis de trevos (Cobertura total). */

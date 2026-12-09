@@ -1,6 +1,7 @@
-import { Lottery } from '../types/domain';
+import { Lottery, MAX_GAMES } from '../types/domain';
 import { binomial, prizeProbabilities } from './hypergeometric';
 import { isPrized, lotteryRules } from './prizeRules';
+import { optimalTrevoPairs } from './trevoCoverage';
 
 /**
  * Probabilidade de prêmio na escala do LOTE, não do jogo isolado.
@@ -20,15 +21,9 @@ import { isPrized, lotteryRules } from './prizeRules';
  * fator condicional: o sorteio extrai 1 dupla de trevos entre C(6,2) = 15
  * possibilidades, todas enumeráveis.
  *
- * HONESTIDADE (a mesma de sempre): essas probabilidades são o TETO do que
- * qualquer estratégia alcança — o gerador entrega exatamente o teto (verificado
- * por Monte Carlo em `assertiveness/cli.ts`), e nenhuma seleção de dezenas
- * sobe o teto. O que a estrutura do lote controla é a variância: jogos sem
- * sobreposição maximizam P(pelo menos um prêmio) para um orçamento fixo.
+ * A chance depende da sobreposição entre apostas. Renomear dezenas ou
+ * trevos preserva a probabilidade quando o arranjo de sobreposições é o mesmo.
  */
-
-/** Número máximo de jogos por lote, espelhado de `domain.ts` (MAX_GAMES). */
-const MAX_BATCH_GAMES = 4;
 
 /** Célula de Venn: dezenas contidas exatamente nos jogos da máscara. */
 interface VennCell {
@@ -89,80 +84,21 @@ function enumerateSplits(
 }
 
 /**
- * Fator do lado dos trevos: P(nenhum jogo do conjunto S acerta trevo), dado
- * que cada jogo de S precisa de trevo para premiar (ex.: faixa 10 = 2+1).
- * Enumera as C(6,2) = 15 duplas que o sorteio pode extrair — exato por
- * construção, independente de como as duplas dos jogos se sobrepõem.
+ * P(nenhum dos jogos que precisam de trevo acerta um trevo).
+ * As duplas do sorteio que evitam a união dos trevos desses jogos são
+ * exatamente as duplas formadas apenas com os trevos restantes.
  */
 function trevoAvoidanceProbability(
   unionsByGame: readonly (readonly number[])[],
   constrainedMask: number,
 ): number {
-  const universe = 6;
-  const allPairs: number[][] = [];
-  for (let a = 1; a <= universe; a++) {
-    for (let b = a + 1; b <= universe; b++) allPairs.push([a, b]);
-  }
-  let satisfied = 0;
-  for (const pair of allPairs) {
-    let ok = true;
-    for (let i = 0; i < unionsByGame.length && ok; i++) {
-      if (!(constrainedMask & (1 << i))) continue;
-      const union = unionsByGame[i];
-      if (union.some((trevo) => trevo === pair[0] || trevo === pair[1])) ok = false;
-    }
-    if (ok) satisfied++;
-  }
-  return satisfied / allPairs.length;
-}
-
-/** Média de `trevoAvoidanceProbability` sobre configurações de duplas por jogo. */
-function marginalTrevoAvoidance(
-  constrainedCount: number,
-  distinctDuplas: boolean,
-): number {
-  if (constrainedCount === 0) return 1;
-  const allPairs: number[][] = [];
-  for (let a = 1; a <= 6; a++) {
-    for (let b = a + 1; b <= 6; b++) allPairs.push([a, b]);
-  }
-  let total = 0;
-  let configs = 0;
-
-  const evaluate = (chosen: number[][]): void => {
-    const covered = new Set<number>();
-    for (const dupla of chosen) dupla.forEach((trevo) => covered.add(trevo));
-    const free = 6 - covered.size;
-    total += (free >= 2 ? binomial(free, 2) : 0) / binomial(6, 2);
-    configs++;
-  };
-
-  if (distinctDuplas) {
-    const combo: number[][] = [];
-    const walk = (start: number): void => {
-      if (combo.length === constrainedCount) {
-        evaluate(combo);
-        return;
-      }
-      for (let i = start; i < allPairs.length; i++) {
-        combo.push(allPairs[i]);
-        walk(i + 1);
-        combo.pop();
-      }
-    };
-    walk(0);
-  } else {
-    const indices = new Array<number>(constrainedCount).fill(0);
-    while (true) {
-      evaluate(indices.map((i) => allPairs[i]));
-      let cursor = constrainedCount - 1;
-      while (cursor >= 0 && indices[cursor] === allPairs.length - 1) cursor--;
-      if (cursor < 0) break;
-      indices[cursor]++;
-      for (let i = cursor + 1; i < constrainedCount; i++) indices[i] = 0;
+  const covered = new Set<number>();
+  for (let i = 0; i < unionsByGame.length; i++) {
+    if (constrainedMask & (1 << i)) {
+      unionsByGame[i].forEach((trevo) => covered.add(trevo));
     }
   }
-  return total / configs;
+  return binomial(6 - covered.size, 2) / binomial(6, 2);
 }
 
 /**
@@ -242,27 +178,18 @@ export function batchAnyPrizeProbability(
 /**
  * Chances EXATAS de um lote CONCRETO — os jogos que estão em tela, um a um.
  *
- * É o complemento necessário do `disjointBatchOdds`: o modelo marginal descreve
- * o lote-pattern do gerador (jogos disjuntos canônicos), mas a UI precisa medir
- * o lote REAL, inclusive lotes de fechamento, cujos jogos se SOBREPÕEM dentro
- * do pool — e sobreposição reduz P(pelo menos um prêmio) em relação ao lote
- * disjunto. As células de Venn de `batchNoPrizeProbability` tratam qualquer
- * configuração, então o número aqui é o valor exato do lote exibido, não uma
- * aproximação.
- *
- * Na +Milionária o contrafactual de duplas repetidas (campo
- * `anyPrizeProbabilityRepeatedDuplas`) fica `undefined`: ele é uma marginal
- * sobre configurações de duplas e não tem análogo exato para duplas concretas —
- * inventá-lo violaria o padrão de honestidade do módulo.
+ * As células de Venn também medem a cobertura de lotes com sobreposição,
+ * como os fechamentos. A comparação com duplas independentes pertence
+ * exclusivamente à prévia do lote-modelo.
  */
 export function concreteBatchOdds(
   lottery: Lottery,
   games: readonly (readonly number[])[],
   trevoDuplas?: ReadonlyArray<readonly (readonly [number, number])[]>,
 ): BatchOdds {
-  if (games.length < 1 || games.length > MAX_BATCH_GAMES) {
+  if (games.length < 1 || games.length > MAX_GAMES) {
     throw new RangeError(
-      `O lote precisa de 1..${MAX_BATCH_GAMES} jogos (recebido: ${games.length})`,
+      `O lote precisa de 1..${MAX_GAMES} jogos (recebido: ${games.length})`,
     );
   }
   const anyPrize = batchAnyPrizeProbability(lottery, games, trevoDuplas);
@@ -275,7 +202,7 @@ export function concreteBatchOdds(
   };
 }
 
-/** Chances do lote-modelo do app: G jogos disjuntos (+ duplas distintas na +Mili). */
+/** Chances do lote-modelo do app: G jogos disjuntos (+ arranjo ótimo de trevos na +Milionária). */
 export interface BatchOdds {
   gamesCount: number;
   /** P(pelo menos um prêmio no lote). */
@@ -285,9 +212,8 @@ export interface BatchOdds {
   /** Número esperado de jogos premiados = G × p(jogo simples) — exato por linearidade. */
   expectedPrizedGames: number;
   /**
-   * +Milionária: o mesmo `anyPrizeProbability` sob o modelo antigo (duplas
-   * podem repetir entre jogos) — quantifica o ganho da deduplicação de duplas.
-   * `undefined` nas modalidades sem trevo.
+   * +Milionária: P(ao menos um prêmio) com duplas sorteadas
+   * uniformemente e de forma independente entre os jogos.
    */
   anyPrizeProbabilityRepeatedDuplas?: number;
 }
@@ -300,13 +226,12 @@ export function singleBetAnyPrizeProbability(lottery: Lottery): number {
 
 /**
  * Chances exatas do lote-modelo do gerador: `gamesCount` jogos SEM sobreposição
- * de dezenas (a deduplicação absoluta do `gameGenerator`) e, na +Milionária,
- * duplas de trevo distintas entre jogos (marginal sobre as C(15,G) configurações).
+ * de dezenas e, na +Milionária econômica, arranjo ótimo de trevos.
  */
 export function disjointBatchOdds(lottery: Lottery, gamesCount: number): BatchOdds {
-  if (!Number.isInteger(gamesCount) || gamesCount < 1 || gamesCount > MAX_BATCH_GAMES) {
+  if (!Number.isInteger(gamesCount) || gamesCount < 1 || gamesCount > MAX_GAMES) {
     throw new RangeError(
-      `gamesCount deve estar em 1..${MAX_BATCH_GAMES} (recebido: ${gamesCount})`,
+      `gamesCount deve estar em 1..${MAX_GAMES} (recebido: ${gamesCount})`,
     );
   }
   const rules = lotteryRules(lottery);
@@ -322,16 +247,10 @@ export function disjointBatchOdds(lottery: Lottery, gamesCount: number): BatchOd
   const cells = vennCells(canonical, rules.numberUniverse);
   const denom = binomial(rules.numberUniverse, rules.numbersDrawn);
   const usesTrevos = rules.trevoUniverse > 0;
-
-  // Marginal do lado dos trevos por quantidade de jogos dependentes de trevo.
-  const marginalDistinct = new Map<number, number>();
-  const marginalRepeated = new Map<number, number>();
-  if (usesTrevos) {
-    for (let m = 0; m <= gamesCount; m++) {
-      marginalDistinct.set(m, marginalTrevoAvoidance(m, true));
-      marginalRepeated.set(m, marginalTrevoAvoidance(m, false));
-    }
-  }
+  const pairs = usesTrevos ? optimalTrevoPairs(gamesCount) : [];
+  const missesIndependentPair =
+    binomial(rules.trevoUniverse - rules.trevosDrawn, rules.trevosPerBet) /
+    binomial(rules.trevoUniverse, rules.trevosPerBet);
 
   let noPrize = 0;
   let noPrizeRepeated = 0;
@@ -341,9 +260,9 @@ export function disjointBatchOdds(lottery: Lottery, gamesCount: number): BatchOd
       if (isPrized(lottery, gameHits[i], 0)) return;
       if (isPrized(lottery, gameHits[i], 1)) constrainedMask |= 1 << i;
     }
-    const constrainedCount = constrainedMask === 0 ? 0 : popcount(constrainedMask);
-    noPrize += (weight / denom) * (marginalDistinct.get(constrainedCount) ?? 1);
-    noPrizeRepeated += (weight / denom) * (marginalRepeated.get(constrainedCount) ?? 1);
+    const frequency = weight / denom;
+    noPrize += frequency * trevoAvoidanceProbability(pairs, constrainedMask);
+    noPrizeRepeated += frequency * missesIndependentPair ** popcount(constrainedMask);
   });
 
   const single = singleBetAnyPrizeProbability(lottery);

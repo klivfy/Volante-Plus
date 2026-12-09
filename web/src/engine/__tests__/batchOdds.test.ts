@@ -300,7 +300,7 @@ describe('concordância Monte Carlo do lote gerado com a teoria exata', () => {
     expect(Math.abs(observed - exact)).toBeLessThan(4 * sigma);
   }, 120000);
 
-  it('+Milionária G=4 (com duplas): taxa dentro de 4σ da teoria pós-dedup', () => {
+  it('+Milionária G=4 (com duplas): taxa dentro de 4σ da cobertura ótima', () => {
     const trials = 20000;
     const rng = createSeededRandom(20261030);
     const performances = uniformPerformances(50);
@@ -315,10 +315,9 @@ describe('concordância Monte Carlo do lote gerado com a teoria exata', () => {
       while (drawnTrevos.size < 2) drawnTrevos.add(1 + rng.nextInt(6));
       const anyPrize = batch.games.some((game) => {
         const hits = game.numbers.filter((n) => drawn.has(n)).length;
-        const trevoHits = (game.trevoDuplas ?? []).filter(
-          ([a, b]) => drawnTrevos.has(a) || drawnTrevos.has(b),
-        ).length;
-        return isPrized(Lottery.MAIS_MILIONARIA, hits, trevoHits);
+        return (game.trevoDuplas ?? []).some(([a, b]) =>
+          isPrized(Lottery.MAIS_MILIONARIA, hits, Number(drawnTrevos.has(a)) + Number(drawnTrevos.has(b))),
+        );
       });
       if (anyPrize) prizedBatches++;
     }
@@ -346,6 +345,35 @@ describe('concreteBatchOdds (lote em tela, base do painel da UI)', () => {
         expect(concrete.noPrizeProbability).toBeCloseTo(model.noPrizeProbability, 12);
         expect(concrete.expectedPrizedGames).toBeCloseTo(model.expectedPrizedGames, 12);
         expect(concrete.gamesCount).toBe(g);
+      }
+    }
+  });
+
+  it('+Milionária: a prévia e os lotes gerados atingem a cobertura exata do estudo', () => {
+    const lottery = Lottery.MAIS_MILIONARIA;
+    // Contagem independente em docs/estudos/cobertura/resultados.json.
+    const winningDraws = [20_927_130, 41_124_710, 60_592_740, 78_632_720];
+    const allDraws = 238_360_500;
+    const trevoPerformances = uniformPerformances(6).map((p) => ({ ...p, weight: p.number }));
+    for (const [index, winning] of winningDraws.entries()) {
+      const count = index + 1;
+      const expected = winning / allDraws;
+      expect(disjointBatchOdds(lottery, count).anyPrizeProbability).toBeCloseTo(expected, 12);
+      for (const strategy of ['BACKTEST_TIERS', 'FREQUENCY_TIERS'] as const) {
+        const performances = uniformPerformances(count < 2 ? 6 : 50);
+        const batch = generateGames(lottery, Math.max(2, count), performances, {
+          trevoPerformances,
+          strategy,
+          random: createSeededRandom(index),
+        });
+        expect(batch.games).toHaveLength(count);
+        expect(new Set(batch.games.flatMap((game) => game.numbers)).size).toBe(count * 6);
+        const odds = concreteBatchOdds(
+          lottery,
+          batch.games.map((game) => game.numbers),
+          batch.games.map((game) => game.trevoDuplas!),
+        );
+        expect(odds.anyPrizeProbability).toBeCloseTo(expected, 12);
       }
     }
   });

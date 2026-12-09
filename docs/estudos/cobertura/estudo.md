@@ -76,4 +76,8 @@ python modelo.py quina --orcamento 24
 
 Comparei as probabilidades dos lotes de um a quatro jogos com `concreteBatchOdds` do Volante+ nas três modalidades. As 12 diferenças absolutas ficaram abaixo de 10⁻¹². Um segundo programa, `conferir.cpp`, percorreu todas as 15.890.700 combinações de dezenas da +Milionária e contou, para cada uma, quais das 15 duplas premiam. Ele reproduziu exatamente os numeradores e denominadores dos oito lotes ótimos publicados, de um a oito bilhetes. Para usá-lo, compile com C++20 e forneça uma linha por bilhete contendo seis dezenas e dois trevos. A saída traz a contagem favorável e a contagem total.
 
-Para integrar o resultado ao produto, o gerador pode escolher uma representação ótima para o tamanho solicitado, permutar seus rótulos e calcular a chance do lote concreto exibido. A prévia pode usar a mesma construção, com uma identificação explícita da modalidade, do custo e da faixa considerada. O protótipo, o verificador independente e os resultados acompanham este estudo na mesma pasta.
+## 8. Aplicação no gerador
+
+Os geradores web e Kotlin reservam cada dezena para um único jogo quando há dezenas elegíveis suficientes para o lote inteiro. Na +Milionária econômica, eles usam o arranjo de trevos obtido pela busca exata para a quantidade de jogos. Os pesos históricos influenciam os rótulos sorteados dentro desse arranjo. Permutar esses rótulos preserva a cobertura.
+
+A prévia web usa o mesmo arranjo do gerador. O painel recalcula a probabilidade a partir dos bilhetes entregues. Os testes da +Milionária comparam essa probabilidade com os numeradores de `resultados.json` e exercitam o caso em que as dezenas elegíveis só comportam um jogo.
