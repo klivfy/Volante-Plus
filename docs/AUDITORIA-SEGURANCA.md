@@ -181,3 +181,14 @@ rg -n "ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|BEGIN .*PRIVATE" . --hidden
    ≥ 0.35.5 (hoje) e acompanhar advisories de libvips/libheif/librsvg.
 5. Revogar tokens de deploy/push usados pontualmente (prática já adotada
    nas sessões anteriores).
+
+## 7. Revisão complementar — candidato integrado (2026-12-12)
+
+- Gate v2 passou no PR #36 (run 48923705055); rejeição de relatório inválido e bloqueio de critical mesmo na baseline. A aprovação não demonstra ausência de vulnerabilidades moderadas nem revalida por si só a justificativa de cada high aceito. Não ampliamos as exceções.
+- Manifests Chrome, Edge e Firefox revisados: versão 2.3.0; storage/alarms; três hosts HTTPS das APIs; sem externally_connectable declarado. Android declara INTERNET e MainActivity exportada como launcher; allowBackup permanece habilitado, sujeito a revisão de dados persistidos e política de backup (não alterar sem testar migração/restauração).
+- Extensão e popup passam a ter gates high/critical sem baseline. Desktop reduz privilégio do token no build, restringe uso do certificado a tags e remove o PFX temporário mesmo em falha. Mudanças aguardam CI no novo SHA.
+- A política de privacidade publicada, configuração real dos segredos, Gradle/SDK e exposição de serviços de produção ainda não foram auditados neste ambiente. Não é um pentest independente.
+
+### Evidência da auditoria anterior e próxima triagem
+
+O log do run 48923705055 (job 150468875743) registrou 15 vulnerabilidades na árvore completa (13 moderadas, 1 alta, 1 crítica) e 8 com --omit=dev (7 moderadas, 1 alta, 0 críticas). A diferença não identifica por si só o pacote ou advisory crítico. A aprovação do gate de runtime não autoriza ignorar risco do toolchain de build. Retiramos nove entradas ausentes do relatório anterior da baseline, sem adicionar exceções. O CI passa a preservar o JSON completo de auditoria e sinalizar high/critical para triagem; o gate de runtime permanece bloqueante. A publicação continua condicionada à revisão e tratamento do crítico na árvore completa. Não há evidência suficiente para declarar a vulnerabilidade corrigida ou não explorável.

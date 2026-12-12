@@ -4,6 +4,15 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 
 ## [Unreleased]
 
+### Security
+- Gate npm rejeita relatórios inválidos e bloqueia qualquer vulnerabilidade crítica, inclusive em pacotes da baseline. CI audita também a extensão e seu popup.
+- CI Desktop usa token somente leitura no build, reservando escrita ao job de release; certificado temporário é removido mesmo em falha e assinatura fica restrita a tags.
+
+### CI / Distribuição
+- Relatórios Playwright HTML e traces são preservados em falhas; APK, instaladores Windows e extensões incluem manifestos SHA-256.
+- Procedência executa a camada online também em PRs, sem tratar indisponibilidade de fontes como aprovação online.
+- O deploy Vercel do GitHub Actions exige execução manual na main com publicação explicitamente selecionada; sem configuração, falha. Integrações de deploy externas devem ser verificadas separadamente.
+
 ### Added
 - Harness de calibração estatística (Fase 1 do plano de confiabilidade,
   `web/src/engine/calibration/`): catálogo único do contrato de significância

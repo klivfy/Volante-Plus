@@ -22,8 +22,11 @@ import { readConsent } from './consent';
  */
 export function diagnosticsConsented(): boolean {
   if (typeof window === 'undefined') return false;
-  const consent = readConsent(window.localStorage);
-  return consent?.diagnosticos === true;
+  try {
+    return readConsent(window.localStorage)?.diagnosticos === true;
+  } catch {
+    return false;
+  }
 }
 
 /** Carrega o SDK quando o main-thread folgar (primeiro carregamento da sessão). */
@@ -31,6 +34,7 @@ export function loadDiagnosticsWhenIdle(): void {
   if (typeof window === 'undefined') return;
   if (!diagnosticsConsented()) return; // LGPD: sem opt-in, nada é agendado.
   const startDiagnostics = () => {
+    if (!diagnosticsConsented()) return; // revogação entre agendamento e idle
     // Ramo positivo da env direta: mantém a poda do SDK em build sem DSN.
     if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
       void import('../sentry-client-init');

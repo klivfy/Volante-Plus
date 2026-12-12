@@ -127,9 +127,13 @@ variables → Actions**):
 | `VERCEL_PROJECT_ID` | ID do projeto Vercel. |
 | `DEPLOY_NOTIFY_WEBHOOK_URL` | Opcional. URL de um webhook (ex.: Slack/Discord "Incoming Webhook") que recebe um POST JSON `{"text": "..."}` a cada deploy de produção bem-sucedido. Sem esse secret, o passo de notificação é pulado. |
 
-Sem os três primeiros secrets, o job de deploy é pulado — o resto do CI
-(lint, testes, build) continua rodando normalmente. Para deploy manual:
-`npx vercel --cwd web`.
+O CI de push/PR executa testes e build, sem publicar via GitHub Actions. Após
+confirmar projeto, ambiente de produção, rollback e aprovação da versão,
+execute Web CI manualmente na main e marque `publish_production`. Se algum
+dos três secrets estiver ausente, a publicação solicitada falha.
+Integrações Git nativas da Vercel/Netlify e outras automações podem publicar
+independentemente deste workflow: revise-as antes de integrar à main.
+Para preview local/manual, `npx vercel --cwd web` após conferir o destino.
 
 ### Netlify
 
