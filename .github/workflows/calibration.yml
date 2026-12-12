@@ -1,0 +1,42 @@
+name: Statistical calibration
+
+on:
+  pull_request:
+    paths:
+      - 'web/**'
+      - 'scripts/audit-report.mjs'
+      - '.github/workflows/calibration.yml'
+  schedule:
+    - cron: '0 3 * * 1'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  calibration:
+    name: Contrato estatístico (N=2000)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Instala dependências
+        working-directory: web
+        run: npm ci
+      - name: Executa contrato de calibração
+        run: node scripts/audit-report.mjs --runs 2000
+      - name: Preserva evidências da auditoria
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: statistical-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: audit-reports/
+          if-no-files-found: error
+          retention-days: 90
