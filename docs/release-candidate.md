@@ -24,7 +24,7 @@ Estado: candidato de integração em avaliação, não é uma release publicada.
 - [ ] Extensões: conferir ZIPs, manifest, versões e permissões.
 - [ ] Web: validar preview, domínio, política de privacidade, cache/service worker e estratégia de rollback.
 - [ ] Atualizar versões e changelog após aprovação; gerar hashes SHA-256; arquivar evidências.
-- [ ] Confirmar proteção de branch, regras de checks e estratégia de deploy. O Web CI atual pode publicar automaticamente em push na main se os secrets estiverem configurados.
+- [ ] Confirmar proteção de branch, regras de checks e estratégia de deploy. O Web CI deste candidato exige dispatch explícito de produção; confirmar integrações Git externas Vercel/Netlify, que não são controladas pelo workflow.
 - [ ] Autorizar publicação separadamente, sem tag ou deploy prematuro.
 
 ## Rollback
@@ -35,3 +35,14 @@ Estado: candidato de integração em avaliação, não é uma release publicada.
 
 ## Go/no-go
 Aprovar RC somente depois de todos os gates técnicos no candidato integrado e riscos residuais documentados. A RC não implica autorização para publicar. Aprovação de loja, assinatura, testes manuais e produção exigem evidências próprias.
+
+## Matriz de versões planejadas
+
+| Canal | Versão no código | Próxima candidata proposta |
+|---|---|---|
+| Web/PWA | 2.3.0 | 2.4.0 |
+| Extensões (manifests) | 2.3.0 | 2.4.0 |
+| Android | 2.1.0 / code 2 | 2.2.0 / code mínimo 3 |
+| Windows | 1.1.0 | 1.2.0 |
+
+Proposta minor pelo novo escopo funcional e controles de qualidade. Os números não são tags nem versões publicadas. Conferir versões já distribuídas, lojas (Android versionCode estritamente crescente), manifests, locks e changelog antes do bump coordenado. Não versionar tooling interno de extensão 1.0.0 como se fosse versão do manifest. Não reaproveitar tags antigas.
