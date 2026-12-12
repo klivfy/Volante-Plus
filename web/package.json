@@ -17,7 +17,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "audit": "node ../scripts/audit-report.mjs",
-    "audit:gate": "node scripts/audit-gate.mjs"
+    "audit:gate": "node --test scripts/audit-report-validation.test.mjs && node scripts/audit-gate.mjs"
   },
   "dependencies": {
     "@astryxdesign/core": "^0.7.16",
