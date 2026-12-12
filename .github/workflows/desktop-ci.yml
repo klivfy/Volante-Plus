@@ -40,6 +40,17 @@ jobs:
       - name: Compila :shared e :desktop
         run: ./gradlew.bat :desktop:compileKotlinDesktop
 
+      - name: Testes do domínio compartilhado (inclui paridade dourada)
+        run: ./gradlew.bat :shared:desktopTest
+
+      - name: Publica relatório de testes compartilhados em caso de falha
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shared-test-reports
+          path: shared/build/reports/tests/
+          retention-days: 7
+
       - name: Empacota instaladores (.msi e .exe)
         run: ./gradlew.bat :desktop:packageMsi :desktop:packageExe
 
