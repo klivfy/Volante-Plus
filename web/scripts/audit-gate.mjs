@@ -2,7 +2,7 @@
 // (docs/AUDITORIA-SEGURANCA.md §6) e nº 5 do pentest (docs/PENTEST-2026-11-04.md §5).
 //
 // Executa `npm audit --omit=dev --json` e falha o build se aparecer
-// vulnerabilidade **high ou critical** fora da baseline aceita e documentada.
+// vulnerabilidade **critical** ou **high** fora da baseline aceita e documentada.
 // Moderadas/low são reportadas, mas não falham — a baseline inteira é
 // build-time (geração do service worker e plugin do Sentry) e nunca chega ao
 // runtime de produção; os critérios de aceitação estão em
@@ -19,6 +19,7 @@
 
 import { execFileSync } from 'node:child_process';
 import process from 'node:process';
+import { validateAuditReport, blocksAudit } from './audit-report-validation.mjs';
 
 // Baseline aceita e documentada — chave: nome do pacote; valor: motivo.
 // NÃO adicione pacotes aqui sem justificativa escrita na auditoria.
@@ -76,18 +77,18 @@ function main() {
 
   let report;
   try {
-    report = JSON.parse(raw);
-  } catch {
-    console.error('audit-gate: JSON do npm audit inválido.');
+    report = validateAuditReport(JSON.parse(raw));
+  } catch (error) {
+    console.error('audit-gate: relatório npm audit inválido:', error.message);
     process.exit(2);
   }
 
-  const meta = report.metadata?.vulnerabilities ?? {};
-  const vulns = report.vulnerabilities ?? {};
+  const meta = report.metadata.vulnerabilities;
+  const vulns = report.vulnerabilities;
 
   const novas = [];
   for (const [nome, v] of Object.entries(vulns)) {
-    if ((v.severity === 'high' || v.severity === 'critical') && !BASELINE.has(nome)) {
+    if (blocksAudit(v.severity, BASELINE.has(nome))) {
       novas.push({ nome, severity: v.severity, via: v.via, fix: v.fixAvailable });
     }
   }
@@ -97,7 +98,7 @@ function main() {
   console.log(`audit-gate: baseline aceita = ${BASELINE.size} pacotes (docs/AUDITORIA-SEGURANCA.md §3)`);
 
   if (novas.length > 0) {
-    console.error('\naudit-gate: VULNERABILIDADE(S) DE RUNTIME FORA DA BASELINE:');
+    console.error('\naudit-gate: VULNERABILIDADE(S) CRÍTICA(S) OU ALTA(S) FORA DA BASELINE:');
     for (const f of novas) {
       console.error(`  - ${f.nome} [${f.severity}] fix=${JSON.stringify(f.fix)}`);
       for (const via of f.via) {
@@ -116,7 +117,7 @@ function main() {
       console.warn(`audit-gate: '${nome}' não aparece mais no audit — remova da baseline em web/scripts/audit-gate.mjs`);
     }
   }
-  console.log('audit-gate: OK — nenhuma vulnerabilidade de runtime fora da baseline.');
+  console.log('audit-gate: OK — nenhum risco crítico ou alto fora da baseline.');
 }
 
 main();
