@@ -36,11 +36,9 @@ jobs:
       - name: Instala dependências
         working-directory: web
         run: npm ci
-      - name: Verifica histórico offline no PR
-        if: github.event_name == 'pull_request'
-        run: node scripts/provenance-check.mjs --offline
-      - name: Verifica histórico e fontes ao vivo
-        if: github.event_name != 'pull_request'
+      # O CLI sempre executa a camada offline. Indisponibilidade de rede
+      # permanece explícita no relatório e não equivale a verificação online.
+      - name: Verifica histórico e fontes ao vivo (inclui camada offline)
         run: node scripts/provenance-check.mjs
       - name: Preserva relatório de procedência
         if: always()
