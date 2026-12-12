@@ -42,6 +42,18 @@ jobs:
       - name: Instala dependências
         run: npm ci
 
+      - name: Auditoria completa de dependências (evidência)
+        run: node scripts/audit-evidence.mjs
+
+      - name: Preserva relatório completo de dependências
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dependency-audit
+          path: web/security-reports/
+          retention-days: 30
+          if-no-files-found: warn
+
       # Gate de dependências (auditoria §6.1): falha o PR se surgir
       # vulnerabilidade de runtime (high/critical) fora da baseline aceita.
       - name: Gate de dependências (npm audit)

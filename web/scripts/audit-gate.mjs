@@ -29,19 +29,10 @@ const BASELINE = new Map([
   ['@ducanh2912/next-pwa', 'cadeia workbox build-time (§3)'],
   ['workbox-build', 'cadeia workbox build-time (§3)'],
   ['workbox-webpack-plugin', 'cadeia workbox build-time (§3)'],
-  ['@rollup/plugin-node-resolve', 'cadeia workbox build-time (§3)'],
   ['@rollup/plugin-terser', 'cadeia workbox build-time (§3)'],
-  ['@surma/rollup-plugin-off-main-thread', 'cadeia workbox build-time (§3)'],
-  ['deepmerge', 'cadeia workbox build-time (§3)'],
-  ['ejs', 'cadeia workbox build-time (§3)'],
-  ['jake', 'cadeia workbox build-time (§3)'],
-  ['filelist', 'cadeia workbox build-time (§3)'],
   ['minimatch', 'cadeia workbox build-time (§3)'],
   ['serialize-javascript', 'HIGH sem fix upstream; só no build do SW (§3)'],
   // Cadeia do plugin do Sentry (upload de source maps no build, §2.2/§3).
-  ['@sentry/bundler-plugins', 'cadeia do plugin Sentry build-time (§2.2)'],
-  ['@sentry/webpack-plugin', 'cadeia do plugin Sentry build-time (§2.2)'],
-  ['@sentry/nextjs', 'cadeia do plugin Sentry build-time (§2.2)'],
   ['glob', 'cadeia do plugin Sentry build-time (§2.2)'],
 ]);
 
