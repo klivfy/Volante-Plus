@@ -67,9 +67,11 @@ sem Node), o mesmo código serve tanto a UI quanto o service worker.
    (`performances`) no IndexedDB do navegador. `analyzeBacktest()`/
    `analyzeTrevoBacktest()` transformam o histórico em `NumberPerformance[]`
    (peso 0–1 e tier top/mid/low por dezena), direto ou via Web Worker.
-5. `generateGames()` sorteia jogos pelos tiers de desempenho do backtest; no
-   modo Fechamento, `generateClosure()` constrói lote com garantia
-   combinatória provada.
+5. Na home, jogos avulsos passam por `suggestCoveredBatch()` (cobertura a
+   orçamento fixo; pesos históricos só se a validação temporal passar). O
+   modo Fechamento usa `generateClosure()` com garantia combinatória
+   condicional ao pool. Copiar/compartilhar anexa rodapé de framing via
+   `exportFraming.ts` (sem alegação preditiva — spec `004-suggestion-export-integrity`).
 
 ## Rodando localmente
 

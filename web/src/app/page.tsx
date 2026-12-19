@@ -37,6 +37,10 @@ import { numberEvidence } from '@/engine/numberEvidence';
 import { evaluatePayoutBatch } from '@/engine/payoutShare';
 import { hasTrevos, lotteryRules } from '@/engine/prizeRules';
 import { suggestCoveredBatch } from '@/engine/suggestionModel';
+import {
+  ExportFraming,
+  formatGameExport,
+} from '@/engine/exportFraming';
 import { getDraws } from '@/services/db';
 import { useNextDraw } from '@/hooks/useNextDraw';
 import { usePerformanceCache } from '@/hooks/usePerformanceCache';
@@ -69,15 +73,6 @@ type PageStatus = 'idle' | 'analyzing' | 'ready' | 'generating' | 'error';
 /** Cede um tick ao event loop antes de um cálculo síncrono, para a UI pintar o estado "Gerando" primeiro. */
 function yieldToUi(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
-}
-
-function gameToText(lottery: Lottery, game: GeneratedGame): string {
-  const numbers = game.numbers.map((n) => String(n).padStart(2, '0')).join(' ');
-  if (!hasTrevos(lottery) || !game.trevoDuplas?.length) {
-    return numbers;
-  }
-  const trevos = game.trevoDuplas.map((dupla) => dupla.join('-')).join(' | ');
-  return `${numbers}\nTrevos: ${trevos}`;
 }
 
 export default function VolantePage() {
@@ -254,24 +249,50 @@ export default function VolantePage() {
     }
   }
 
+  const exportFraming = useMemo((): ExportFraming | undefined => {
+    if (!generatedBatch) return undefined;
+    if (generatedBatch.closure) {
+      return {
+        mode: 'fechamento',
+        guarantee: generatedBatch.closure.guarantee,
+        poolSize: generatedBatch.closure.poolSize,
+        gamesCount: generatedBatch.games.length,
+      };
+    }
+    const history = generated?.coverage?.manualPreference
+      ? 'manual'
+      : generated?.coverage?.historyEnabled
+        ? 'enabled'
+        : 'disabled';
+    return {
+      mode: 'avulsos',
+      anyPrizeProbability: batchOddsView?.scope === 'batch'
+        ? batchOddsView.odds.anyPrizeProbability
+        : undefined,
+      favorableResults: generated?.coverage?.favorableResults,
+      totalResults: generated?.coverage?.totalResults,
+      history,
+    };
+  }, [generatedBatch, generated?.coverage, batchOddsView]);
+
   // useCallback: handlers estáveis são a condição para o React.memo de
   // <GameCard> funcionar — sem eles, cada tecla no campo de apostas
   // re-renderizaria a grade inteira de jogos gerados.
   const handleCopy = useCallback(
     async (game: GeneratedGame): Promise<void> => {
       try {
-        await navigator.clipboard.writeText(gameToText(lottery, game));
+        await navigator.clipboard.writeText(formatGameExport(lottery, game, exportFraming));
         setToast(t('volante.copiedToClipboard'));
       } catch {
         setToast(t('volante.copyError'));
       }
     },
-    [lottery, t],
+    [exportFraming, lottery, t],
   );
 
   const handleShare = useCallback(
     async (game: GeneratedGame): Promise<void> => {
-      const text = gameToText(lottery, game);
+      const text = formatGameExport(lottery, game, exportFraming);
       if (!navigator.share) {
         await handleCopy(game);
         return;
@@ -282,7 +303,7 @@ export default function VolantePage() {
         // Usuário cancelou o compartilhamento — não é um erro a relatar.
       }
     },
-    [handleCopy, lottery, t],
+    [exportFraming, handleCopy, lottery, t],
   );
 
   return (
@@ -441,6 +462,9 @@ export default function VolantePage() {
                 pool: generatedBatch.closure.poolSize,
               });
             })()}
+            <Typography variant="body2" sx={{ mt: 1 }} data-testid="closure-no-claim">
+              {t('coverage.noClaim')}
+            </Typography>
           </Alert>
         )}
 
@@ -480,6 +504,9 @@ export default function VolantePage() {
               <Typography variant="body2">
                 {t(generated.coverage.manualPreference ? 'coverage.historyManual' :
                   generated.coverage.historyEnabled ? 'coverage.historyEnabled' : 'coverage.historyDisabled')}
+              </Typography>
+              <Typography variant="body2" sx={{ mt: 0.5 }} data-testid="coverage-no-claim">
+                {t('coverage.noClaim')}
               </Typography>
             </Stack>
           </Alert>
