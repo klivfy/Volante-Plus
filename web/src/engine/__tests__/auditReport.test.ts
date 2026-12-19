@@ -188,7 +188,8 @@ describe('modo gate (Fase 3)', () => {
       expect(result.runs).toBe(50);
       expect(result.verdict).toBe(result.ci.upper <= result.bound ? 'PASS' : 'FAIL');
     }
-  });
+    // BACKTEST_TIERS avalia 12 candidatas por jogo; runs:50 passa do teto de 5 s.
+  }, 20_000);
 
   it('o modo gate é determinístico: override repetido produz o mesmo digest', () => {
     const a = buildAuditReport({ runs: 50, includeDeferred: true, now: FIXED_NOW });

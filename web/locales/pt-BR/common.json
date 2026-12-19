@@ -57,7 +57,10 @@
   },
   "backtesting": {
     "title": "Backtesting",
-    "subtitle": "Mede o desempenho das dezenas só na janela de treino e valida contra os concursos posteriores à data de corte.",
+    "subtitle": "Mede o gerador de produção na janela de treino e valida contra os concursos posteriores à data de corte. Isso não prevê o próximo sorteio.",
+    "generationStrategy": "Gerador medido",
+    "generationStrategyProduction": "Produção (BACKTEST_TIERS: tiers + desempate de popularidade)",
+    "generationStrategyFrequency": "Laboratório (FREQUENCY_TIERS: só frequência, sem desempate)",
     "cutoffDate": "Data de corte",
     "cutoffHelper": "Concursos até esta data ficam na janela de treino; o restante valida. Limites: de {{min}} (primeiro sorteio da modalidade) até {{max}} (hoje).",
     "gamesPerContest": "Jogos por concurso",

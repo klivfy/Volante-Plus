@@ -11,7 +11,7 @@ import {
   analyzeBacktest,
   analyzeTrevoBacktest,
 } from './backtestAnalyzer';
-import { generateGames } from './gameGenerator';
+import { generateGames, GenerationStrategy } from './gameGenerator';
 import { expectedNumberHits } from './hypergeometric';
 import { classifyHits, hasTrevos } from './prizeRules';
 import { createSeededRandom, defaultRandom, RandomSource } from './random';
@@ -53,7 +53,16 @@ export interface BacktestOptions {
   simulationRounds?: number;
   /** Semente para reprodutibilidade do relatório; ausente usa `defaultRandom`. */
   seed?: number;
+  /**
+   * Gerador medido na validação. Padrão `BACKTEST_TIERS`: o mesmo caminho
+   * de produção ("Usar estes dados" / gerador Kotlin). `FREQUENCY_TIERS`
+   * fica disponível para o laboratório, com rótulo distinto.
+   */
+  generationStrategy?: GenerationStrategy;
 }
+
+/** Estratégia de produção medida pelo backtest da tela principal. */
+export const PRODUCTION_GENERATION_STRATEGY: GenerationStrategy = 'BACKTEST_TIERS';
 
 interface Statistics {
   mean: number;
@@ -94,9 +103,11 @@ export interface ValidationSimulation {
  * (mesma geração, mesma pontuação, mesma ordem de consumo do RNG), só
  * trocando as performances por versões com rótulos permutados.
  *
- * WHY (estratégia fixa `FREQUENCY_TIERS`): o backtest mede o método por
- * frequência pura — tiers sem o desempate de popularidade — para isolar o
- * mecanismo e tornar o relatório interpretável contra o baseline.
+ * WHY (padrão `BACKTEST_TIERS`): o relatório da tela de Backtesting alimenta
+ * "Usar estes dados para gerar jogos". Medir outro gerador fazia o usuário
+ * ler um score de frequência pura e depois exportar o lote de produção
+ * (tiers + desempate de popularidade). O laboratório ainda pode pedir
+ * `FREQUENCY_TIERS` quando quiser isolar o mecanismo.
  */
 export function simulateValidation(
   lottery: Lottery,
@@ -106,6 +117,7 @@ export function simulateValidation(
   gamesPerContest: number,
   trevoStrategy: TrevoStrategy,
   random: RandomSource,
+  generationStrategy: GenerationStrategy = PRODUCTION_GENERATION_STRATEGY,
 ): ValidationSimulation {
   const hitsPerGame: number[] = [];
   const meanHitsPerContest: number[] = [];
@@ -118,7 +130,7 @@ export function simulateValidation(
       trevoPerformances,
       trevoStrategy,
       random,
-      strategy: 'FREQUENCY_TIERS',
+      strategy: generationStrategy,
     });
 
     let contestHits = 0;
@@ -175,6 +187,7 @@ export function runBacktest(
 
   const gamesPerContest = options.gamesPerContest ?? MIN_GAMES;
   const trevoStrategy = options.trevoStrategy ?? TrevoStrategy.ECONOMICO;
+  const generationStrategy = options.generationStrategy ?? PRODUCTION_GENERATION_STRATEGY;
   const simulationRounds = options.simulationRounds ?? DEFAULT_SIMULATIONS_PER_NUMBER;
   // WHY: um único RNG compartilhado entre análise e geração — é ele que torna
   // o relatório reproduzível quando `options.seed` está definida.
@@ -194,6 +207,7 @@ export function runBacktest(
     gamesPerContest,
     trevoStrategy,
     random,
+    generationStrategy,
   );
 
   const hitDistribution: Record<number, number> = {};
@@ -215,5 +229,6 @@ export function runBacktest(
     performances,
     trevoPerformances,
     coverageValidation: validateCoverageHistory(lottery, gamesPerContest, trainingDraws, validationDraws, trevoStrategy),
+    generationStrategy,
   };
 }

@@ -102,6 +102,8 @@ export interface BacktestReport {
   performances: NumberPerformance[];
   trevoPerformances: NumberPerformance[];
   coverageValidation: CoverageValidation;
+  /** Estratégia usada para gerar os jogos da janela de validação. */
+  generationStrategy: 'BACKTEST_TIERS' | 'FREQUENCY_TIERS';
 }
 
 /** Comparação pareada por concurso, com o mesmo número de apostas por método. */

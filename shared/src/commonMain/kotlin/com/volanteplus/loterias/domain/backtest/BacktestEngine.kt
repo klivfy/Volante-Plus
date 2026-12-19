@@ -113,6 +113,9 @@ class BacktestEngine(private val repository: DrawRepository) {
             config.seed?.let { Random(replicationSeed(it, replication)) } ?: SecureRandom(),
         )
         return validation.map { draw ->
+            // Mesmo gerador de produção do Volante (tiers + desempate de
+            // popularidade). A web mede BACKTEST_TIERS no backtest da tela
+            // principal (spec 004 US3 / D3).
             val batch = generator.generate(
                 lottery = config.lottery,
                 count = config.gamesPerContest,
