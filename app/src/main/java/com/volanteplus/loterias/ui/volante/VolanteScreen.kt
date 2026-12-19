@@ -71,6 +71,7 @@ import com.volanteplus.loterias.domain.generator.GameGenerator
 import com.volanteplus.loterias.domain.model.ContestOutlook
 import com.volanteplus.loterias.domain.model.GameBatch
 import com.volanteplus.loterias.domain.generator.ClosureDesigner
+import com.volanteplus.loterias.domain.generator.ClosureRefusal
 import com.volanteplus.loterias.domain.generator.ClosureGuarantee
 import com.volanteplus.loterias.domain.model.GameMode
 import com.volanteplus.loterias.domain.model.GeneratedGame
@@ -645,11 +646,9 @@ private fun ClosurePanel(
         }
     }
 
-    if (state.lottery.hasTrevos) {
+    if (ClosureRefusal.forLottery(state.lottery) != null) {
         Text(
-            text = "Fechamento com garantia só vale para a Mega-Sena: na " +
-                "${state.lottery.displayName} as faixas também dependem dos " +
-                "trevos, então cobrir dezenas não garante prêmio.",
+            text = ClosureRefusal.forLottery(state.lottery)!!,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier.padding(top = 12.dp),

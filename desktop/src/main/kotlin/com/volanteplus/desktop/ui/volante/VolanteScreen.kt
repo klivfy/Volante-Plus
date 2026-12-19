@@ -217,9 +217,10 @@ private fun VolanteContent(
                 batchCount = state.batchCount,
                 isAnalyzing = isAnalyzing,
                 fechamentoHint = if (state.gameMode == GameMode.FECHAMENTO) {
-                    "Fechamento: os jogos usam apenas as dezenas marcadas no volante " +
-                        "(mín. ${lottery.minSelection}). Cada dezena marcada entra em jogo " +
-                        "antes de qualquer repetição."
+                    com.volanteplus.loterias.domain.generator.ClosureRefusal.forLottery(lottery)
+                        ?: ("Fechamento com garantia de quadra na Mega-Sena: covering design " +
+                            "verificado. A garantia é condicional às dezenas marcadas e não " +
+                            "aumenta a chance de elas saírem. Marque de 7 a 15 dezenas.")
                 } else {
                     null
                 },

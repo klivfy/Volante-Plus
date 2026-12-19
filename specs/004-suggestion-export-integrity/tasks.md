@@ -52,8 +52,8 @@
 
 ## Phase 6: User Story 4 — Fechamento homogêneo (P4)
 
-- [ ] T016 [US4] Unificar mensagens de recusa Android/desktop com contrato web
-- [ ] T017 [US4] Docs DESKTOP / CHANGELOG / assimetrias golden
+- [x] T016 [US4] Unificar mensagens de recusa Android/desktop com contrato web
+- [x] T017 [US4] Docs DESKTOP / CHANGELOG / assimetrias golden
 
 ---
 

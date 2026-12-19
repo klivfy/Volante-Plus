@@ -5,6 +5,10 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 ## [Unreleased]
 
 ### Changed
+- **Integridade das exportações (spec 004, US4)**: Android e desktop recusam
+  fechamento com garantia na Quina e na +Milionária com o mesmo motivo
+  (`ClosureRefusal`). No desktop, a Mega-Sena passa a usar o covering design
+  verificado do `ClosureDesigner`, em vez de sorteio ponderado no pool.
 - **Integridade das exportações (spec 004, US3)**: o backtest da tela principal
   mede o gerador de produção (`BACKTEST_TIERS` + desempate de popularidade) e
   declara essa estratégia no relatório. O laboratório mantém `FREQUENCY_TIERS`

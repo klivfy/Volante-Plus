@@ -5,6 +5,9 @@ import com.volanteplus.loterias.data.repository.DrawRepository
 import com.volanteplus.loterias.domain.backtest.BacktestAnalyzer
 import com.volanteplus.loterias.domain.backtest.BacktestConfig
 import com.volanteplus.loterias.domain.backtest.NumberPerformance
+import com.volanteplus.loterias.domain.generator.ClosureDesigner
+import com.volanteplus.loterias.domain.generator.ClosureGuarantee
+import com.volanteplus.loterias.domain.generator.ClosureRefusal
 import com.volanteplus.loterias.domain.generator.GameGenerator
 import com.volanteplus.loterias.domain.model.GameBatch
 import com.volanteplus.loterias.domain.model.GameMode
@@ -174,22 +177,10 @@ class VolanteViewModel(
 
     fun generateGames(count: Int) {
         val state = _uiState.value
-        val pool = if (state.gameMode == GameMode.FECHAMENTO) {
-            val marked = state.current.numbers
-            if (marked.size < state.lottery.minSelection) {
-                _uiState.update {
-                    it.copy(
-                        message = "Fechamento: marque ao menos ${state.lottery.minSelection} " +
-                            "dezenas no volante (marcadas: ${marked.size})."
-                    )
-                }
-                return
-            }
-            marked
-        } else {
-            null
+        if (state.gameMode == GameMode.FECHAMENTO) {
+            generateClosure(state)
+            return
         }
-
         val performances = _performances.value
         if (performances.isEmpty()) {
             _uiState.update {
@@ -206,7 +197,7 @@ class VolanteViewModel(
                     performances = performances,
                     trevoPerformances = _trevoPerformances.value,
                     trevoStrategy = state.current.trevoStrategy,
-                    pool = pool,
+                    pool = null,
                 )
                 val truncated = batch.games.size < count
                 _uiState.update {
@@ -223,6 +214,41 @@ class VolanteViewModel(
             } catch (e: IllegalArgumentException) {
                 _uiState.update { it.copy(message = e.message) }
             }
+        }
+    }
+
+    /**
+     * Mesmo contrato do Android: covering design verificado na Mega-Sena;
+     * Quina e +Milionária recusam com [ClosureRefusal].
+     */
+    private fun generateClosure(state: VolanteUiState) {
+        ClosureRefusal.forLottery(state.lottery)?.let { refusal ->
+            _uiState.update { it.copy(message = refusal, generatedBatch = null) }
+            return
+        }
+        val marked = state.current.numbers
+        if (marked.size < state.lottery.minSelection) {
+            _uiState.update {
+                it.copy(message = ClosureRefusal.needMore(state.lottery.minSelection, marked.size))
+            }
+            return
+        }
+        val design = ClosureDesigner.design(marked.size, ClosureGuarantee.QUADRA)
+        if (design == null || !ClosureDesigner.verify(design)) {
+            _uiState.update {
+                it.copy(message = ClosureRefusal.missingDesign(ClosureGuarantee.QUADRA, marked.size))
+            }
+            return
+        }
+        _uiState.update {
+            it.copy(
+                generatedBatch = GameBatch(
+                    lottery = state.lottery,
+                    games = design.apply(marked.toList()),
+                    sourcePool = marked.sorted(),
+                ),
+                message = design.contract,
+            )
         }
     }
 
