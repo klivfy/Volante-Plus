@@ -96,6 +96,11 @@ fun VolanteScreen(viewModel: VolanteViewModel) {
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             LotteryTabs(selected = state.lottery, onSelect = viewModel::selectLottery)
+            Text(
+                text = "O histórico do desktop vale só nesta sessão: importe o CSV de novo ao reabrir o app.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             GameModeTabs(selected = state.gameMode, onSelect = viewModel::selectGameMode)
             VolanteContent(
                 state = state,

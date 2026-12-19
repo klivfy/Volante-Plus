@@ -80,7 +80,12 @@ do banco (só linhas idênticas à fixture; dado real nunca é tocado).
   na data de geração dele. O painel mostra "sem conseguir consultar".
 - A extensão de navegador só acessa o host da fonte principal
   (`host_permissions`). Ampliar isso desativaria a extensão até o usuário
-  reaprovar, então as fontes de reserva ficam inertes nela.
+  reaprovar, então as fontes de reserva ficam inertes nela. O popup declara
+  até qual concurso o histórico salvo chega; se ele não passou do seed e a
+  sincronização não avançou, a sugestão usa só o seed.
+- A web avisa na home quando o histórico local ainda é o seed, quando o
+  último concurso salvo passou de 10 dias, e quando o cache manual do
+  backtesting prevalece sobre a análise automática (spec 004 US5).
 - O app desktop (Kotlin) tem seed e sincronização próprios e **não** foi
   alterado aqui.
 - O app Android também tem sincronização própria (inalterada), mas o seed

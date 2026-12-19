@@ -59,7 +59,7 @@
 
 ## Phase 7: User Story 5 — Frescor (P5)
 
-- [ ] T018 [US5] Avisos seed/sync/cache manual na home (e extensão se aplicável)
+- [x] T018 [US5] Avisos seed/sync/cache manual na home (e extensão se aplicável)
 
 ---
 

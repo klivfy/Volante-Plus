@@ -9,6 +9,10 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
   fechamento com garantia na Quina e na +Milionária com o mesmo motivo
   (`ClosureRefusal`). No desktop, a Mega-Sena passa a usar o covering design
   verificado do `ClosureDesigner`, em vez de sorteio ponderado no pool.
+- **Integridade das exportações (spec 004, US5)**: a home e a extensão avisam
+  quando a sugestão usa o seed, quando o histórico salvo está atrasado, e
+  quando o cache manual do backtesting prevalece. O desktop declara que o
+  CSV não persiste entre sessões.
 - **Integridade das exportações (spec 004, US3)**: o backtest da tela principal
   mede o gerador de produção (`BACKTEST_TIERS` + desempate de popularidade) e
   declara essa estratégia no relatório. O laboratório mantém `FREQUENCY_TIERS`
