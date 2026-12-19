@@ -5,11 +5,14 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 ## [Unreleased]
 
 ### Changed
+- **Integridade das exportações (spec 004, US2)**: web e Kotlin não reutilizam
+  dezenas entre jogos do lote (D1). Se o universo ou o pool só comporta M
+  jogos e o usuário pediu N, a UI e o texto exportado declaram M de N.
 - **Integridade das exportações (spec 004, US1)**: copiar/compartilhar jogos na
   web e na extensão inclui rodapé de framing (cobertura ou garantia
   condicional + sem alegação preditiva). Painel de cobertura/fechamento na
   home exibe o mesmo aviso. Decisões de produto do épico: D1 sem reuso de
-  dezenas (próximas fatias), D2 recusa unificada de fechamento fora da web,
+  dezenas (US2), D2 recusa unificada de fechamento fora da web,
   D3 backtest do caminho manual mede o gerador de produção.
 
 ### Added

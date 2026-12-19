@@ -18,14 +18,14 @@ import kotlin.math.ceil
  * `BacktestAnalyzer`. Não existem mais estratégias selecionáveis — todo lote
  * é [GameBatch.STRATEGY_LABEL].
  *
- * O lote maximiza a chance de algum prêmio com dezenas disjuntas sempre
- * que o conjunto elegível comporta todos os jogos. Na +Milionária econômica
- * usa o arranjo ótimo de duplas de trevo (docs/estudos/cobertura/estudo.md).
- * Os pesos históricos orientam a escolha das dezenas e dos trevos dentro
- * do arranjo, e a estimativa de popularidade desempata as dezenas.
- *
- * Um pool restrito pode exigir reutilizar dezenas. Se todas as combinações
- * distintas se esgotarem, o lote contém apenas os jogos disponíveis.
+ * O lote maximiza a chance de algum prêmio com dezenas disjuntas. A
+ * deduplicação absoluta trata as dezenas elegíveis como um bolo que não se
+ * repõe: o lote pode sair menor que [count] quando o universo (ou o pool)
+ * não comporta N jogos — a mesma política de `gameGenerator.ts` (D1 da
+ * spec 004). Na +Milionária econômica usa o arranjo ótimo de duplas de
+ * trevo (docs/estudos/cobertura/estudo.md). Os pesos históricos orientam a
+ * escolha das dezenas e dos trevos dentro do arranjo, e a estimativa de
+ * popularidade desempata as dezenas.
  *
  * WHY (tiers recalculados aqui): o tier gravado em cada [NumberPerformance]
  * é relativo ao universo inteiro da loteria. No modo Fechamento o universo
@@ -85,20 +85,20 @@ class GameGenerator(private val random: Random = SecureRandom()) {
         }
 
         val numberTiers = tiersOf(eligible)
-        val disjoint = eligible.size >= count * lottery.numbersDrawn
+        val target = minOf(count, maxDistinctGames(eligible.size, lottery.numbersDrawn))
         val usedNumbers = mutableSetOf<Int>()
         val games = mutableListOf<GeneratedGame>()
-        while (games.size < count) {
-            val availableTiers = if (disjoint) {
+        while (games.size < target) {
+            val availableTiers =
                 numberTiers.map { tier -> tier.filterNot { it.number in usedNumbers } }
-            } else {
-                numberTiers
-            }
+            val remaining = eligible.map { it.number }.filter { it !in usedNumbers }.sorted()
             val game = nextDistinctGame(games, availableTiers, lottery, payoutCandidates)
-                ?: firstUnusedGame(eligible.map { it.number }.sorted(), lottery.numbersDrawn, games)
+                ?: remaining.takeIf { it.size >= lottery.numbersDrawn }?.let { leftover ->
+                    firstUnusedGame(leftover, lottery.numbersDrawn, games)
+                }
                 ?: break
             games += game
-            if (disjoint) usedNumbers.addAll(game.numbers)
+            usedNumbers.addAll(game.numbers)
         }
 
         val duplas = trevoDuplasByGame(lottery, games.size, trevoStrategy, trevoPerformances)
@@ -345,6 +345,13 @@ class GameGenerator(private val random: Random = SecureRandom()) {
          * carrega informação e a divisão em tiers seria arbitrária.
          */
         const val UNINFORMATIVE_WEIGHT_SPREAD = 1e-9
+
+        /**
+         * Quantos jogos cabem num lote sem repetir nenhuma dezena.
+         * Espelha `maxDistinctGames` em `gameGenerator.ts`.
+         */
+        fun maxDistinctGames(eligibleCount: Int, numbersDrawn: Int): Int =
+            if (numbersDrawn <= 0) 0 else eligibleCount / numbersDrawn
 
         private const val TOP_TIER_INDEX = 0
         private const val MID_TIER_INDEX = 1

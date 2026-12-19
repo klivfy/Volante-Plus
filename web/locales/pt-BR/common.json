@@ -30,6 +30,7 @@
     "generateError": "Não foi possível gerar os jogos.",
     "performanceError": "Não foi possível calcular o desempenho das dezenas.",
     "batchLimited": "Com {{available}} dezenas analisadas, é possível gerar até {{max}} jogo(s) sem repetição de dezenas.",
+    "batchTruncated": "Pedido de {{requested}} jogos; o lote saiu com {{delivered}} porque cada jogo usa dezenas distintas e não havia espaço para todos.",
     "strategyNote": "O motor escolhe lotes de mesmo custo pela cobertura (chance de ao menos um prêmio). Isso não aumenta a chance de acertar o sorteio em relação ao acaso.",
     "dataSourceManual": "Os dados do seu backtesting manual orientam a escolha das dezenas por 24 h — sem alegação de vantagem preditiva.",
     "dataSourceAuto": "Pesos históricos só entram na seleção se a validação temporal passar; no padrão, a cobertura uniforme prevalece.",

@@ -92,7 +92,10 @@ contrato entre plataformas, não snapshot.
   Comparar lotes gerados seria comparar os PRNGs, não os motores. A paridade
   cobre o determinismo que as duas plataformas compartilham; a aleatoriedade
   é coberta pela calibração (Fases 1–3) no lado web e pelos testes de
-  unidade do Kotlin no lado dele.
+  unidade do Kotlin no lado dele. A **política** de lote, porém, é a mesma:
+  dezenas disjuntas e teto `maxDistinctGames` (spec 004 US2 / D1); os testes
+  de unidade de cada lado verificam que um pool curto não completa N com
+  reuso.
 - **Backtest de ponta a ponta** (pesos, estratégias): depende do RNG acima.
   A base determinística do backtest (classificação, faixas, baseline
   hipergeométrico) é exatamente o que as fixtures fixam.

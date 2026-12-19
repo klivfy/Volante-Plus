@@ -5,7 +5,7 @@ import {
   analyzeBacktest,
   analyzeTrevoBacktest,
 } from '../../../../web/src/engine/backtestAnalyzer';
-import { generateGames } from '../../../../web/src/engine/gameGenerator';
+import { generateGames, maxDistinctGames } from '../../../../web/src/engine/gameGenerator';
 import { formatGameExport } from '../../../../web/src/engine/exportFraming';
 import { hasTrevos } from '../../../../web/src/engine/prizeRules';
 import { loadHistorySeed } from '../../../../web/src/data/history';
@@ -30,13 +30,18 @@ const LOTTERY_LABEL: Record<Lottery, string> = {
 const LOTTERY_OPTIONS = [Lottery.MEGA_SENA, Lottery.MAIS_MILIONARIA, Lottery.QUINA];
 
 /** Extensão não roda suggestCoveredBatch: rodapé mínimo (sem alegação). */
-const EXTENSION_EXPORT_FRAMING = {
-  mode: 'avulsos' as const,
-  history: 'disabled' as const,
-};
-
-function copyText(lottery: Lottery, game: GeneratedGame): string {
-  return formatGameExport(lottery, game, EXTENSION_EXPORT_FRAMING);
+function copyText(
+  lottery: Lottery,
+  game: GeneratedGame,
+  requestedGames: number,
+  deliveredGames: number,
+): string {
+  return formatGameExport(lottery, game, {
+    mode: 'avulsos',
+    history: 'disabled',
+    requestedGames,
+    deliveredGames,
+  });
 }
 
 /**
@@ -171,6 +176,11 @@ export default function PopupContent() {
         <button type="button" className="primary" onClick={handleGenerate} disabled={busy} aria-busy={busy}>
           {status === 'loading' ? 'Analisando histórico…' : status === 'generating' ? 'Gerando…' : 'Gerar jogos'}
         </button>
+        {performances.length > 0 && batchCount > maxDistinctGames(lottery, new Set(performances.map((p) => p.number)).size) && (
+          <p className="hint" data-testid="extension-batch-limited">
+            Com {new Set(performances.map((p) => p.number)).size} dezenas, cabem até {maxDistinctGames(lottery, new Set(performances.map((p) => p.number)).size)} jogo(s) sem repetir dezenas.
+          </p>
+        )}
       </div>
 
       {batch && (
@@ -178,12 +188,17 @@ export default function PopupContent() {
           <p className="hint" data-testid="extension-no-claim">
             Lote por cobertura; sem alegação preditiva. O texto copiado inclui este aviso.
           </p>
+          {batch.games.length < batchCount && (
+            <p className="hint" data-testid="extension-batch-truncated">
+              Pedido de {batchCount} jogos; o lote saiu com {batch.games.length} porque as dezenas não se repetem entre jogos.
+            </p>
+          )}
           <ul className="games" aria-label="Jogos gerados">
           {batch.games.map((game, index) => (
             <li key={index} className="game-card">
               <div className="game-card__header">
                 <span>Jogo {String(index + 1).padStart(2, '0')}</span>
-                <button type="button" onClick={() => void handleCopy(index, copyText(lottery, game))}>
+                <button type="button" onClick={() => void handleCopy(index, copyText(lottery, game, batchCount, batch.games.length))}>
                   {copiedIndex === index ? 'Copiado!' : 'Copiar'}
                 </button>
               </div>

@@ -160,11 +160,13 @@ export default function VolantePage() {
 
   const isBusy = status === 'analyzing' || status === 'generating';
 
-  const eligibleManual = source === 'manual' ? new Set(performances.flatMap(({ number }) =>
+  const eligibleCount = new Set(performances.flatMap(({ number }) =>
     Number.isInteger(number) && number >= 1 && number <= rules.numberUniverse ? [number] : [],
-  )).size : null;
-  const gamesAvailable = eligibleManual === null ? batchCount : maxDistinctGames(lottery, eligibleManual);
-  const batchLimited = !loading && batchCount > gamesAvailable;
+  )).size;
+  const gamesAvailable = performances.length === 0
+    ? batchCount
+    : maxDistinctGames(lottery, eligibleCount);
+  const batchLimited = !loading && performances.length > 0 && batchCount > gamesAvailable;
   const canGenerate = (status === 'idle' || status === 'ready') &&
     (closureMode ? pool.length >= minPool : gamesAvailable > 0);
 
@@ -272,8 +274,10 @@ export default function VolantePage() {
       favorableResults: generated?.coverage?.favorableResults,
       totalResults: generated?.coverage?.totalResults,
       history,
+      requestedGames: batchCount,
+      deliveredGames: generatedBatch.games.length,
     };
-  }, [generatedBatch, generated?.coverage, batchOddsView]);
+  }, [generatedBatch, generated?.coverage, batchOddsView, batchCount]);
 
   // useCallback: handlers estáveis são a condição para o React.memo de
   // <GameCard> funcionar — sem eles, cada tecla no campo de apostas
@@ -399,9 +403,9 @@ export default function VolantePage() {
               </>
             )}
             {!closureMode && batchLimited && (
-              <Alert severity="info" sx={{ mt: 2 }}>
+              <Alert severity="info" sx={{ mt: 2 }} data-testid="batch-limited">
                 {t('volante.batchLimited', {
-                  available: eligibleManual,
+                  available: eligibleCount,
                   max: gamesAvailable,
                 })}
               </Alert>
@@ -509,6 +513,15 @@ export default function VolantePage() {
                 {t('coverage.noClaim')}
               </Typography>
             </Stack>
+          </Alert>
+        )}
+
+        {generatedBatch && !generatedBatch.closure && generatedBatch.games.length < batchCount && (
+          <Alert severity="info" data-testid="batch-truncated">
+            {t('volante.batchTruncated', {
+              delivered: generatedBatch.games.length,
+              requested: batchCount,
+            })}
           </Alert>
         )}
 
