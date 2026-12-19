@@ -6,10 +6,12 @@ import {
   analyzeTrevoBacktest,
 } from '../../../../web/src/engine/backtestAnalyzer';
 import { generateGames } from '../../../../web/src/engine/gameGenerator';
+import { formatGameExport } from '../../../../web/src/engine/exportFraming';
 import { hasTrevos } from '../../../../web/src/engine/prizeRules';
 import { loadHistorySeed } from '../../../../web/src/data/history';
 import {
   GameBatch,
+  GeneratedGame,
   Lottery,
   MAX_GAMES,
   MIN_GAMES,
@@ -27,14 +29,14 @@ const LOTTERY_LABEL: Record<Lottery, string> = {
 
 const LOTTERY_OPTIONS = [Lottery.MEGA_SENA, Lottery.MAIS_MILIONARIA, Lottery.QUINA];
 
-function formatGame(
-  lottery: Lottery,
-  game: { numbers: number[]; trevoDuplas?: [number, number][] },
-): string {
-  const numbers = game.numbers.map((n) => String(n).padStart(2, '0')).join(' ');
-  if (!hasTrevos(lottery) || !game.trevoDuplas?.length) return numbers;
-  const trevos = game.trevoDuplas.map((dupla) => dupla.join('-')).join(' | ');
-  return `${numbers}\nTrevos: ${trevos}`;
+/** Extensão não roda suggestCoveredBatch: rodapé mínimo (sem alegação). */
+const EXTENSION_EXPORT_FRAMING = {
+  mode: 'avulsos' as const,
+  history: 'disabled' as const,
+};
+
+function copyText(lottery: Lottery, game: GeneratedGame): string {
+  return formatGameExport(lottery, game, EXTENSION_EXPORT_FRAMING);
 }
 
 /**
@@ -172,12 +174,16 @@ export default function PopupContent() {
       </div>
 
       {batch && (
-        <ul className="games" aria-label="Jogos gerados">
+        <>
+          <p className="hint" data-testid="extension-no-claim">
+            Lote por cobertura; sem alegação preditiva. O texto copiado inclui este aviso.
+          </p>
+          <ul className="games" aria-label="Jogos gerados">
           {batch.games.map((game, index) => (
             <li key={index} className="game-card">
               <div className="game-card__header">
                 <span>Jogo {String(index + 1).padStart(2, '0')}</span>
-                <button type="button" onClick={() => void handleCopy(index, formatGame(lottery, game))}>
+                <button type="button" onClick={() => void handleCopy(index, copyText(lottery, game))}>
                   {copiedIndex === index ? 'Copiado!' : 'Copiar'}
                 </button>
               </div>
@@ -199,7 +205,8 @@ export default function PopupContent() {
               )}
             </li>
           ))}
-        </ul>
+          </ul>
+        </>
       )}
     </main>
   );

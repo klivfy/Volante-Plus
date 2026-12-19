@@ -40,6 +40,13 @@ main {
   gap: 12px;
 }
 
+.hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #49454f;
+}
+
 h1 {
   font-size: 18px;
   font-weight: 700;
