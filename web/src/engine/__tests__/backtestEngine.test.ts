@@ -144,6 +144,23 @@ describe('runBacktest — taxa de eficácia', () => {
   });
 });
 
+describe('runBacktest — estratégia medida', () => {
+  it('declara e usa o gerador de produção por padrão', () => {
+    const report = runBacktest(Lottery.MEGA_SENA, trainingWindow(10), validationWindow(5), {
+      seed: 11,
+    });
+    expect(report.generationStrategy).toBe('BACKTEST_TIERS');
+  });
+
+  it('aceita o instrumento de frequência pura quando o laboratório pede', () => {
+    const frequency = runBacktest(Lottery.MEGA_SENA, trainingWindow(10), validationWindow(5), {
+      seed: 11,
+      generationStrategy: 'FREQUENCY_TIERS',
+    });
+    expect(frequency.generationStrategy).toBe('FREQUENCY_TIERS');
+  });
+});
+
 describe('runBacktest — reprodutibilidade', () => {
   it('é determinístico com a mesma semente', () => {
     const a = runBacktest(Lottery.MEGA_SENA, trainingWindow(10), validationWindow(5), {

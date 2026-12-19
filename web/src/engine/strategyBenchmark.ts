@@ -18,7 +18,8 @@ import { optimalTrevoPairs } from './trevoCoverage';
  * alternativas (frequência pura, números frios, sorteio uniforme). Este
  * módulo roda todas elas contra o mesmo histórico de validação e aplica
  * correção de múltiplas comparações, para responder honestamente:
- * "70/20/10 é melhor, ou só parece melhor porque testamos só ele?"
+ * "o gerador de produção é melhor, ou só parece melhor porque testamos só ele?"
+ * `frequency-pure` permanece como instrumento de laboratório, rotulado à parte.
  */
 
 export type StrategyName =
@@ -56,8 +57,10 @@ export interface BenchmarkResult {
 }
 
 export const STRATEGY_DESCRIPTIONS: Record<StrategyName, string> = {
-  'tier-weighted': 'Método do app: 70% top / 20% mid / 10% low, ponderado por desempenho',
-  'frequency-pure': 'Sempre as dezenas de um jogo historicamente mais frequentes',
+  'tier-weighted':
+    'Gerador de produção (BACKTEST_TIERS): 70/20/10 + desempate de popularidade entre 12 candidatas',
+  'frequency-pure':
+    'Instrumento de frequência pura: sempre o mesmo jogo com as dezenas mais frequentes (não é o gerador de produção)',
   'cold-numbers': 'Favorece as dezenas menos frequentes ("atrasadas")',
   'random-uniform': 'Baseline: dezenas de um jogo uniformemente aleatórias (sem uso do histórico)',
   'gap-maximizer': 'Maximiza a distância mínima entre as dezenas escolhidas',
@@ -142,7 +145,7 @@ export function generateForStrategy(
     case 'tier-weighted': {
       const batch = generateGames(lottery, Math.max(count, MIN_GAMES), performances, {
         random,
-        strategy: 'FREQUENCY_TIERS',
+        strategy: 'BACKTEST_TIERS',
       });
       return batch.games.slice(0, count).map((game) => game.numbers);
     }

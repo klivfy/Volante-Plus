@@ -21,7 +21,7 @@ web/
 │   │   ├── hypergeometric.ts    # Distribuição hipergeométrica, baseline teórico
 │   │   ├── backtestAnalyzer.ts  # Ranking de dezenas por desempenho histórico
 │   │   ├── gameGenerator.ts     # Geração de jogos ponderada por tier
-│   │   ├── backtestEngine.ts    # Simulação treino/validação com métricas
+│   │   ├── backtestEngine.ts    # Simulação treino/validação com o gerador de produção
 │   │   ├── prizeRules.ts        # Faixas de premiação e preços por loteria
 │   │   ├── closureDesigner.ts   # Fechamento por cobertura combinatória C(v,k,t)
 │   │   ├── walkForwardMulti.ts  # Walk-forward multi-corte (aritmética UTC)
@@ -74,6 +74,8 @@ sem Node), o mesmo código serve tanto a UI quanto o service worker.
    `generateClosure()` com garantia combinatória condicional ao pool.
    Copiar/compartilhar anexa rodapé de framing via `exportFraming.ts`
    (sem alegação preditiva — spec `004-suggestion-export-integrity`).
+   A tela de Backtesting mede o mesmo gerador de produção (`BACKTEST_TIERS`)
+   e declara isso no relatório; `FREQUENCY_TIERS` fica no laboratório.
 
 ## Rodando localmente
 

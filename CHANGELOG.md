@@ -5,6 +5,11 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 ## [Unreleased]
 
 ### Changed
+- **Integridade das exportações (spec 004, US3)**: o backtest da tela principal
+  mede o gerador de produção (`BACKTEST_TIERS` + desempate de popularidade) e
+  declara essa estratégia no relatório. O laboratório mantém `FREQUENCY_TIERS`
+  e `frequency-pure` com rótulo distinto. O benchmark `tier-weighted` passou a
+  usar o mesmo gerador de produção.
 - **Integridade das exportações (spec 004, US2)**: web e Kotlin não reutilizam
   dezenas entre jogos do lote (D1). Se o universo ou o pool só comporta M
   jogos e o usuário pediu N, a UI e o texto exportado declaram M de N.

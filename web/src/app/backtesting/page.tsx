@@ -270,6 +270,14 @@ export default function BacktestingPage() {
               <Table size="small">
                 <TableBody>
                   <TableRow>
+                    <TableCell>{t('backtesting.generationStrategy')}</TableCell>
+                    <TableCell align="right" data-testid="backtest-generation-strategy">
+                      {report.generationStrategy === 'BACKTEST_TIERS'
+                        ? t('backtesting.generationStrategyProduction')
+                        : t('backtesting.generationStrategyFrequency')}
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
                     <TableCell>{t('backtesting.contests')}</TableCell>
                     <TableCell align="right">
                       {t('backtesting.contestsValue', {

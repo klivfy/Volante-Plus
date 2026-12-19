@@ -44,9 +44,9 @@
 
 ## Phase 5: User Story 3 — Medição alinhada (P3)
 
-- [ ] T013 [US3] Backtest caminho manual usa/strategy declara `BACKTEST_TIERS`
-- [ ] T014 [US3] Lab avançado: rótulo distinto se mantiver `FREQUENCY_TIERS`
-- [ ] T015 [US3] Testes + docs
+- [x] T013 [US3] Backtest caminho manual usa/strategy declara `BACKTEST_TIERS`
+- [x] T014 [US3] Lab avançado: rótulo distinto se mantiver `FREQUENCY_TIERS`
+- [x] T015 [US3] Testes + docs
 
 ---
 

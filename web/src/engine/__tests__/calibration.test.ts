@@ -196,5 +196,6 @@ describe('adaptador do walk-forward (gate de CI, Fase 3)', () => {
       }
     }
     expect(signals / N).toBeLessThanOrEqual(0.1);
-  });
+    // BACKTEST_TIERS avalia 12 candidatas por jogo; N = 50 passa do teto de 5 s.
+  }, 20_000);
 });
