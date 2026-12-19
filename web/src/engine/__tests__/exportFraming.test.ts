@@ -62,4 +62,15 @@ describe('exportFraming', () => {
       '10 20 30 40 50',
     );
   });
+
+  it('rodapé avulso declara M de N quando o lote foi truncado', () => {
+    const footer = formatExportFooter({
+      mode: 'avulsos',
+      history: 'disabled',
+      requestedGames: 8,
+      deliveredGames: 2,
+    });
+    expect(footer).toContain('Entregues 2 de 8 jogos pedidos');
+    expect(footer).toContain('dezenas disjuntas');
+  });
 });

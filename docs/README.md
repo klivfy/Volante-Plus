@@ -34,10 +34,10 @@ rótulo de exibição, não uma escolha do usuário):
   processo acima e fica com o **menos popular** entre eles (menor expectativa
   de divisão de prêmio, ver `unpopularity`), não com o "melhor" — a chance de
   acerto é idêntica para qualquer combinação, e o app não promete o contrário.
-- **Jogo repetido:** candidato igual a outro já no lote é resorteado até
-  `MAX_DEDUP_ATTEMPTS` (10) vezes; passando disso, é aceito com aviso no log.
-  (A versão web vai além — deduplicação absoluta de dezenas entre os jogos do
-  lote, ver `gameGenerator.ts`.)
+- **Dezenas disjuntas:** o lote não reutiliza dezenas entre jogos (D1 da
+  spec 004). Se o universo ou o pool não comporta N jogos, o lote sai menor
+  e a UI/export declaram M de N. Mesma política em `gameGenerator.ts` e
+  `GameGenerator.kt`.
 - **Modo Fechamento:** todos os métodos aceitam `pool` — restringe o sorteio
   às dezenas marcadas no volante.
 

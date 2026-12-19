@@ -172,6 +172,29 @@ class GameGeneratorTest {
         assertTrue(batch.games.all { pool.containsAll(it.numbers) })
         assertTrue(batch.games.all { it.numbers.toSet().size == 6 })
         assertEquals(pool.size, batch.performancesSnapshot.size)
+        // 10 dezenas / 6 = 1 jogo sem reuso (D1).
+        assertEquals(1, batch.games.size)
+        assertEquals(
+            batch.games.flatMap { it.numbers }.size,
+            batch.games.flatMap { it.numbers }.toSet().size,
+        )
+    }
+
+    @Test
+    fun `pool restrito nao reutiliza dezenas e corta o lote no teto disjunto`() = runTest {
+        val pool = (1..15).toSet()
+        val batch = generator().generate(
+            Lottery.MEGA_SENA,
+            GameGenerator.MAX_GAMES,
+            performances(),
+            pool = pool,
+        )
+        val numbers = batch.games.flatMap { it.numbers }
+
+        assertEquals(GameGenerator.maxDistinctGames(pool.size, Lottery.MEGA_SENA.numbersDrawn), batch.games.size)
+        assertEquals(2, batch.games.size)
+        assertEquals(numbers.size, numbers.toSet().size)
+        assertTrue(numbers.all { it in pool })
     }
 
     @Test

@@ -69,9 +69,11 @@ sem Node), o mesmo código serve tanto a UI quanto o service worker.
    (peso 0–1 e tier top/mid/low por dezena), direto ou via Web Worker.
 5. Na home, jogos avulsos passam por `suggestCoveredBatch()` (cobertura a
    orçamento fixo; pesos históricos só se a validação temporal passar). O
-   modo Fechamento usa `generateClosure()` com garantia combinatória
-   condicional ao pool. Copiar/compartilhar anexa rodapé de framing via
-   `exportFraming.ts` (sem alegação preditiva — spec `004-suggestion-export-integrity`).
+   lote não reutiliza dezenas: se cabem M < N jogos, a UI e o texto
+   exportado declaram M de N (`maxDistinctGames`). O modo Fechamento usa
+   `generateClosure()` com garantia combinatória condicional ao pool.
+   Copiar/compartilhar anexa rodapé de framing via `exportFraming.ts`
+   (sem alegação preditiva — spec `004-suggestion-export-integrity`).
 
 ## Rodando localmente
 

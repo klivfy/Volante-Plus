@@ -36,9 +36,9 @@
 
 ## Phase 4: User Story 2 — Honestidade do lote (P2)
 
-- [ ] T010 [US2] UI: mostrar maxDistinctGames e alerta M&lt;N com texto no export
-- [ ] T011 [US2] Kotlin: remover reuso de dezenas; espelhar política web
-- [ ] T012 [US2] Testes TS + Kotlin / nota em `docs/golden-parity.md`
+- [x] T010 [US2] UI: mostrar maxDistinctGames e alerta M&lt;N com texto no export
+- [x] T011 [US2] Kotlin: remover reuso de dezenas; espelhar política web
+- [x] T012 [US2] Testes TS + Kotlin / nota em `docs/golden-parity.md`
 
 ---
 

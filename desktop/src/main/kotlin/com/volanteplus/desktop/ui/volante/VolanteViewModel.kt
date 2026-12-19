@@ -208,7 +208,18 @@ class VolanteViewModel(
                     trevoStrategy = state.current.trevoStrategy,
                     pool = pool,
                 )
-                _uiState.update { it.copy(generatedBatch = batch, message = null) }
+                val truncated = batch.games.size < count
+                _uiState.update {
+                    it.copy(
+                        generatedBatch = batch,
+                        message = if (truncated) {
+                            "Pedido de $count jogos; o lote saiu com ${batch.games.size} " +
+                                "porque as dezenas não se repetem entre jogos."
+                        } else {
+                            null
+                        },
+                    )
+                }
             } catch (e: IllegalArgumentException) {
                 _uiState.update { it.copy(message = e.message) }
             }

@@ -24,6 +24,10 @@ export interface AvulsosExportFraming {
   favorableResults?: number;
   totalResults?: number;
   history: HistoryFraming;
+  /** Quantidade pedida pelo usuário, quando conhecida. */
+  requestedGames?: number;
+  /** Quantidade efetivamente entregue (pode ser menor por dezenas disjuntas). */
+  deliveredGames?: number;
 }
 
 export interface FechamentoExportFraming {
@@ -82,6 +86,15 @@ export function formatExportFooter(framing: ExportFraming): string {
   ) {
     lines.push(
       `Cobertura do lote: ${countPt.format(framing.favorableResults)} de ${countPt.format(framing.totalResults)} resultados com algum prêmio.`,
+    );
+  }
+  if (
+    framing.requestedGames !== undefined &&
+    framing.deliveredGames !== undefined &&
+    framing.deliveredGames < framing.requestedGames
+  ) {
+    lines.push(
+      `Entregues ${framing.deliveredGames} de ${framing.requestedGames} jogos pedidos — limite de dezenas disjuntas.`,
     );
   }
   lines.push(historyLine(framing.history));

@@ -82,6 +82,12 @@ ver `app/src/main/assets/seed/README.md`). Fechar o app descarta o
 histórico importado; reabrir exige importar de novo. Adicionar persistência
 real é um follow-up natural, não incluído aqui.
 
+No modo Fechamento o desktop restringe o `GameGenerator` ao pool marcado
+(sem covering design — ver spec 004 D2). O gerador não reutiliza dezenas:
+um pool de 15 dezenas na Mega-Sena comporta no máximo 2 jogos; se o usuário
+pedir mais, o lote sai menor e a mensagem da tela declara o pedido vs o
+entregue.
+
 `GetNextDrawInfoUseCase` e `CaixaLotteryApi` (a busca do próximo concurso)
 foram movidos de `:app` para `:shared` nesta fase: são Kotlin/JVM puro
 (`java.net.HttpURLConnection`, `kotlinx.serialization`, `java.time`), sem
