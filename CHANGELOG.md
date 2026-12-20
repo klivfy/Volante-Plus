@@ -5,6 +5,11 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 ## [Unreleased]
 
 ### Changed
+- **Confiabilidade do lote exportado**: a cobertura só entra no texto copiado
+  ou compartilhado depois de conferência por estrutura, função geradora,
+  re-rotulagem e Monte Carlo. Protocolo em
+  `docs/estudos/confiabilidade-exportacao/protocolo.md`. A conferência não
+  mede vantagem preditiva.
 - **Integridade das exportações (spec 004, US4)**: Android e desktop recusam
   fechamento com garantia na Quina e na +Milionária com o mesmo motivo
   (`ClosureRefusal`). No desktop, a Mega-Sena passa a usar o covering design

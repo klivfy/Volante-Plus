@@ -74,6 +74,8 @@ sem Node), o mesmo código serve tanto a UI quanto o service worker.
    `generateClosure()` com garantia combinatória condicional ao pool.
    Copiar/compartilhar anexa rodapé de framing via `exportFraming.ts`
    (sem alegação preditiva — spec `004-suggestion-export-integrity`).
+   A cobertura só entra nesse texto se `exportCorroboration.ts` confirmar
+   estrutura, função geradora e re-rotulagem do lote concreto.
    A tela de Backtesting mede o mesmo gerador de produção (`BACKTEST_TIERS`)
    e declara isso no relatório; `FREQUENCY_TIERS` fica no laboratório.
    A home avisa se o histórico ainda é o seed, se está atrasado, ou se o

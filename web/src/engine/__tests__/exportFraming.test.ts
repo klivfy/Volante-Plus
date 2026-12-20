@@ -34,6 +34,28 @@ describe('exportFraming', () => {
     expect(footer).toContain('não adotados');
   });
 
+  it('rodapé corroborado declara a conferência e mantém a cobertura', () => {
+    const footer = formatExportFooter({
+      mode: 'avulsos',
+      anyPrizeProbability: 0.001741,
+      history: 'disabled',
+      corroboration: 'confirmed',
+    });
+    expect(footer).toMatch(/0,17\s*%/);
+    expect(footer).toContain('função geradora');
+  });
+
+  it('rodapé sem corroboração omite a cobertura', () => {
+    const footer = formatExportFooter({
+      mode: 'avulsos',
+      anyPrizeProbability: 0.001741,
+      history: 'disabled',
+      corroboration: 'failed',
+    });
+    expect(footer).not.toMatch(/0,17\s*%/);
+    expect(footer).toContain('não foi corroborada');
+  });
+
   it('rodapé de fechamento deixa a garantia condicional explícita', () => {
     const footer = formatExportFooter({
       mode: 'fechamento',
