@@ -1,0 +1,607 @@
+/*
+ * Física tátil centralizada. Cores, raios e tipografia herdam o tema MUI
+ * (variáveis `--mui-palette-*` e a pilha de `theme.ts`).
+ * Anima só transform, opacity, clip-path e atributos SVG.
+ */
+
+:root {
+  --tactile-primary: var(--mui-palette-primary-main, #216a00);
+  --tactile-on-primary: var(--mui-palette-primary-contrastText, #ffffff);
+  --tactile-primary-container: var(--mui-palette-primaryContainer, #b4f1a1);
+  --tactile-on-primary-container: var(--mui-palette-onPrimaryContainer, #0a2900);
+  --tactile-surface: var(--mui-palette-background-paper, #f3edf7);
+  --tactile-surface-high: var(--mui-palette-surfaceContainerHigh, #ece6f0);
+  --tactile-on-surface: var(--mui-palette-text-primary, #1d1b20);
+  --tactile-muted: var(--mui-palette-text-secondary, #49454f);
+  --tactile-outline: var(--mui-palette-outlineVariant, #cac4d0);
+  --tactile-error: var(--mui-palette-error-main, #b3261e);
+  --tactile-error-container: var(--mui-palette-error-light, #f9dedc);
+  --tactile-radius-full: 9999px;
+  --tactile-radius-card: 12px;
+  --tactile-radius-chip: 8px;
+  --tactile-radius-dialog: 28px;
+  --tactile-touch: 44px;
+  --tactile-effects-fast: 120ms;
+  --tactile-effects-default: 200ms;
+  --tactile-effects-slow: 300ms;
+  --tactile-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --tactile-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --tactile-spatial-fast: 180ms;
+  --tactile-spatial-default: 260ms;
+  --tactile-spatial-slow: 380ms;
+  --tactile-spatial-expressive: 340ms;
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --tactile-spatial-fast-ease: linear(
+      0, 0.078, 0.214, 0.372, 0.528, 0.668, 0.786, 0.879, 0.948, 0.996, 1.026, 1.042,
+      1.046, 1.042, 1.033, 1.023, 1.013, 1.005, 0.999, 0.996, 0.994, 0.994, 0.995, 0.996,
+      0.997, 0.998, 0.999, 1, 1
+    );
+    --tactile-spatial-default-ease: linear(
+      0, 0.062, 0.176, 0.314, 0.456, 0.59, 0.708, 0.806, 0.882, 0.938, 0.976, 1.000,
+      1.014, 1.020, 1.020, 1.016, 1.011, 1.006, 1.002, 0.999, 0.997, 0.996, 0.996, 0.997,
+      0.998, 0.999, 1, 1, 1
+    );
+    --tactile-spatial-slow-ease: linear(
+      0, 0.048, 0.138, 0.252, 0.374, 0.494, 0.606, 0.706, 0.790, 0.858, 0.910, 0.948,
+      0.974, 0.990, 1.000, 1.006, 1.008, 1.008, 1.006, 1.004, 1.002, 1.000, 0.999, 0.999,
+      0.999, 0.999, 1, 1, 1
+    );
+    --tactile-spatial-expressive-ease: linear(
+      0, 0.070, 0.198, 0.352, 0.508, 0.652, 0.774, 0.872, 0.946, 0.998, 1.032, 1.052,
+      1.060, 1.058, 1.050, 1.038, 1.026, 1.016, 1.008, 1.002, 0.998, 0.996, 0.996, 0.997,
+      0.998, 0.999, 1, 1, 1
+    );
+  }
+}
+
+.tactile-root {
+  color: var(--tactile-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.tactile-focusable:focus-visible {
+  outline: 2px solid var(--tactile-primary);
+  outline-offset: 2px;
+}
+
+.tactile-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tactile-btn {
+  appearance: none;
+  border: 0;
+  min-height: var(--tactile-touch);
+  min-width: var(--tactile-touch);
+  padding: 10px 24px;
+  border-radius: var(--tactile-radius-full);
+  background: var(--tactile-primary);
+  color: var(--tactile-on-primary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  touch-action: manipulation;
+}
+
+.tactile-btn-tonal {
+  background: var(--tactile-primary-container);
+  color: var(--tactile-on-primary-container);
+}
+
+.tactile-btn-outlined {
+  background: transparent;
+  color: var(--tactile-primary);
+  box-shadow: inset 0 0 0 1px var(--tactile-outline);
+}
+
+.tactile-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.tactile-card {
+  background: var(--tactile-surface);
+  border: 1px solid var(--tactile-outline);
+  border-radius: var(--tactile-radius-card);
+  padding: 16px;
+}
+
+.tactile-switch {
+  width: 52px;
+  height: 32px;
+  border-radius: var(--tactile-radius-full);
+  border: 0;
+  padding: 0;
+  position: relative;
+  background: var(--tactile-outline);
+  cursor: pointer;
+}
+
+.tactile-switch[aria-checked='true'] {
+  background: var(--tactile-primary);
+}
+
+.tactile-switch-thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--tactile-radius-full);
+  background: var(--tactile-on-primary);
+  transform: translateX(0) scaleX(1);
+  transform-origin: center;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.tactile-hold {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.tactile-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.28);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.tactile-hold-label {
+  position: relative;
+  z-index: 1;
+}
+
+.tactile-magnetic-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.tactile-tabs {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--tactile-radius-full);
+  background: var(--tactile-surface-high);
+}
+
+.tactile-tab {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: var(--tactile-touch);
+  border: 0;
+  background: transparent;
+  color: var(--tactile-muted);
+  font: inherit;
+  font-weight: 500;
+  border-radius: var(--tactile-radius-full);
+  cursor: pointer;
+}
+
+.tactile-tab[aria-selected='true'] {
+  color: var(--tactile-on-surface);
+}
+
+.tactile-tabs.is-ready .tactile-tab[aria-selected='true'] {
+  color: var(--tactile-on-primary);
+}
+
+.tactile-tab-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: var(--tactile-radius-full);
+  background: var(--tactile-primary);
+  transform-origin: left center;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.tactile-skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--tactile-radius-card);
+  background: var(--tactile-surface-high);
+}
+
+.tactile-skeleton-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(29, 27, 32, 0.1) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: tactile-shimmer 1.2s var(--tactile-ease-out) infinite;
+}
+
+@keyframes tactile-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.tactile-morph {
+  min-width: 168px;
+}
+
+.tactile-morph-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 7.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tactile-check {
+  width: 20px;
+  height: 20px;
+}
+
+.tactile-check path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+}
+
+.tactile-check.is-drawn path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--tactile-effects-default) var(--tactile-ease-out);
+}
+
+.tactile-popover {
+  position: fixed;
+  z-index: 1400;
+  min-width: 180px;
+  padding: 8px;
+  border-radius: var(--tactile-radius-card);
+  background: var(--tactile-surface-high);
+  border: 1px solid var(--tactile-outline);
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+}
+
+.tactile-popover.is-open {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  transition:
+    opacity var(--tactile-effects-default) var(--tactile-ease-out),
+    transform var(--tactile-spatial-default) var(--tactile-spatial-default-ease, var(--tactile-ease-out));
+}
+
+.tactile-popover.is-closing {
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+  transition:
+    opacity 150ms var(--tactile-ease-exit),
+    transform 150ms var(--tactile-ease-exit);
+}
+
+.tactile-popover-item {
+  display: block;
+  width: 100%;
+  min-height: var(--tactile-touch);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 8px 12px;
+  border-radius: var(--tactile-radius-chip);
+  cursor: pointer;
+}
+
+.tactile-search {
+  position: relative;
+  width: 240px;
+  height: var(--tactile-touch);
+}
+
+.tactile-search-field {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  border-radius: var(--tactile-radius-full);
+  background: var(--tactile-surface-high);
+  overflow: hidden;
+  clip-path: inset(0 0 0 calc(100% - var(--tactile-touch)) round 9999px);
+  transition: clip-path var(--tactile-spatial-default) var(--tactile-ease-out);
+}
+
+.tactile-search.is-open .tactile-search-field {
+  clip-path: inset(0 0 0 0 round 9999px);
+}
+
+.tactile-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0 8px 0 44px;
+  outline: none;
+}
+
+.tactile-search-trigger,
+.tactile-search-clear {
+  position: absolute;
+  top: 0;
+  width: var(--tactile-touch);
+  height: var(--tactile-touch);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tactile-search-trigger {
+  left: 0;
+}
+
+.tactile-search-clear {
+  right: 0;
+}
+
+.tactile-slider-wrap {
+  position: relative;
+  padding-top: 36px;
+}
+
+.tactile-slider-tooltip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%) rotate(0deg);
+  transform-origin: bottom center;
+  padding: 4px 8px;
+  border-radius: var(--tactile-radius-chip);
+  background: var(--tactile-primary);
+  color: var(--tactile-on-primary);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.tactile-heart {
+  width: 72px;
+  height: 72px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.tactile-nudge-slot {
+  min-height: 1.25rem;
+}
+
+.tactile-ticker {
+  display: inline-flex;
+  align-items: stretch;
+  height: 1.4em;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4em;
+}
+
+.tactile-ticker-col {
+  width: 0.7em;
+  overflow: hidden;
+}
+
+.tactile-ticker-strip {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.tactile-ticker-digit {
+  height: 1.4em;
+  text-align: center;
+}
+
+.tactile-sheet-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1400;
+  transition: opacity var(--tactile-effects-default) var(--tactile-ease-out);
+}
+
+.tactile-sheet-scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tactile-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+  z-index: 1401;
+  max-height: 70dvh;
+  border-radius: var(--tactile-radius-dialog) var(--tactile-radius-dialog) 0 0;
+  background: var(--tactile-surface-high);
+  transform: translateY(100%);
+  touch-action: none;
+}
+
+.tactile-sheet.is-open {
+  transform: translateY(0);
+}
+
+.tactile-toast-stack {
+  position: fixed;
+  right: 16px;
+  bottom: 80px;
+  z-index: 1500;
+  width: min(320px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.tactile-toast {
+  position: absolute;
+  right: 0;
+  left: 0;
+  pointer-events: auto;
+  padding: 12px 16px;
+  border-radius: var(--tactile-radius-card);
+  background: var(--tactile-surface-high);
+  border: 1px solid var(--tactile-outline);
+  transform-origin: bottom center;
+}
+
+.tactile-drop-target {
+  min-height: 88px;
+  border: 1px dashed var(--tactile-outline);
+  border-radius: var(--tactile-radius-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tactile-drop-target.is-hot {
+  border-color: var(--tactile-primary);
+  background: var(--tactile-primary-container);
+}
+
+.tactile-reading-bar {
+  position: sticky;
+  top: 0;
+  height: 3px;
+  transform-origin: left center;
+  background: var(--tactile-primary);
+  transform: scaleX(0);
+  z-index: 2;
+}
+
+@supports (animation-timeline: scroll()) {
+  .tactile-reading-bar {
+    animation: tactile-read linear;
+    animation-timeline: scroll();
+  }
+}
+
+@keyframes tactile-read {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.tactile-reveal {
+  opacity: 1;
+}
+
+@supports (animation-timeline: view()) {
+  .tactile-reveal {
+    animation: tactile-view-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+}
+
+@keyframes tactile-view-reveal {
+  from {
+    opacity: 0.35;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+.tactile-ai-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--tactile-muted) 0%,
+    var(--tactile-on-surface) 40%,
+    var(--tactile-muted) 80%
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: tactile-ai-shimmer 1.4s var(--tactile-ease-out) infinite;
+}
+
+@keyframes tactile-ai-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tactile-skeleton-shimmer,
+  .tactile-ai-shimmer,
+  .tactile-reveal,
+  .tactile-reading-bar {
+    animation: none !important;
+  }
+
+  .tactile-ai-shimmer {
+    color: var(--tactile-on-surface);
+    background: none;
+  }
+
+  .tactile-popover,
+  .tactile-popover.is-open,
+  .tactile-popover.is-closing,
+  .tactile-search-field,
+  .tactile-check.is-drawn path,
+  .tactile-sheet-scrim {
+    transition-duration: 0.01ms !important;
+  }
+
+  .tactile-slider-tooltip {
+    transform: translateX(-50%) rotate(0deg) !important;
+  }
+
+  .tactile-switch-thumb {
+    transform: translateX(var(--tactile-thumb-x, 0px)) scaleX(1) !important;
+  }
+}
