@@ -4,10 +4,13 @@ import Alert from '@mui/material/Alert';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import { useHistorySummary } from '@/hooks/useHistorySummary';
+import { historyFreshnessNotices } from '@/engine/historyFreshness';
 import { Lottery } from '@/types/domain';
 
 export interface HistoryStatusProps {
   lottery: Lottery;
+  manualCache?: boolean;
+  manualLastContest?: number;
 }
 
 function formatDate(iso: string | null): string {
@@ -22,10 +25,25 @@ function formatDate(iso: string | null): string {
  * sempre no último" tornado visível — e mostra quando NÃO está cumprindo
  * (lacunas, sem conseguir consultar a fonte).
  */
-export default function HistoryStatus({ lottery }: HistoryStatusProps) {
+export default function HistoryStatus({
+  lottery,
+  manualCache = false,
+  manualLastContest,
+}: HistoryStatusProps) {
   const { t } = useTranslation();
   const summary = useHistorySummary(lottery);
   if (!summary || summary.lastContest === null) return null;
+
+  const today = new Date().toLocaleDateString('en-CA');
+  const freshness = historyFreshnessNotices({
+    lottery,
+    lastContest: summary.lastContest,
+    lastDate: summary.lastDate,
+    reachable: summary.reachable,
+    manualCache,
+    manualLastContest,
+    today,
+  });
 
   const range = {
     first: summary.firstContest,
@@ -34,23 +52,36 @@ export default function HistoryStatus({ lottery }: HistoryStatusProps) {
     date: formatDate(summary.lastDate),
   };
 
-  if (summary.missing.length > 0) {
-    return (
+  const status =
+    summary.missing.length > 0 ? (
       <Alert severity="warning">
         {t('history.gaps', { ...range, missing: summary.missing.length })}
       </Alert>
-    );
-  }
-  if (summary.reachable === false) {
-    return (
+    ) : summary.reachable === false ? (
       <Typography variant="caption" color="text.secondary" component="p">
         {t('history.offline', range)}
       </Typography>
+    ) : (
+      <Typography variant="caption" color="text.secondary" component="p">
+        {summary.upToDate ? t('history.upToDate', range) : t('history.checking', range)}
+      </Typography>
     );
-  }
+
   return (
-    <Typography variant="caption" color="text.secondary" component="p">
-      {summary.upToDate ? t('history.upToDate', range) : t('history.checking', range)}
-    </Typography>
+    <>
+      {status}
+      {freshness.map((notice) => (
+        <Alert
+          key={notice.kind}
+          severity={notice.kind === 'manual-cache' ? 'info' : 'warning'}
+          data-testid={`history-${notice.kind}`}
+        >
+          {t(notice.messageKey, {
+            ...range,
+            cacheContest: manualLastContest ?? '—',
+          })}
+        </Alert>
+      ))}
+    </>
   );
 }

@@ -79,7 +79,8 @@ o desktop guarda o histórico só em memória (`InMemoryDrawRepository`,
 promovido de um test double do Android para `:shared`), populado via
 **Importar CSV** na tela de Backtesting (mesmo formato do seed do Android —
 ver `app/src/main/assets/seed/README.md`). Fechar o app descarta o
-histórico importado; reabrir exige importar de novo. Adicionar persistência
+histórico importado; reabrir exige importar de novo. A tela do Volante
+repete esse limite: a geração usa só o CSV carregado nesta sessão. Adicionar persistência
 real é um follow-up natural, não incluído aqui.
 
 No modo Fechamento o desktop segue o mesmo contrato do Android (spec 004

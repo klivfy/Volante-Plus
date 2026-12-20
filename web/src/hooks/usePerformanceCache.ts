@@ -14,6 +14,10 @@ export interface UsePerformanceCacheResult {
   trevoPerformances: NumberPerformance[];
   /** Origem do cache atual — `undefined` enquanto nada foi carregado ainda. */
   source: PerformanceRecord['source'] | undefined;
+  /** Último concurso gravado no cache de desempenho, quando houver. */
+  cacheLastContest: number | undefined;
+  /** Validade do cache manual (ISO), quando houver. */
+  cacheExpiresAt: string | undefined;
   loading: boolean;
   error: string | null;
   /**
@@ -36,6 +40,8 @@ export function usePerformanceCache(lottery: Lottery): UsePerformanceCacheResult
   const [performances, setPerformances] = useState<NumberPerformance[]>([]);
   const [trevoPerformances, setTrevoPerformances] = useState<NumberPerformance[]>([]);
   const [source, setSource] = useState<PerformanceRecord['source'] | undefined>(undefined);
+  const [cacheLastContest, setCacheLastContest] = useState<number | undefined>(undefined);
+  const [cacheExpiresAt, setCacheExpiresAt] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const {
@@ -75,6 +81,8 @@ export function usePerformanceCache(lottery: Lottery): UsePerformanceCacheResult
           setPerformances(cached.performances);
           setTrevoPerformances(cached.trevoPerformances);
           setSource(cached.source);
+          setCacheLastContest(cached.lastContest);
+          setCacheExpiresAt(cached.expiresAt);
           setLoading(false);
           trackBacktestAnalysis({
             lottery: lottery.toString(),
@@ -136,6 +144,8 @@ export function usePerformanceCache(lottery: Lottery): UsePerformanceCacheResult
       setPerformances(result);
       setTrevoPerformances(trevos);
       setSource('auto');
+      setCacheLastContest(pendingLastContestRef.current);
+      setCacheExpiresAt(undefined);
       setLoading(false);
       trackBacktestAnalysis({
         lottery: targetLottery.toString(),
@@ -207,6 +217,8 @@ export function usePerformanceCache(lottery: Lottery): UsePerformanceCacheResult
     performances,
     trevoPerformances,
     source,
+    cacheLastContest,
+    cacheExpiresAt,
     loading: loading || workerLoading,
     error: error ?? workerError,
     refreshAuto,

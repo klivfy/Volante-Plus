@@ -101,7 +101,14 @@ export default function VolantePage() {
   const [limitClosure, setLimitClosure] = useState(false);
 
   const nextDraw = useNextDraw(lottery);
-  const { performances, trevoPerformances, source, loading, error } = usePerformanceCache(lottery);
+  const {
+    performances,
+    trevoPerformances,
+    source,
+    cacheLastContest,
+    loading,
+    error,
+  } = usePerformanceCache(lottery);
   const evidence = useMemo(
     () => (performances.length > 0 ? numberEvidence(lottery, performances) : null),
     [lottery, performances],
@@ -327,7 +334,11 @@ export default function VolantePage() {
 
         <LotterySelector value={lottery} onChange={handleLotteryChange} disabled={isBusy} />
 
-        <HistoryStatus lottery={lottery} />
+        <HistoryStatus
+          lottery={lottery}
+          manualCache={source === 'manual'}
+          manualLastContest={cacheLastContest}
+        />
 
         <NextDrawCard nextDraw={nextDraw.data} loading={nextDraw.loading} />
 

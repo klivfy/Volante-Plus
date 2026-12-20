@@ -298,7 +298,10 @@
     "upToDate": "Histórico completo: concursos {{first}} a {{last}} ({{count}} sorteios), até {{date}}. Em dia com o último concurso.",
     "checking": "Histórico: concursos {{first}} a {{last}} ({{count}} sorteios), até {{date}}. Conferindo se saiu concurso novo…",
     "offline": "Histórico até o concurso {{last}} ({{date}}). Não foi possível conferir se saiu concurso novo agora; a análise usa o que está salvo.",
-    "gaps": "Histórico com {{missing}} concurso(s) faltando entre o {{first}} e o {{last}}. A sincronização vai completar quando houver conexão."
+    "gaps": "Histórico com {{missing}} concurso(s) faltando entre o {{first}} e o {{last}}. A sincronização vai completar quando houver conexão.",
+    "seedOnly": "A análise está usando o histórico embutido até o concurso {{last}} ({{date}}). Sem sincronização bem-sucedida, concursos posteriores não entram na sugestão.",
+    "stale": "O último concurso salvo é o {{last}} ({{date}}). A sugestão usa só o que está no aparelho; confira se a sincronização alcançou o concurso mais recente.",
+    "manualCache": "O cache do backtesting manual prevalece sobre a análise automática (último concurso do cache: {{cacheContest}}). Ele expira em 24 h."
   },
   "consent": {
     "bannerLabel": "Aviso de privacidade e consentimento",

@@ -76,6 +76,8 @@ sem Node), o mesmo código serve tanto a UI quanto o service worker.
    (sem alegação preditiva — spec `004-suggestion-export-integrity`).
    A tela de Backtesting mede o mesmo gerador de produção (`BACKTEST_TIERS`)
    e declara isso no relatório; `FREQUENCY_TIERS` fica no laboratório.
+   A home avisa se o histórico ainda é o seed, se está atrasado, ou se o
+   cache manual do backtesting está prevalecendo.
 
 ## Rodando localmente
 

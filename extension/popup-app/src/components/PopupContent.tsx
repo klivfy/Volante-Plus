@@ -8,7 +8,8 @@ import {
 import { generateGames, maxDistinctGames } from '../../../../web/src/engine/gameGenerator';
 import { formatGameExport } from '../../../../web/src/engine/exportFraming';
 import { hasTrevos } from '../../../../web/src/engine/prizeRules';
-import { loadHistorySeed } from '../../../../web/src/data/history';
+import { HISTORY_SEED_META, loadHistorySeed } from '../../../../web/src/data/history';
+import { historyFreshnessNotices } from '../../../../web/src/engine/historyFreshness';
 import {
   GameBatch,
   GeneratedGame,
@@ -59,6 +60,7 @@ export default function PopupContent() {
   const [batch, setBatch] = useState<GameBatch | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [historyHint, setHistoryHint] = useState<string | null>(null);
 
   // Avisa o service worker que o popup abriu — o usuário "viu" os sorteios
   // novos, então ele limpa o badge do ícone (ver extension/src/background.ts).
@@ -79,7 +81,23 @@ export default function PopupContent() {
         const byContest = new Map((await loadHistorySeed(lottery)).map((d) => [d.contestNumber, d]));
         for (const draw of stored) byContest.set(draw.contestNumber, draw);
         const draws = [...byContest.values()].sort((a, b) => a.contestNumber - b.contestNumber);
-        const lastContest = draws.length ? draws[draws.length - 1].contestNumber : 0;
+        const last = draws.length ? draws[draws.length - 1] : null;
+        const lastContest = last?.contestNumber ?? 0;
+        const notices = historyFreshnessNotices({
+          lottery,
+          lastContest: last?.contestNumber ?? null,
+          lastDate: last?.date ?? null,
+          reachable: lastContest > HISTORY_SEED_META[lottery].lastContest ? true : null,
+          manualCache: false,
+          today: new Date().toLocaleDateString('en-CA'),
+        });
+        setHistoryHint(
+          notices.some((notice) => notice.kind === 'seed-only' || notice.kind === 'stale')
+            ? `Histórico até o concurso ${lastContest}${last?.date ? ` (${last.date})` : ''}. A extensão só consulta a fonte principal; se o seed não avançou, a sugestão usa o que está salvo.`
+            : last
+              ? `Histórico até o concurso ${last.contestNumber} (${last.date}).`
+              : null,
+        );
 
         // Cache defasado (chegou concurso novo desde a análise) é recalculado.
         const cached = await getPerformances(lottery);
@@ -158,6 +176,12 @@ export default function PopupContent() {
           </button>
         ))}
       </div>
+
+      {historyHint && (
+        <p className="hint" data-testid="extension-history-freshness">
+          {historyHint}
+        </p>
+      )}
 
       {status === 'error' && error && <p className="error">{error}</p>}
 
