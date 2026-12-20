@@ -34,6 +34,7 @@ import {
   LocalDataSummary,
 } from '@/services/localData';
 import { useConsent } from '@/components/consent/ConsentContext';
+import HoldToConfirm from '@/components/tactile-ui/HoldToConfirm';
 
 /**
  * Política de privacidade + painel de direitos do titular (LGPD Art. 18) em
@@ -326,9 +327,14 @@ export default function PrivacidadePage() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setConfirmOpen(false)}>{t('privacidade.deleteConfirmCancel')}</Button>
-          <Button onClick={handleDelete} color="error" variant="contained">
-            {t('privacidade.deleteConfirmAccept')}
-          </Button>
+          <HoldToConfirm
+            tone="error"
+            label={t('privacidade.deleteConfirmAccept')}
+            confirmLabel={t('privacidade.deleteDone')}
+            onConfirm={() => {
+              void handleDelete();
+            }}
+          />
         </DialogActions>
       </Dialog>
     </Container>

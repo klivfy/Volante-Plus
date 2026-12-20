@@ -18,4 +18,3 @@ export { default as GravityDrop } from './GravityDrop';
 export { default as AnchoredPopover } from './AnchoredPopover';
 export { default as ViewTransitionDemo } from './ViewTransitionDemo';
 export { default as AiStreamPanel } from './AiStreamPanel';
-export { default as TactileLab } from './TactileLab';

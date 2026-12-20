@@ -10,7 +10,7 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
-import Switch from '@mui/material/Switch';
+import ElasticSwitch from '@/components/tactile-ui/ElasticSwitch';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -94,7 +94,12 @@ export default function ConsentPreferencesDialog() {
               primary={t('consent.categoryNecessary')}
               secondary={t('consent.categoryNecessaryDesc')}
             />
-            <Switch checked disabled aria-label={t('consent.categoryNecessary')} />
+            <ElasticSwitch
+              checked
+              disabled
+              label={t('consent.categoryNecessary')}
+              onCheckedChange={() => undefined}
+            />
           </ListItem>
           {/*
             Ordem fixa das categorias (CONSENT_CATEGORIES): analíticos,
@@ -107,10 +112,10 @@ export default function ConsentPreferencesDialog() {
                 primary={t(`consent.category.${category}`)}
                 secondary={t(`consent.categoryDesc.${category}`)}
               />
-              <Switch
+              <ElasticSwitch
                 checked={draft[category]}
-                onChange={(_event, checked) => setDraft((current) => ({ ...current, [category]: checked }))}
-                slotProps={{ input: { 'aria-label': t(`consent.category.${category}`) } }}
+                label={t(`consent.category.${category}`)}
+                onCheckedChange={(checked) => setDraft((current) => ({ ...current, [category]: checked }))}
               />
             </ListItem>
           ))}

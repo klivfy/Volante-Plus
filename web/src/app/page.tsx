@@ -2,16 +2,15 @@
 
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import CircularProgress from '@mui/material/CircularProgress';
 import Checkbox from '@mui/material/Checkbox';
 import Container from '@mui/material/Container';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import TextField from '@mui/material/TextField';
 import Grid from '@mui/material/Grid';
-import Snackbar from '@mui/material/Snackbar';
+import AppToast from '@/components/tactile-ui/AppToast';
+import MorphActionButton from '@/components/tactile-ui/MorphActionButton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import dynamic from 'next/dynamic';
@@ -436,24 +435,17 @@ export default function VolantePage() {
               disabled={isBusy}
               sx={{ mt: 2 }}
             />
-            <Button
+            <MorphActionButton
               fullWidth
               variant="contained"
               size="large"
               onClick={handleGenerate}
               disabled={!canGenerate}
-              aria-busy={isBusy}
+              busy={isBusy}
+              idleLabel={closureMode ? t('fechamento.generate') : t('volante.generate')}
+              busyLabel={status === 'analyzing' ? t('volante.analyzing') : t('volante.generating')}
               sx={{ mt: 2 }}
-              startIcon={isBusy ? <CircularProgress size={18} color="inherit" aria-hidden /> : undefined}
-            >
-              {status === 'analyzing'
-                ? t('volante.analyzing')
-                : status === 'generating'
-                  ? t('volante.generating')
-                  : closureMode
-                    ? t('fechamento.generate')
-                    : t('volante.generate')}
-            </Button>
+            />
           </CardContent>
         </Card>
 
@@ -577,12 +569,7 @@ export default function VolantePage() {
         )}
       </Stack>
 
-      <Snackbar
-        open={toast !== null}
-        autoHideDuration={4000}
-        onClose={() => setToast(null)}
-        message={toast}
-      />
+      <AppToast message={toast} onClose={() => setToast(null)} />
     </Container>
   );
 }

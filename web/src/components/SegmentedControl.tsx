@@ -1,7 +1,10 @@
 'use client';
 
+import Box from '@mui/material/Box';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import { useEffect, useRef } from 'react';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 export interface SegmentedOption<T extends string | number> {
   value: T;
@@ -18,13 +21,9 @@ export interface SegmentedControlProps<T extends string | number> {
 }
 
 /**
- * Controle segmentado único do app: escolha exclusiva entre poucas opções
- * relacionadas (modalidade, modo, garantia, quantidade de jogos). Substitui os
- * três estilos que conviviam (chips, toggle em CAIXA ALTA e slider) — um só
- * componente, mesmo acabamento, alvos de 44 pt e o segmento ativo preenchido
- * com a cor da modalidade (ver `MuiToggleButton` em `theme.ts`).
- *
- * Nunca deixa "nenhum selecionado": clicar no segmento ativo é ignorado.
+ * Controle segmentado único do app. O indicador desliza até o segmento ativo
+ * em 120 ms, sem overshoot: a troca de modalidade e de modo é frequente.
+ * Os botões continuam com `aria-pressed`, como o fluxo e2e já espera.
  */
 export default function SegmentedControl<T extends string | number>({
   value,
@@ -33,22 +32,66 @@ export default function SegmentedControl<T extends string | number>({
   ariaLabel,
   disabled = false,
 }: SegmentedControlProps<T>) {
+  const reduced = useReducedMotion();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const pill = pillRef.current;
+    if (!root || !pill) return;
+
+    const paint = () => {
+      const selected = root.querySelector<HTMLElement>('.Mui-selected');
+      if (!selected) return;
+      const rootBox = root.getBoundingClientRect();
+      const selectedBox = selected.getBoundingClientRect();
+      const left = selectedBox.left - rootBox.left;
+      const width = selectedBox.width;
+      pill.style.width = '100px';
+      pill.style.transform = `translateX(${left}px) scaleX(${Math.max(width, 1) / 100})`;
+      pill.style.transition = reduced
+        ? 'none'
+        : 'transform 120ms cubic-bezier(0.22, 1, 0.36, 1)';
+    };
+
+    paint();
+    const observer = new ResizeObserver(paint);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [value, options, reduced]);
+
   return (
-    <ToggleButtonGroup
-      exclusive
-      fullWidth
-      value={value}
-      disabled={disabled}
-      aria-label={ariaLabel}
-      onChange={(_, next: T | null) => {
-        if (next !== null) onChange(next);
-      }}
-    >
-      {options.map((option) => (
-        <ToggleButton key={String(option.value)} value={option.value}>
-          {option.label}
-        </ToggleButton>
-      ))}
-    </ToggleButtonGroup>
+    <Box ref={rootRef} className="tactile-segmented">
+      <span ref={pillRef} className="tactile-segmented-pill" aria-hidden="true" />
+      <ToggleButtonGroup
+        exclusive
+        fullWidth
+        value={value}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        sx={{
+          border: 0,
+          '& .MuiToggleButton-root': {
+            backgroundColor: 'transparent',
+            borderColor: 'transparent',
+            borderRadius: '9999px',
+          },
+          '& .MuiToggleButton-root.Mui-selected, & .MuiToggleButton-root.Mui-selected:hover': {
+            backgroundColor: 'transparent',
+            color: 'primary.contrastText',
+          },
+        }}
+        onChange={(_, next: T | null) => {
+          if (next !== null) onChange(next);
+        }}
+      >
+        {options.map((option) => (
+          <ToggleButton key={String(option.value)} value={option.value}>
+            {option.label}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
+    </Box>
   );
 }

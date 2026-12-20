@@ -9,6 +9,7 @@ export interface HoldToConfirmProps {
   label: string;
   confirmLabel?: string;
   durationMs?: number;
+  tone?: 'default' | 'error';
   onConfirm: () => void;
 }
 
@@ -16,6 +17,7 @@ export default function HoldToConfirm({
   label,
   confirmLabel = 'Confirmado',
   durationMs = HOLD_CONFIRM_MS,
+  tone = 'default',
   onConfirm,
 }: HoldToConfirmProps) {
   const reduced = useReducedMotion();
@@ -78,7 +80,7 @@ export default function HoldToConfirm({
     <div>
       <button
         type="button"
-        className="tactile-btn tactile-btn-outlined tactile-hold tactile-focusable"
+        className={`tactile-btn tactile-hold tactile-focusable ${tone === 'error' ? 'tactile-hold-error' : 'tactile-btn-outlined'}`}
         onPointerDown={(event) => {
           if (event.button !== 0) return;
           event.currentTarget.setPointerCapture(event.pointerId);

@@ -7,6 +7,7 @@ import BottomNav from "@/components/BottomNav";
 import SkipLink from "@/components/SkipLink";
 import SplashScreen from "@/components/SplashScreen";
 import SiteFooter from "@/components/SiteFooter";
+import MotionBoot from "@/components/tactile-ui/MotionBoot";
 import PlausibleScript from "@/components/PlausibleScript";
 import { BOTTOM_NAV_HEIGHT } from "@/components/navigation";
 
@@ -78,6 +79,7 @@ export default function RootLayout({
             `analiticos`, via componente cliente (ver PlausibleScript). */}
         <PlausibleScript />
         <ThemeProvider>
+          <MotionBoot />
           <SkipLink />
           <SplashScreen />
           {/* `id="conteudo"` + tabIndex={-1}: destino do skip link — o foco

@@ -5,9 +5,11 @@ import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import MorphActionButton from '@/components/tactile-ui/MorphActionButton';
+import { nudgeInvalid } from '@/lib/nudge';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import CircularProgress from '@mui/material/CircularProgress';
 import Container from '@mui/material/Container';
 import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
@@ -18,7 +20,7 @@ import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import GameCountControl from '@/components/GameCountControl';
 import LotterySelector from '@/components/LotterySelector';
@@ -80,6 +82,8 @@ export default function BacktestingPage() {
   const [trevoStrategy, setTrevoStrategy] = useState(TrevoStrategy.ECONOMICO);
   const [submitting, setSubmitting] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  const cutoffRef = useRef<HTMLInputElement>(null);
+  const reducedMotion = useReducedMotion();
 
   const { report, reportLottery, loading: workerLoading, error: workerError, run } =
     useBacktestWorker();
@@ -128,6 +132,7 @@ export default function BacktestingPage() {
       } else {
         setLocalError(t('backtesting.invalidCutoff'));
       }
+      nudgeInvalid(cutoffRef.current, reducedMotion);
       return;
     }
 
@@ -216,6 +221,8 @@ export default function BacktestingPage() {
                 label={t('backtesting.cutoffDate')}
                 type="date"
                 value={cutoffDate}
+                inputRef={cutoffRef}
+                error={localError !== null && cutoffDate.length === 0}
                 onChange={(event) => setCutoffDate(event.target.value)}
                 slotProps={{
                   inputLabel: { shrink: true },
@@ -248,16 +255,15 @@ export default function BacktestingPage() {
                 />
               )}
 
-              <Button
+              <MorphActionButton
                 variant="contained"
                 size="large"
                 onClick={handleRun}
                 disabled={running}
-                aria-busy={running}
-                startIcon={running ? <CircularProgress size={18} color="inherit" aria-hidden /> : undefined}
-              >
-                {running ? t('backtesting.running') : t('backtesting.run')}
-              </Button>
+                busy={running}
+                idleLabel={t('backtesting.run')}
+                busyLabel={t('backtesting.running')}
+              />
             </Stack>
           </CardContent>
         </Card>
