@@ -16,6 +16,7 @@ Hilt/Koin). Este documento cobre o app Android — para web e desktop, ver
 
 - [Cobertura máxima por concurso e orçamento](estudos/cobertura/estudo.md)
 - [Verificação de pares, repetição entre concursos e associação entre urnas](estudos/verificacao/resultado.md)
+- [Ligação entre backtesting e sugestão](estudos/backtest-sugestao/resultado.md)
 
 ## Gerador de Jogos
 

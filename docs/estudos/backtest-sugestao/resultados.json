@@ -1,0 +1,1873 @@
+{
+  "protocol": "docs/estudos/backtest-sugestao/protocolo.md",
+  "protocolCommit": "a22ff4a",
+  "seed": 20261220,
+  "provenance": "third_party_mirror",
+  "controls": {
+    "negativePanels": 48,
+    "negativeAlarms": 0,
+    "positiveDrivenMeanHits": 0.8425,
+    "positiveUniformMeanHits": 0.42875,
+    "coverageDelta": 0
+  },
+  "lotteries": [
+    {
+      "lottery": "megasena",
+      "contests": 3063,
+      "lastContest": 3063,
+      "lastDate": "2026-09-27",
+      "training": 2297,
+      "validation": 766,
+      "expectedMeanHits": 0.6,
+      "coverageValidation": {
+        "contests": 766,
+        "historicalPrizes": 2,
+        "uniformPrizes": 1,
+        "historicalOnly": 2,
+        "uniformOnly": 1,
+        "pairedPValue": 0.49999999999999994,
+        "meanLogGain": -0.0016790098541869325,
+        "historyEnabled": false
+      },
+      "productionBacktest": {
+        "meanHits": 0.6223890339425587,
+        "prizeRate": 0.00032637075718015666,
+        "prizedContests": 1,
+        "validationDraws": 766,
+        "generationStrategy": "BACKTEST_TIERS"
+      },
+      "uniformBacktest": {
+        "meanHits": 0.6112924281984334,
+        "prizedContests": 2,
+        "prizeRate": 0.0026109660574412533
+      },
+      "suggestionDefault": {
+        "manual": false,
+        "seeds": 20,
+        "meanPrizeRate": 0.0016971279373368144,
+        "minPrizeRate": 0,
+        "maxPrizeRate": 0.005221932114882507,
+        "meanHits": 0.5993635770234986,
+        "meanCoverage": 0.001740976424910105,
+        "coverageMin": 0.001740976424910105,
+        "coverageMax": 0.001740976424910105,
+        "allDisjoint": true,
+        "historyEnabledAny": false,
+        "uniformMeanPrizeRate": 0.002023498694516971,
+        "uniformMeanHits": 0.5991677545691906,
+        "rows": [
+          {
+            "seed": 20261220,
+            "prizedContests": 1,
+            "prizeRate": 0.0013054830287206266,
+            "meanHits": 0.6031331592689295,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261221,
+            "prizedContests": 1,
+            "prizeRate": 0.0013054830287206266,
+            "meanHits": 0.5982375979112271,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261222,
+            "prizedContests": 1,
+            "prizeRate": 0.0013054830287206266,
+            "meanHits": 0.5890992167101827,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261223,
+            "prizedContests": 1,
+            "prizeRate": 0.0013054830287206266,
+            "meanHits": 0.6021540469973891,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261224,
+            "prizedContests": 1,
+            "prizeRate": 0.0013054830287206266,
+            "meanHits": 0.6015013054830287,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261225,
+            "prizedContests": 2,
+            "prizeRate": 0.0026109660574412533,
+            "meanHits": 0.60411227154047,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261226,
+            "prizedContests": 0,
+            "prizeRate": 0,
+            "meanHits": 0.6070496083550914,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261227,
+            "prizedContests": 0,
+            "prizeRate": 0,
+            "meanHits": 0.6050913838120104,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261228,
+            "prizedContests": 4,
+            "prizeRate": 0.005221932114882507,
+            "meanHits": 0.5933420365535248,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261229,
+            "prizedContests": 2,
+            "prizeRate": 0.0026109660574412533,
+            "meanHits": 0.6015013054830287,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261230,
+            "prizedContests": 3,
+            "prizeRate": 0.0039164490861618795,
+            "meanHits": 0.5930156657963447,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261231,
+            "prizedContests": 1,
+            "prizeRate": 0.0013054830287206266,
+            "meanHits": 0.6011749347258486,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261232,
+            "prizedContests": 2,
+            "prizeRate": 0.0026109660574412533,
+            "meanHits": 0.5868146214099217,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261233,
+            "prizedContests": 0,
+            "prizeRate": 0,
+            "meanHits": 0.5904046997389034,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261234,
+            "prizedContests": 2,
+            "prizeRate": 0.0026109660574412533,
+            "meanHits": 0.6034595300261096,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261235,
+            "prizedContests": 3,
+            "prizeRate": 0.0039164490861618795,
+            "meanHits": 0.6031331592689295,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261236,
+            "prizedContests": 0,
+            "prizeRate": 0,
+            "meanHits": 0.597911227154047,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261237,
+            "prizedContests": 1,
+            "prizeRate": 0.0013054830287206266,
+            "meanHits": 0.6070496083550914,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261238,
+            "prizedContests": 0,
+            "prizeRate": 0,
+            "meanHits": 0.5972584856396866,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261239,
+            "prizedContests": 1,
+            "prizeRate": 0.0013054830287206266,
+            "meanHits": 0.6018276762402088,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          }
+        ]
+      },
+      "suggestionManual": {
+        "manual": true,
+        "seeds": 20,
+        "meanPrizeRate": 0.0009791122715404699,
+        "minPrizeRate": 0,
+        "maxPrizeRate": 0.0026109660574412533,
+        "meanHits": 0.612728459530026,
+        "meanCoverage": 0.001740976424910105,
+        "coverageMin": 0.001740976424910105,
+        "coverageMax": 0.001740976424910105,
+        "allDisjoint": true,
+        "historyEnabledAny": false,
+        "uniformMeanPrizeRate": 0.002023498694516971,
+        "uniformMeanHits": 0.5991677545691906,
+        "rows": [
+          {
+            "seed": 20261220,
+            "prizedContests": 0,
+            "prizeRate": 0,
+            "meanHits": 0.6132506527415144,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261221,
+            "prizedContests": 2,
+            "prizeRate": 0.0026109660574412533,
+            "meanHits": 0.6129242819843342,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261222,
+            "prizedContests": 1,
+            "prizeRate": 0.0013054830287206266,
+            "meanHits": 0.6184725848563969,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261223,
+            "prizedContests": 2,
+            "prizeRate": 0.0026109660574412533,
+            "meanHits": 0.6116187989556136,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261224,
+            "prizedContests": 2,
+            "prizeRate": 0.0026109660574412533,
+            "meanHits": 0.6233681462140992,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261225,
+            "prizedContests": 0,
+            "prizeRate": 0,
+            "meanHits": 0.5972584856396866,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261226,
+            "prizedContests": 1,
+            "prizeRate": 0.0013054830287206266,
+            "meanHits": 0.6184725848563969,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261227,
+            "prizedContests": 0,
+            "prizeRate": 0,
+            "meanHits": 0.612597911227154,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261228,
+            "prizedContests": 1,
+            "prizeRate": 0.0013054830287206266,
+            "meanHits": 0.6152088772845953,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261229,
+            "prizedContests": 1,
+            "prizeRate": 0.0013054830287206266,
+            "meanHits": 0.6230417754569191,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261230,
+            "prizedContests": 0,
+            "prizeRate": 0,
+            "meanHits": 0.6034595300261096,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261231,
+            "prizedContests": 1,
+            "prizeRate": 0.0013054830287206266,
+            "meanHits": 0.6129242819843342,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261232,
+            "prizedContests": 0,
+            "prizeRate": 0,
+            "meanHits": 0.6005221932114883,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261233,
+            "prizedContests": 2,
+            "prizeRate": 0.0026109660574412533,
+            "meanHits": 0.6178198433420365,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261234,
+            "prizedContests": 1,
+            "prizeRate": 0.0013054830287206266,
+            "meanHits": 0.612597911227154,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261235,
+            "prizedContests": 0,
+            "prizeRate": 0,
+            "meanHits": 0.6135770234986945,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261236,
+            "prizedContests": 0,
+            "prizeRate": 0,
+            "meanHits": 0.6057441253263708,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261237,
+            "prizedContests": 1,
+            "prizeRate": 0.0013054830287206266,
+            "meanHits": 0.612597911227154,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261238,
+            "prizedContests": 0,
+            "prizeRate": 0,
+            "meanHits": 0.6135770234986945,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261239,
+            "prizedContests": 0,
+            "prizeRate": 0,
+            "meanHits": 0.6155352480417755,
+            "coverage": 0.001740976424910105,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          }
+        ]
+      },
+      "loads": [
+        {
+          "games": 2,
+          "drivenPrizeRate": 0.0013054830287206266,
+          "uniformPrizeRate": 0.0026109660574412533,
+          "drivenMeanHits": 0.5509138381201044,
+          "uniformMeanHits": 0.6272845953002611,
+          "drivenPrizedContests": 1,
+          "uniformPrizedContests": 2,
+          "pairedDrivenContests": 0,
+          "pairedUniformContests": 1,
+          "drivenOnly": 0,
+          "uniformOnly": 1,
+          "pairedPValue": 1
+        },
+        {
+          "games": 4,
+          "drivenPrizeRate": 0.0013054830287206266,
+          "uniformPrizeRate": 0.0013054830287206266,
+          "drivenMeanHits": 0.6223890339425587,
+          "uniformMeanHits": 0.6037859007832899,
+          "drivenPrizedContests": 1,
+          "uniformPrizedContests": 1,
+          "pairedDrivenContests": 2,
+          "pairedUniformContests": 1,
+          "drivenOnly": 2,
+          "uniformOnly": 1,
+          "pairedPValue": 0.49999999999999994
+        },
+        {
+          "games": 8,
+          "drivenPrizeRate": 0.0013054830287206266,
+          "uniformPrizeRate": 0.0026109660574412533,
+          "drivenMeanHits": 0.6026436031331592,
+          "uniformMeanHits": 0.6108028720626631,
+          "drivenPrizedContests": 1,
+          "uniformPrizedContests": 2,
+          "pairedDrivenContests": 0,
+          "pairedUniformContests": 3,
+          "drivenOnly": 0,
+          "uniformOnly": 3,
+          "pairedPValue": 1
+        }
+      ],
+      "stability": [
+        {
+          "rounds": 0,
+          "meanJaccard": 1,
+          "minJaccard": 1
+        },
+        {
+          "rounds": 50,
+          "meanJaccard": 0.7988677988677988,
+          "minJaccard": 0.7142857142857143
+        },
+        {
+          "rounds": 200,
+          "meanJaccard": 0.8874902874902876,
+          "minJaccard": 0.7777777777777778
+        },
+        {
+          "rounds": 1000,
+          "meanJaccard": 0.9205594405594405,
+          "minJaccard": 0.8461538461538461
+        }
+      ],
+      "power": {
+        "validationContests": 766,
+        "contestStd": 0.28868688049706975,
+        "contestStandardError": 0.01043068097999528,
+        "detectableContestMeanShiftAt80": 0.029222441648375907,
+        "hypergeometricStdPerGame": 0.703020119296449,
+        "note": "O erro-padrão usa o concurso como unidade. Jogos do mesmo concurso não entram como observações independentes."
+      },
+      "uniformPrizedContestsBySeed": {
+        "min": 0,
+        "max": 3,
+        "mean": 1.1,
+        "values": [
+          1,
+          3,
+          2,
+          0,
+          1,
+          1,
+          0,
+          0,
+          3,
+          1,
+          2,
+          0,
+          1,
+          0,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1
+        ]
+      },
+      "productionSuggestionOnFullHistory": {
+        "historyEnabled": false,
+        "validation": {
+          "contests": 766,
+          "historicalPrizes": 2,
+          "uniformPrizes": 1,
+          "historicalOnly": 2,
+          "uniformOnly": 1,
+          "pairedPValue": 0.49999999999999994,
+          "meanLogGain": -0.0016790098541869325,
+          "historyEnabled": false
+        }
+      }
+    },
+    {
+      "lottery": "quina",
+      "contests": 7149,
+      "lastContest": 7149,
+      "lastDate": "2026-10-22",
+      "training": 5361,
+      "validation": 1788,
+      "expectedMeanHits": 0.3125,
+      "coverageValidation": {
+        "contests": 1788,
+        "historicalPrizes": 216,
+        "uniformPrizes": 209,
+        "historicalOnly": 191,
+        "uniformOnly": 184,
+        "pairedPValue": 0.3783655911240756,
+        "meanLogGain": -0.001583343893714778,
+        "historyEnabled": false
+      },
+      "productionBacktest": {
+        "meanHits": 0.31389821029082776,
+        "prizeRate": 0.0296420581655481,
+        "prizedContests": 209,
+        "validationDraws": 1788,
+        "generationStrategy": "BACKTEST_TIERS"
+      },
+      "uniformBacktest": {
+        "meanHits": 0.31152125279642057,
+        "prizedContests": 223,
+        "prizeRate": 0.12472035794183445
+      },
+      "suggestionDefault": {
+        "manual": false,
+        "seeds": 20,
+        "meanPrizeRate": 0.11252796420581654,
+        "minPrizeRate": 0.09395973154362416,
+        "maxPrizeRate": 0.1297539149888143,
+        "meanHits": 0.31120665548098436,
+        "meanCoverage": 0.11523719451767418,
+        "coverageMin": 0.1152371945176742,
+        "coverageMax": 0.1152371945176742,
+        "allDisjoint": true,
+        "historyEnabledAny": false,
+        "uniformMeanPrizeRate": 0.11524049217002237,
+        "uniformMeanHits": 0.31303131991051447,
+        "rows": [
+          {
+            "seed": 20261220,
+            "prizedContests": 189,
+            "prizeRate": 0.10570469798657718,
+            "meanHits": 0.3066275167785235,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261221,
+            "prizedContests": 191,
+            "prizeRate": 0.10682326621923938,
+            "meanHits": 0.309423937360179,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261222,
+            "prizedContests": 208,
+            "prizeRate": 0.116331096196868,
+            "meanHits": 0.3119407158836689,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261223,
+            "prizedContests": 204,
+            "prizeRate": 0.11409395973154363,
+            "meanHits": 0.31012304250559286,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261224,
+            "prizedContests": 184,
+            "prizeRate": 0.1029082774049217,
+            "meanHits": 0.31277964205816555,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261225,
+            "prizedContests": 211,
+            "prizeRate": 0.1180089485458613,
+            "meanHits": 0.31599552572706935,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261226,
+            "prizedContests": 204,
+            "prizeRate": 0.11409395973154363,
+            "meanHits": 0.3106823266219239,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261227,
+            "prizedContests": 198,
+            "prizeRate": 0.11073825503355705,
+            "meanHits": 0.3183724832214765,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261228,
+            "prizedContests": 202,
+            "prizeRate": 0.11297539149888143,
+            "meanHits": 0.3136185682326622,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261229,
+            "prizedContests": 202,
+            "prizeRate": 0.11297539149888143,
+            "meanHits": 0.3055089485458613,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261230,
+            "prizedContests": 199,
+            "prizeRate": 0.11129753914988814,
+            "meanHits": 0.32032997762863535,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261231,
+            "prizedContests": 168,
+            "prizeRate": 0.09395973154362416,
+            "meanHits": 0.30033557046979864,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261232,
+            "prizedContests": 190,
+            "prizeRate": 0.10626398210290827,
+            "meanHits": 0.31291946308724833,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261233,
+            "prizedContests": 197,
+            "prizeRate": 0.11017897091722595,
+            "meanHits": 0.3145973154362416,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261234,
+            "prizedContests": 232,
+            "prizeRate": 0.1297539149888143,
+            "meanHits": 0.31026286353467564,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261235,
+            "prizedContests": 205,
+            "prizeRate": 0.11465324384787472,
+            "meanHits": 0.3131991051454139,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261236,
+            "prizedContests": 211,
+            "prizeRate": 0.1180089485458613,
+            "meanHits": 0.31166107382550334,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261237,
+            "prizedContests": 223,
+            "prizeRate": 0.12472035794183445,
+            "meanHits": 0.3088646532438479,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261238,
+            "prizedContests": 212,
+            "prizeRate": 0.1185682326621924,
+            "meanHits": 0.30578859060402686,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261239,
+            "prizedContests": 194,
+            "prizeRate": 0.10850111856823266,
+            "meanHits": 0.31110178970917224,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          }
+        ]
+      },
+      "suggestionManual": {
+        "manual": true,
+        "seeds": 20,
+        "meanPrizeRate": 0.11703020134228186,
+        "minPrizeRate": 0.10346756152125279,
+        "maxPrizeRate": 0.1303131991051454,
+        "meanHits": 0.31463227069351235,
+        "meanCoverage": 0.11523719451767418,
+        "coverageMin": 0.1152371945176742,
+        "coverageMax": 0.1152371945176742,
+        "allDisjoint": true,
+        "historyEnabledAny": false,
+        "uniformMeanPrizeRate": 0.11524049217002237,
+        "uniformMeanHits": 0.31303131991051447,
+        "rows": [
+          {
+            "seed": 20261220,
+            "prizedContests": 227,
+            "prizeRate": 0.12695749440715884,
+            "meanHits": 0.3187919463087248,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261221,
+            "prizedContests": 220,
+            "prizeRate": 0.12304250559284116,
+            "meanHits": 0.3221476510067114,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261222,
+            "prizedContests": 196,
+            "prizeRate": 0.10961968680089486,
+            "meanHits": 0.3126398210290828,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261223,
+            "prizedContests": 212,
+            "prizeRate": 0.1185682326621924,
+            "meanHits": 0.3067673378076063,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261224,
+            "prizedContests": 233,
+            "prizeRate": 0.1303131991051454,
+            "meanHits": 0.31767337807606266,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261225,
+            "prizedContests": 211,
+            "prizeRate": 0.1180089485458613,
+            "meanHits": 0.3126398210290828,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261226,
+            "prizedContests": 196,
+            "prizeRate": 0.10961968680089486,
+            "meanHits": 0.31473713646532436,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261227,
+            "prizedContests": 206,
+            "prizeRate": 0.11521252796420582,
+            "meanHits": 0.3106823266219239,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261228,
+            "prizedContests": 223,
+            "prizeRate": 0.12472035794183445,
+            "meanHits": 0.3182326621923937,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261229,
+            "prizedContests": 209,
+            "prizeRate": 0.11689038031319911,
+            "meanHits": 0.3183724832214765,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261230,
+            "prizedContests": 219,
+            "prizeRate": 0.12248322147651007,
+            "meanHits": 0.31012304250559286,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261231,
+            "prizedContests": 185,
+            "prizeRate": 0.10346756152125279,
+            "meanHits": 0.3108221476510067,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261232,
+            "prizedContests": 215,
+            "prizeRate": 0.12024608501118568,
+            "meanHits": 0.3151565995525727,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261233,
+            "prizedContests": 207,
+            "prizeRate": 0.11577181208053691,
+            "meanHits": 0.31152125279642057,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261234,
+            "prizedContests": 218,
+            "prizeRate": 0.12192393736017897,
+            "meanHits": 0.31529642058165547,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261235,
+            "prizedContests": 212,
+            "prizeRate": 0.1185682326621924,
+            "meanHits": 0.3164149888143177,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261236,
+            "prizedContests": 204,
+            "prizeRate": 0.11409395973154363,
+            "meanHits": 0.31166107382550334,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261237,
+            "prizedContests": 200,
+            "prizeRate": 0.11185682326621924,
+            "meanHits": 0.3221476510067114,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261238,
+            "prizedContests": 186,
+            "prizeRate": 0.1040268456375839,
+            "meanHits": 0.3182326621923937,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261239,
+            "prizedContests": 206,
+            "prizeRate": 0.11521252796420582,
+            "meanHits": 0.3085850111856823,
+            "coverage": 0.1152371945176742,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          }
+        ]
+      },
+      "loads": [
+        {
+          "games": 2,
+          "drivenPrizeRate": 0.06208053691275168,
+          "uniformPrizeRate": 0.049217002237136466,
+          "drivenMeanHits": 0.3213087248322148,
+          "uniformMeanHits": 0.29837807606263983,
+          "drivenPrizedContests": 111,
+          "uniformPrizedContests": 88,
+          "pairedDrivenContests": 105,
+          "pairedUniformContests": 105,
+          "drivenOnly": 98,
+          "uniformOnly": 98,
+          "pairedPValue": 0.5284595537173955
+        },
+        {
+          "games": 4,
+          "drivenPrizeRate": 0.11689038031319911,
+          "uniformPrizeRate": 0.12639821029082773,
+          "drivenMeanHits": 0.31389821029082776,
+          "uniformMeanHits": 0.31809284116331094,
+          "drivenPrizedContests": 209,
+          "uniformPrizedContests": 226,
+          "pairedDrivenContests": 223,
+          "pairedUniformContests": 195,
+          "drivenOnly": 191,
+          "uniformOnly": 163,
+          "pairedPValue": 0.0755878131832298
+        },
+        {
+          "games": 8,
+          "drivenPrizeRate": 0.2360178970917226,
+          "uniformPrizeRate": 0.24552572706935122,
+          "drivenMeanHits": 0.3153663310961969,
+          "uniformMeanHits": 0.3123601789709172,
+          "drivenPrizedContests": 422,
+          "uniformPrizedContests": 439,
+          "pairedDrivenContests": 407,
+          "pairedUniformContests": 431,
+          "drivenOnly": 291,
+          "uniformOnly": 315,
+          "pairedPValue": 0.8450804389654655
+        }
+      ],
+      "stability": [
+        {
+          "rounds": 0,
+          "meanJaccard": 1,
+          "minJaccard": 1
+        },
+        {
+          "rounds": 50,
+          "meanJaccard": 0.8679815727944074,
+          "minJaccard": 0.8285714285714286
+        },
+        {
+          "rounds": 200,
+          "meanJaccard": 0.9134662129314538,
+          "minJaccard": 0.8823529411764706
+        },
+        {
+          "rounds": 1000,
+          "meanJaccard": 0.9565710581753362,
+          "minJaccard": 0.8823529411764706
+        }
+      ],
+      "power": {
+        "validationContests": 1788,
+        "contestStd": 0.24046367573508556,
+        "contestStandardError": 0.00568677079294304,
+        "detectableContestMeanShiftAt80": 0.015931972992288906,
+        "hypergeometricStdPerGame": 0.5273849535590737,
+        "note": "O erro-padrão usa o concurso como unidade. Jogos do mesmo concurso não entram como observações independentes."
+      },
+      "uniformPrizedContestsBySeed": {
+        "min": 179,
+        "max": 231,
+        "mean": 200.65,
+        "values": [
+          208,
+          179,
+          190,
+          187,
+          189,
+          212,
+          185,
+          202,
+          193,
+          208,
+          200,
+          207,
+          187,
+          228,
+          207,
+          193,
+          200,
+          206,
+          201,
+          231
+        ]
+      },
+      "productionSuggestionOnFullHistory": {
+        "historyEnabled": false,
+        "validation": {
+          "contests": 1788,
+          "historicalPrizes": 216,
+          "uniformPrizes": 209,
+          "historicalOnly": 191,
+          "uniformOnly": 184,
+          "pairedPValue": 0.3783655911240756,
+          "meanLogGain": -0.001583343893714778,
+          "historyEnabled": false
+        }
+      }
+    },
+    {
+      "lottery": "maismilionaria",
+      "contests": 393,
+      "lastContest": 393,
+      "lastDate": "2026-09-27",
+      "training": 294,
+      "validation": 99,
+      "expectedMeanHits": 0.72,
+      "coverageValidation": {
+        "contests": 99,
+        "historicalPrizes": 32,
+        "uniformPrizes": 29,
+        "historicalOnly": 12,
+        "uniformOnly": 9,
+        "pairedPValue": 0.33181190490722695,
+        "meanLogGain": -0.04899789394384287,
+        "historyEnabled": false
+      },
+      "productionBacktest": {
+        "meanHits": 0.6540404040404041,
+        "prizeRate": 0.06313131313131314,
+        "prizedContests": 24,
+        "validationDraws": 99,
+        "generationStrategy": "BACKTEST_TIERS"
+      },
+      "uniformBacktest": {
+        "meanHits": 0.73989898989899,
+        "prizedContests": 30,
+        "prizeRate": 0.30303030303030304
+      },
+      "suggestionDefault": {
+        "manual": false,
+        "seeds": 20,
+        "meanPrizeRate": 0.3242424242424242,
+        "minPrizeRate": 0.25252525252525254,
+        "maxPrizeRate": 0.42424242424242425,
+        "meanHits": 0.7061868686868686,
+        "meanCoverage": 0.3298898936694628,
+        "coverageMin": 0.32988989366946286,
+        "coverageMax": 0.32988989366946286,
+        "allDisjoint": true,
+        "historyEnabledAny": false,
+        "uniformMeanPrizeRate": 0.3146464646464647,
+        "uniformMeanHits": 0.7116161616161615,
+        "rows": [
+          {
+            "seed": 20261220,
+            "prizedContests": 36,
+            "prizeRate": 0.36363636363636365,
+            "meanHits": 0.7297979797979798,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261221,
+            "prizedContests": 36,
+            "prizeRate": 0.36363636363636365,
+            "meanHits": 0.6792929292929293,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261222,
+            "prizedContests": 34,
+            "prizeRate": 0.3434343434343434,
+            "meanHits": 0.7045454545454546,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261223,
+            "prizedContests": 34,
+            "prizeRate": 0.3434343434343434,
+            "meanHits": 0.7853535353535354,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261224,
+            "prizedContests": 39,
+            "prizeRate": 0.3939393939393939,
+            "meanHits": 0.7626262626262627,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261225,
+            "prizedContests": 26,
+            "prizeRate": 0.26262626262626265,
+            "meanHits": 0.6414141414141414,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261226,
+            "prizedContests": 30,
+            "prizeRate": 0.30303030303030304,
+            "meanHits": 0.6919191919191919,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261227,
+            "prizedContests": 27,
+            "prizeRate": 0.2727272727272727,
+            "meanHits": 0.7070707070707071,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261228,
+            "prizedContests": 25,
+            "prizeRate": 0.25252525252525254,
+            "meanHits": 0.6691919191919192,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261229,
+            "prizedContests": 31,
+            "prizeRate": 0.31313131313131315,
+            "meanHits": 0.696969696969697,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261230,
+            "prizedContests": 29,
+            "prizeRate": 0.29292929292929293,
+            "meanHits": 0.6944444444444444,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261231,
+            "prizedContests": 33,
+            "prizeRate": 0.3333333333333333,
+            "meanHits": 0.6818181818181818,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261232,
+            "prizedContests": 31,
+            "prizeRate": 0.31313131313131315,
+            "meanHits": 0.6893939393939394,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261233,
+            "prizedContests": 35,
+            "prizeRate": 0.35353535353535354,
+            "meanHits": 0.7171717171717171,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261234,
+            "prizedContests": 42,
+            "prizeRate": 0.42424242424242425,
+            "meanHits": 0.73989898989899,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261235,
+            "prizedContests": 27,
+            "prizeRate": 0.2727272727272727,
+            "meanHits": 0.7247474747474747,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261236,
+            "prizedContests": 39,
+            "prizeRate": 0.3939393939393939,
+            "meanHits": 0.6944444444444444,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261237,
+            "prizedContests": 26,
+            "prizeRate": 0.26262626262626265,
+            "meanHits": 0.6792929292929293,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261238,
+            "prizedContests": 36,
+            "prizeRate": 0.36363636363636365,
+            "meanHits": 0.7348484848484849,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          },
+          {
+            "seed": 20261239,
+            "prizedContests": 26,
+            "prizeRate": 0.26262626262626265,
+            "meanHits": 0.6994949494949495,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": false
+          }
+        ]
+      },
+      "suggestionManual": {
+        "manual": true,
+        "seeds": 20,
+        "meanPrizeRate": 0.3060606060606061,
+        "minPrizeRate": 0.25252525252525254,
+        "maxPrizeRate": 0.3838383838383838,
+        "meanHits": 0.6940656565656564,
+        "meanCoverage": 0.3298898936694628,
+        "coverageMin": 0.32988989366946286,
+        "coverageMax": 0.32988989366946286,
+        "allDisjoint": true,
+        "historyEnabledAny": false,
+        "uniformMeanPrizeRate": 0.3146464646464647,
+        "uniformMeanHits": 0.7116161616161615,
+        "rows": [
+          {
+            "seed": 20261220,
+            "prizedContests": 29,
+            "prizeRate": 0.29292929292929293,
+            "meanHits": 0.702020202020202,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261221,
+            "prizedContests": 28,
+            "prizeRate": 0.2828282828282828,
+            "meanHits": 0.7045454545454546,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261222,
+            "prizedContests": 26,
+            "prizeRate": 0.26262626262626265,
+            "meanHits": 0.6868686868686869,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261223,
+            "prizedContests": 32,
+            "prizeRate": 0.32323232323232326,
+            "meanHits": 0.7070707070707071,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261224,
+            "prizedContests": 31,
+            "prizeRate": 0.31313131313131315,
+            "meanHits": 0.6818181818181818,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261225,
+            "prizedContests": 29,
+            "prizeRate": 0.29292929292929293,
+            "meanHits": 0.7121212121212122,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261226,
+            "prizedContests": 32,
+            "prizeRate": 0.32323232323232326,
+            "meanHits": 0.7272727272727273,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261227,
+            "prizedContests": 31,
+            "prizeRate": 0.31313131313131315,
+            "meanHits": 0.7424242424242424,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261228,
+            "prizedContests": 30,
+            "prizeRate": 0.30303030303030304,
+            "meanHits": 0.6818181818181818,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261229,
+            "prizedContests": 28,
+            "prizeRate": 0.2828282828282828,
+            "meanHits": 0.6919191919191919,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261230,
+            "prizedContests": 29,
+            "prizeRate": 0.29292929292929293,
+            "meanHits": 0.6944444444444444,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261231,
+            "prizedContests": 25,
+            "prizeRate": 0.25252525252525254,
+            "meanHits": 0.6616161616161617,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261232,
+            "prizedContests": 38,
+            "prizeRate": 0.3838383838383838,
+            "meanHits": 0.7449494949494949,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261233,
+            "prizedContests": 30,
+            "prizeRate": 0.30303030303030304,
+            "meanHits": 0.696969696969697,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261234,
+            "prizedContests": 33,
+            "prizeRate": 0.3333333333333333,
+            "meanHits": 0.6666666666666666,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261235,
+            "prizedContests": 33,
+            "prizeRate": 0.3333333333333333,
+            "meanHits": 0.6767676767676768,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261236,
+            "prizedContests": 35,
+            "prizeRate": 0.35353535353535354,
+            "meanHits": 0.6792929292929293,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261237,
+            "prizedContests": 29,
+            "prizeRate": 0.29292929292929293,
+            "meanHits": 0.6590909090909091,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261238,
+            "prizedContests": 32,
+            "prizeRate": 0.32323232323232326,
+            "meanHits": 0.6792929292929293,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          },
+          {
+            "seed": 20261239,
+            "prizedContests": 26,
+            "prizeRate": 0.26262626262626265,
+            "meanHits": 0.6843434343434344,
+            "coverage": 0.32988989366946286,
+            "games": 4,
+            "disjoint": true,
+            "historyEnabled": false,
+            "manualPreference": true
+          }
+        ]
+      },
+      "loads": [
+        {
+          "games": 2,
+          "drivenPrizeRate": 0.1414141414141414,
+          "uniformPrizeRate": 0.16161616161616163,
+          "drivenMeanHits": 0.7323232323232324,
+          "uniformMeanHits": 0.6919191919191919,
+          "drivenPrizedContests": 14,
+          "uniformPrizedContests": 16,
+          "pairedDrivenContests": 21,
+          "pairedUniformContests": 17,
+          "drivenOnly": 16,
+          "uniformOnly": 12,
+          "pairedPValue": 0.2857940942049031
+        },
+        {
+          "games": 4,
+          "drivenPrizeRate": 0.24242424242424243,
+          "uniformPrizeRate": 0.47474747474747475,
+          "drivenMeanHits": 0.6540404040404041,
+          "uniformMeanHits": 0.7424242424242424,
+          "drivenPrizedContests": 24,
+          "uniformPrizedContests": 47,
+          "pairedDrivenContests": 36,
+          "pairedUniformContests": 32,
+          "drivenOnly": 28,
+          "uniformOnly": 24,
+          "pairedPValue": 0.3389043195712309
+        },
+        {
+          "games": 8,
+          "drivenPrizeRate": 0.6666666666666666,
+          "uniformPrizeRate": 0.6161616161616161,
+          "drivenMeanHits": 0.7184343434343434,
+          "uniformMeanHits": 0.7209595959595959,
+          "drivenPrizedContests": 66,
+          "uniformPrizedContests": 61,
+          "pairedDrivenContests": 52,
+          "pairedUniformContests": 58,
+          "drivenOnly": 21,
+          "uniformOnly": 27,
+          "pairedPValue": 0.8438365962633656
+        }
+      ],
+      "stability": [
+        {
+          "rounds": 0,
+          "meanJaccard": 1,
+          "minJaccard": 1
+        },
+        {
+          "rounds": 50,
+          "meanJaccard": 0.8424789966291943,
+          "minJaccard": 0.7391304347826086
+        },
+        {
+          "rounds": 200,
+          "meanJaccard": 0.8424789966291943,
+          "minJaccard": 0.7391304347826086
+        },
+        {
+          "rounds": 1000,
+          "meanJaccard": 0.8668788392108552,
+          "minJaccard": 0.7391304347826086
+        }
+      ],
+      "power": {
+        "validationContests": 99,
+        "contestStd": 0.29667149874144183,
+        "contestStandardError": 0.029816607494477478,
+        "detectableContestMeanShiftAt80": 0.08353376681071595,
+        "hypergeometricStdPerGame": 0.7542857142857142,
+        "note": "O erro-padrão usa o concurso como unidade. Jogos do mesmo concurso não entram como observações independentes."
+      },
+      "uniformPrizedContestsBySeed": {
+        "min": 24,
+        "max": 39,
+        "mean": 30.8,
+        "values": [
+          31,
+          39,
+          37,
+          31,
+          37,
+          31,
+          34,
+          27,
+          24,
+          33,
+          25,
+          30,
+          26,
+          28,
+          30,
+          34,
+          29,
+          27,
+          34,
+          29
+        ]
+      },
+      "productionSuggestionOnFullHistory": {
+        "historyEnabled": false,
+        "validation": {
+          "contests": 99,
+          "historicalPrizes": 32,
+          "uniformPrizes": 29,
+          "historicalOnly": 12,
+          "uniformOnly": 9,
+          "pairedPValue": 0.33181190490722695,
+          "meanLogGain": -0.04899789394384287,
+          "historyEnabled": false
+        }
+      }
+    }
+  ],
+  "elapsedMs": 43841
+}
