@@ -14,7 +14,6 @@ web/
 │   │   ├── page.tsx        # Volante — geração de jogos
 │   │   ├── backtesting/    # Backtesting
 │   │   ├── analise-avancada/ # Poder, fairness, walk-forward, benchmark, wheeling, EV/Kelly
-│   │   ├── laboratorio/    # Laboratório tátil (microinterações; não altera o motor)
 │   │   └── sobre/          # Sobre
 │   ├── engine/              # Motor de análise/geração — TypeScript puro,
 │   │                        # sem import de UI/Node. Roda em navegador ou
@@ -36,7 +35,7 @@ web/
 │   │   └── pushService.ts   # Opt-in e inscrição de push
 │   ├── hooks/               # useNextDraw, usePerformanceCache, useBacktestWorker…
 │   ├── components/          # NextDrawCard, BottomNav, EvidencePanel, …
-│   │   └── tactile-ui/      # Primitivas táteis do laboratório (tokens em lib/motion-tokens.ts)
+│   │   └── tactile-ui/      # Primitivas táteis usadas nas telas do app (tokens em lib/motion-tokens.ts)
 │   ├── worker/index.ts      # Handlers de push/notificationclick/periodicsync do SW
 │   ├── types/domain.ts      # Tipos e enums compartilhados
 │   └── theme.ts             # Temas MD3 claro/escuro por loteria

@@ -604,4 +604,64 @@
   .tactile-switch-thumb {
     transform: translateX(var(--tactile-thumb-x, 0px)) scaleX(1) !important;
   }
+
+  .MuiButtonBase-root,
+  .MuiButtonBase-root:active {
+    transform: none;
+    transition: none;
+  }
+}
+
+.tactile-segmented {
+  position: relative;
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--tactile-surface-high);
+}
+
+.tactile-segmented-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 100px;
+  border-radius: 9999px;
+  background: var(--tactile-primary);
+  transform-origin: left center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.tactile-segmented .MuiToggleButtonGroup-root {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+.tactile-segmented .MuiToggleButton-root,
+.tactile-segmented .MuiToggleButton-root.Mui-selected,
+.tactile-segmented .MuiToggleButton-root.Mui-selected:hover {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.tactile-segmented .MuiToggleButton-root.Mui-selected {
+  color: var(--tactile-on-primary);
+}
+
+.tactile-app-toast {
+  position: relative;
+}
+
+.MuiButtonBase-root {
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.MuiButtonBase-root:active {
+  transform: scale(0.98);
+}
+
+.tactile-hold-error {
+  background: var(--tactile-error);
+  color: #fff;
 }

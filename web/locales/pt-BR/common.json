@@ -123,10 +123,7 @@
     "backtestBody": "A tela de Backtesting mede o desempenho das dezenas apenas na janela de treino (concursos até a data de corte) e valida os jogos gerados contra os concursos reais posteriores. O resultado é comparado ao baseline hipergeométrico — a média de acertos que o acaso puro já entregaria. A expectativa é que o método não o supere de forma consistente: é exatamente essa a hipótese que o app existe para testar.",
     "privacyTitle": "Privacidade",
     "privacyBody": "O Volante+ funciona sem cadastro e sem coleta de dados pessoais no servidor. Métricas e diagnóstico de erros são opcionais e só rodam com o seu consentimento. Detalhes, direitos e ferramentas de exportação/exclusão: veja a página de privacidade.",
-    "privacyLink": "Abrir privacidade e dados pessoais",
-    "labTitle": "Laboratório tátil",
-    "labBody": "Página de engenharia de interface: microinterações, física espacial e efeitos, com redução de movimento e teclado. Não altera o motor estatístico nem faz alegação preditiva.",
-    "labLink": "Abrir laboratório tátil"
+    "privacyLink": "Abrir privacidade e dados pessoais"
   },
   "advanced": {
     "title": "Análise Avançada",
