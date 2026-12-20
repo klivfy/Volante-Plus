@@ -1,0 +1,494 @@
+{
+  "protocol": "docs/estudos/confiabilidade-exportacao/protocolo.md",
+  "seed": 20261220,
+  "provenance": "third_party_mirror",
+  "controls": {
+    "canonicalCorroborated": true,
+    "repeatedRejected": true
+  },
+  "rows": [
+    {
+      "lottery": "megasena",
+      "count": 4,
+      "contests": 3063,
+      "lastContest": 3063,
+      "lastDate": "2026-09-27",
+      "delivered": 4,
+      "historyEnabled": false,
+      "exactProbability": 0.001740976424910105,
+      "favorableResults": 87160,
+      "totalResults": 50063860,
+      "structure": "pass",
+      "generatingFunction": "pass",
+      "generatingDifference": 0,
+      "relabel": "pass",
+      "monteCarlo": "pass",
+      "monteCarloObserved": 0.001575,
+      "wilson": [
+        0.0013231085979606779,
+        0.0018747560814794959
+      ],
+      "corroborated": true,
+      "paired": {
+        "contests": 766,
+        "historicalPrizes": 2,
+        "uniformPrizes": 1,
+        "historicalOnly": 2,
+        "uniformOnly": 1,
+        "pairedPValue": 0.49999999999999994,
+        "meanLogGain": -0.0016790098541869325,
+        "historyEnabled": false
+      }
+    },
+    {
+      "lottery": "megasena",
+      "count": 8,
+      "contests": 3063,
+      "lastContest": 3063,
+      "lastDate": "2026-09-27",
+      "delivered": 8,
+      "historyEnabled": false,
+      "exactProbability": 0.00348195284982021,
+      "favorableResults": 174320,
+      "totalResults": 50063860,
+      "structure": "pass",
+      "generatingFunction": "pass",
+      "generatingDifference": 0,
+      "relabel": "pass",
+      "monteCarlo": "pass",
+      "monteCarloObserved": 0.0037375,
+      "wilson": [
+        0.003337823364107267,
+        0.004184833646437307
+      ],
+      "corroborated": true,
+      "paired": {
+        "contests": 766,
+        "historicalPrizes": 1,
+        "uniformPrizes": 3,
+        "historicalOnly": 1,
+        "uniformOnly": 3,
+        "pairedPValue": 0.9375,
+        "meanLogGain": -0.0016790098541869325,
+        "historyEnabled": false
+      }
+    },
+    {
+      "lottery": "megasena",
+      "benchmark": [
+        {
+          "strategy": "tier-weighted",
+          "prizeRate": 0.00032637075718015666,
+          "meanHits": 0.6223890339425587,
+          "expectedMeanHits": 0.6,
+          "pValue": 1
+        },
+        {
+          "strategy": "frequency-pure",
+          "prizeRate": 0,
+          "meanHits": 0.6214099216710183,
+          "expectedMeanHits": 0.6,
+          "pValue": 1
+        },
+        {
+          "strategy": "cold-numbers",
+          "prizeRate": 0.00032637075718015666,
+          "meanHits": 0.5642950391644909,
+          "expectedMeanHits": 0.6,
+          "pValue": 1
+        },
+        {
+          "strategy": "random-uniform",
+          "prizeRate": 0.00032637075718015666,
+          "meanHits": 0.5780026109660574,
+          "expectedMeanHits": 0.6,
+          "pValue": 1
+        },
+        {
+          "strategy": "gap-maximizer",
+          "prizeRate": 0.0006527415143603133,
+          "meanHits": 0.591710182767624,
+          "expectedMeanHits": 0.6,
+          "pValue": 1
+        },
+        {
+          "strategy": "sum-window",
+          "prizeRate": 0,
+          "meanHits": 0.6018276762402088,
+          "expectedMeanHits": 0.6,
+          "pValue": 0.5
+        },
+        {
+          "strategy": "parity-balanced",
+          "prizeRate": 0.0009791122715404699,
+          "meanHits": 0.5842036553524804,
+          "expectedMeanHits": 0.6,
+          "pValue": 0.625
+        },
+        {
+          "strategy": "no-consecutive",
+          "prizeRate": 0.0006527415143603133,
+          "meanHits": 0.5887728459530026,
+          "expectedMeanHits": 0.6,
+          "pValue": 1
+        }
+      ],
+      "bonferroni": [
+        {
+          "strategy": "tier-weighted",
+          "significant": false
+        },
+        {
+          "strategy": "frequency-pure",
+          "significant": false
+        },
+        {
+          "strategy": "cold-numbers",
+          "significant": false
+        },
+        {
+          "strategy": "random-uniform",
+          "significant": false
+        },
+        {
+          "strategy": "gap-maximizer",
+          "significant": false
+        },
+        {
+          "strategy": "sum-window",
+          "significant": false
+        },
+        {
+          "strategy": "parity-balanced",
+          "significant": false
+        },
+        {
+          "strategy": "no-consecutive",
+          "significant": false
+        }
+      ]
+    },
+    {
+      "lottery": "quina",
+      "count": 4,
+      "contests": 7149,
+      "lastContest": 7149,
+      "lastDate": "2026-10-22",
+      "delivered": 4,
+      "historyEnabled": false,
+      "exactProbability": 0.1152371945176742,
+      "favorableResults": 2770304,
+      "totalResults": 24040016,
+      "structure": "pass",
+      "generatingFunction": "pass",
+      "generatingDifference": 0,
+      "relabel": "pass",
+      "monteCarlo": "pass",
+      "monteCarloObserved": 0.115225,
+      "wilson": [
+        0.11303090241442701,
+        0.11745604824421088
+      ],
+      "corroborated": true,
+      "paired": {
+        "contests": 1788,
+        "historicalPrizes": 216,
+        "uniformPrizes": 209,
+        "historicalOnly": 191,
+        "uniformOnly": 184,
+        "pairedPValue": 0.3783655911240756,
+        "meanLogGain": -0.001583343893714778,
+        "historyEnabled": false
+      }
+    },
+    {
+      "lottery": "quina",
+      "count": 8,
+      "contests": 7149,
+      "lastContest": 7149,
+      "lastDate": "2026-10-22",
+      "delivered": 8,
+      "historyEnabled": false,
+      "exactProbability": 0.22568237891355813,
+      "favorableResults": 5425408,
+      "totalResults": 24040016,
+      "structure": "pass",
+      "generatingFunction": "pass",
+      "generatingDifference": 0,
+      "relabel": "pass",
+      "monteCarlo": "pass",
+      "monteCarloObserved": 0.226375,
+      "wilson": [
+        0.2234882811880611,
+        0.2292879955294226
+      ],
+      "corroborated": true,
+      "paired": {
+        "contests": 1788,
+        "historicalPrizes": 415,
+        "uniformPrizes": 401,
+        "historicalOnly": 234,
+        "uniformOnly": 220,
+        "pairedPValue": 0.2709144863091602,
+        "meanLogGain": -0.001583343893714778,
+        "historyEnabled": false
+      }
+    },
+    {
+      "lottery": "quina",
+      "benchmark": [
+        {
+          "strategy": "tier-weighted",
+          "prizeRate": 0.0296420581655481,
+          "meanHits": 0.31389821029082776,
+          "expectedMeanHits": 0.3125,
+          "pValue": 0.9588795953499711
+        },
+        {
+          "strategy": "frequency-pure",
+          "prizeRate": 0.03691275167785235,
+          "meanHits": 0.3193512304250559,
+          "expectedMeanHits": 0.3125,
+          "pValue": 1
+        },
+        {
+          "strategy": "cold-numbers",
+          "prizeRate": 0.024049217002237135,
+          "meanHits": 0.29767897091722595,
+          "expectedMeanHits": 0.3125,
+          "pValue": 0.5116796181723335
+        },
+        {
+          "strategy": "random-uniform",
+          "prizeRate": 0.028523489932885907,
+          "meanHits": 0.3106823266219239,
+          "expectedMeanHits": 0.3125,
+          "pValue": 0.16147833349678664
+        },
+        {
+          "strategy": "gap-maximizer",
+          "prizeRate": 0.026985458612975393,
+          "meanHits": 0.30453020134228187,
+          "expectedMeanHits": 0.3125,
+          "pValue": 0.12628752391785386
+        },
+        {
+          "strategy": "sum-window",
+          "prizeRate": 0.03034116331096197,
+          "meanHits": 0.316834451901566,
+          "expectedMeanHits": 0.3125,
+          "pValue": 1
+        },
+        {
+          "strategy": "parity-balanced",
+          "prizeRate": 0.027404921700223715,
+          "meanHits": 0.30215324384787473,
+          "expectedMeanHits": 0.3125,
+          "pValue": 0.9132657786989038
+        },
+        {
+          "strategy": "no-consecutive",
+          "prizeRate": 0.029222595078299777,
+          "meanHits": 0.3106823266219239,
+          "expectedMeanHits": 0.3125,
+          "pValue": 0.3013792600913874
+        }
+      ],
+      "bonferroni": [
+        {
+          "strategy": "tier-weighted",
+          "significant": false
+        },
+        {
+          "strategy": "frequency-pure",
+          "significant": false
+        },
+        {
+          "strategy": "cold-numbers",
+          "significant": false
+        },
+        {
+          "strategy": "random-uniform",
+          "significant": false
+        },
+        {
+          "strategy": "gap-maximizer",
+          "significant": false
+        },
+        {
+          "strategy": "sum-window",
+          "significant": false
+        },
+        {
+          "strategy": "parity-balanced",
+          "significant": false
+        },
+        {
+          "strategy": "no-consecutive",
+          "significant": false
+        }
+      ]
+    },
+    {
+      "lottery": "maismilionaria",
+      "count": 4,
+      "contests": 393,
+      "lastContest": 393,
+      "lastDate": "2026-09-27",
+      "delivered": 4,
+      "historyEnabled": false,
+      "exactProbability": 0.32988989366946286,
+      "favorableResults": 78632720,
+      "totalResults": 238360500,
+      "structure": "pass",
+      "generatingFunction": "pass",
+      "generatingDifference": 0,
+      "relabel": "pass",
+      "monteCarlo": "pass",
+      "monteCarloObserved": 0.3322625,
+      "wilson": [
+        0.32900664883875974,
+        0.33553445930522907
+      ],
+      "corroborated": true,
+      "paired": {
+        "contests": 99,
+        "historicalPrizes": 32,
+        "uniformPrizes": 29,
+        "historicalOnly": 12,
+        "uniformOnly": 9,
+        "pairedPValue": 0.33181190490722695,
+        "meanLogGain": -0.04899789394384287,
+        "historyEnabled": false
+      }
+    },
+    {
+      "lottery": "maismilionaria",
+      "count": 8,
+      "contests": 393,
+      "lastContest": 393,
+      "lastDate": "2026-09-27",
+      "delivered": 8,
+      "historyEnabled": false,
+      "exactProbability": 0.5973457850608637,
+      "favorableResults": 142383640,
+      "totalResults": 238360500,
+      "structure": "pass",
+      "generatingFunction": "pass",
+      "generatingDifference": 0,
+      "relabel": "pass",
+      "monteCarlo": "pass",
+      "monteCarloObserved": 0.5992,
+      "wilson": [
+        0.5957994309338598,
+        0.6025910427057038
+      ],
+      "corroborated": true,
+      "paired": {
+        "contests": 99,
+        "historicalPrizes": 65,
+        "uniformPrizes": 62,
+        "historicalOnly": 22,
+        "uniformOnly": 19,
+        "pairedPValue": 0.3776143287523164,
+        "meanLogGain": -0.04899789394384287,
+        "historyEnabled": false
+      }
+    },
+    {
+      "lottery": "maismilionaria",
+      "benchmark": [
+        {
+          "strategy": "tier-weighted",
+          "prizeRate": 0.08333333333333333,
+          "meanHits": 0.7121212121212122,
+          "expectedMeanHits": 0.72,
+          "pValue": 0.5600646295802106
+        },
+        {
+          "strategy": "frequency-pure",
+          "prizeRate": 0.09343434343434344,
+          "meanHits": 0.6767676767676768,
+          "expectedMeanHits": 0.72,
+          "pValue": 0.30745625495910645
+        },
+        {
+          "strategy": "cold-numbers",
+          "prizeRate": 0.08080808080808081,
+          "meanHits": 0.6944444444444444,
+          "expectedMeanHits": 0.72,
+          "pValue": 0.5223973804968411
+        },
+        {
+          "strategy": "random-uniform",
+          "prizeRate": 0.09848484848484848,
+          "meanHits": 0.6792929292929293,
+          "expectedMeanHits": 0.72,
+          "pValue": 0.42959050784338615
+        },
+        {
+          "strategy": "gap-maximizer",
+          "prizeRate": 0.09343434343434344,
+          "meanHits": 0.7828282828282829,
+          "expectedMeanHits": 0.72,
+          "pValue": 0.09614175442061423
+        },
+        {
+          "strategy": "sum-window",
+          "prizeRate": 0.07575757575757576,
+          "meanHits": 0.7373737373737373,
+          "expectedMeanHits": 0.72,
+          "pValue": 0.3019956131896606
+        },
+        {
+          "strategy": "parity-balanced",
+          "prizeRate": 0.07828282828282829,
+          "meanHits": 0.7121212121212122,
+          "expectedMeanHits": 0.72,
+          "pValue": 0.054076031858869555
+        },
+        {
+          "strategy": "no-consecutive",
+          "prizeRate": 0.10353535353535354,
+          "meanHits": 0.7525252525252525,
+          "expectedMeanHits": 0.72,
+          "pValue": 0.7797679305530743
+        }
+      ],
+      "bonferroni": [
+        {
+          "strategy": "tier-weighted",
+          "significant": false
+        },
+        {
+          "strategy": "frequency-pure",
+          "significant": false
+        },
+        {
+          "strategy": "cold-numbers",
+          "significant": false
+        },
+        {
+          "strategy": "random-uniform",
+          "significant": false
+        },
+        {
+          "strategy": "gap-maximizer",
+          "significant": false
+        },
+        {
+          "strategy": "sum-window",
+          "significant": false
+        },
+        {
+          "strategy": "parity-balanced",
+          "significant": false
+        },
+        {
+          "strategy": "no-consecutive",
+          "significant": false
+        }
+      ]
+    }
+  ]
+}

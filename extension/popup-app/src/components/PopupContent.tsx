@@ -6,6 +6,7 @@ import {
   analyzeTrevoBacktest,
 } from '../../../../web/src/engine/backtestAnalyzer';
 import { generateGames, maxDistinctGames } from '../../../../web/src/engine/gameGenerator';
+import { corroborateExportedBatch } from '../../../../web/src/engine/exportCorroboration';
 import { formatGameExport } from '../../../../web/src/engine/exportFraming';
 import { hasTrevos } from '../../../../web/src/engine/prizeRules';
 import { HISTORY_SEED_META, loadHistorySeed } from '../../../../web/src/data/history';
@@ -34,14 +35,17 @@ const LOTTERY_OPTIONS = [Lottery.MEGA_SENA, Lottery.MAIS_MILIONARIA, Lottery.QUI
 function copyText(
   lottery: Lottery,
   game: GeneratedGame,
+  games: readonly GeneratedGame[],
   requestedGames: number,
   deliveredGames: number,
 ): string {
+  const confirmed = corroborateExportedBatch(lottery, games).corroborated;
   return formatGameExport(lottery, game, {
     mode: 'avulsos',
     history: 'disabled',
     requestedGames,
     deliveredGames,
+    corroboration: confirmed ? 'confirmed' : 'failed',
   });
 }
 
@@ -222,7 +226,7 @@ export default function PopupContent() {
             <li key={index} className="game-card">
               <div className="game-card__header">
                 <span>Jogo {String(index + 1).padStart(2, '0')}</span>
-                <button type="button" onClick={() => void handleCopy(index, copyText(lottery, game, batchCount, batch.games.length))}>
+                <button type="button" onClick={() => void handleCopy(index, copyText(lottery, game, batch.games, batchCount, batch.games.length))}>
                   {copiedIndex === index ? 'Copiado!' : 'Copiar'}
                 </button>
               </div>

@@ -28,6 +28,11 @@ export interface AvulsosExportFraming {
   requestedGames?: number;
   /** Quantidade efetivamente entregue (pode ser menor por dezenas disjuntas). */
   deliveredGames?: number;
+  /**
+   * Conferência do lote por modelos independentes. `confirmed` autoriza
+   * exportar a cobertura; `failed` omite o número.
+   */
+  corroboration?: 'confirmed' | 'failed';
 }
 
 export interface FechamentoExportFraming {
@@ -77,16 +82,27 @@ export function formatExportFooter(framing: ExportFraming): string {
     );
     return lines.join('\n');
   }
-  if (framing.anyPrizeProbability !== undefined) {
-    lines.push(`Chance de algum prêmio no lote (uniforme): ${percentPt.format(framing.anyPrizeProbability)}.`);
-  } else if (
-    framing.favorableResults !== undefined &&
-    framing.totalResults !== undefined &&
-    framing.totalResults > 0
-  ) {
+  if (framing.corroboration === 'failed') {
     lines.push(
-      `Cobertura do lote: ${countPt.format(framing.favorableResults)} de ${countPt.format(framing.totalResults)} resultados com algum prêmio.`,
+      'Conferência do lote: a cobertura exata não foi corroborada e não entra neste texto.',
     );
+  } else {
+    if (framing.anyPrizeProbability !== undefined) {
+      lines.push(`Chance de algum prêmio no lote (uniforme): ${percentPt.format(framing.anyPrizeProbability)}.`);
+    } else if (
+      framing.favorableResults !== undefined &&
+      framing.totalResults !== undefined &&
+      framing.totalResults > 0
+    ) {
+      lines.push(
+        `Cobertura do lote: ${countPt.format(framing.favorableResults)} de ${countPt.format(framing.totalResults)} resultados com algum prêmio.`,
+      );
+    }
+    if (framing.corroboration === 'confirmed') {
+      lines.push(
+        'Conferência do lote: estrutura, função geradora e re-rotulagem coincidem com a cobertura exata.',
+      );
+    }
   }
   if (
     framing.requestedGames !== undefined &&

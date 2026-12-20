@@ -36,6 +36,7 @@ import { guaranteeProbability } from '@/engine/betPlanning';
 import { numberEvidence } from '@/engine/numberEvidence';
 import { evaluatePayoutBatch } from '@/engine/payoutShare';
 import { hasTrevos, lotteryRules } from '@/engine/prizeRules';
+import { corroborateExportedBatch } from '@/engine/exportCorroboration';
 import { suggestCoveredBatch } from '@/engine/suggestionModel';
 import {
   ExportFraming,
@@ -273,18 +274,21 @@ export default function VolantePage() {
       : generated?.coverage?.historyEnabled
         ? 'enabled'
         : 'disabled';
+    const corroboration = corroborateExportedBatch(lottery, generatedBatch.games);
+    const confirmed = corroboration.corroborated;
     return {
       mode: 'avulsos',
-      anyPrizeProbability: batchOddsView?.scope === 'batch'
+      anyPrizeProbability: confirmed && batchOddsView?.scope === 'batch'
         ? batchOddsView.odds.anyPrizeProbability
         : undefined,
-      favorableResults: generated?.coverage?.favorableResults,
-      totalResults: generated?.coverage?.totalResults,
+      favorableResults: confirmed ? generated?.coverage?.favorableResults : undefined,
+      totalResults: confirmed ? generated?.coverage?.totalResults : undefined,
       history,
       requestedGames: batchCount,
       deliveredGames: generatedBatch.games.length,
+      corroboration: confirmed ? 'confirmed' : 'failed',
     };
-  }, [generatedBatch, generated?.coverage, batchOddsView, batchCount]);
+  }, [generatedBatch, generated?.coverage, batchOddsView, batchCount, lottery]);
 
   // useCallback: handlers estáveis são a condição para o React.memo de
   // <GameCard> funcionar — sem eles, cada tecla no campo de apostas
