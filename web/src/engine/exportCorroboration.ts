@@ -106,9 +106,9 @@ function inspectStructure(lottery: Lottery, games: readonly GeneratedGame[]): St
 }
 
 function polyMultiply(left: readonly bigint[], right: readonly bigint[], maxDegree: number): bigint[] {
-  const out = new Array<bigint>(maxDegree + 1).fill(0n);
+  const out = new Array<bigint>(maxDegree + 1).fill(BigInt(0));
   for (let i = 0; i < left.length; i++) {
-    if (left[i] === 0n) continue;
+    if (left[i] === BigInt(0)) continue;
     for (let j = 0; j < right.length && i + j <= maxDegree; j++) {
       out[i + j] += left[i] * right[j];
     }
@@ -117,9 +117,9 @@ function polyMultiply(left: readonly bigint[], right: readonly bigint[], maxDegr
 }
 
 function binomialBig(n: number, k: number): bigint {
-  if (k < 0 || k > n) return 0n;
+  if (k < 0 || k > n) return BigInt(0);
   const kk = Math.min(k, n - k);
-  let value = 1n;
+  let value = BigInt(1);
   for (let i = 1; i <= kk; i++) {
     value = (value * BigInt(n - kk + i)) / BigInt(i);
   }
@@ -145,7 +145,7 @@ function maxLosingHits(lottery: Lottery, game: GeneratedGame, drawnTrevos: reado
 function losingPolynomial(lottery: Lottery, game: GeneratedGame, drawnTrevos: readonly number[]): bigint[] {
   const size = game.numbers.length;
   const cap = maxLosingHits(lottery, game, drawnTrevos);
-  const coeffs = new Array<bigint>(size + 1).fill(0n);
+  const coeffs = new Array<bigint>(size + 1).fill(BigInt(0));
   for (let hits = 0; hits <= Math.min(cap, size); hits++) {
     coeffs[hits] = binomialBig(size, hits);
   }
@@ -173,18 +173,18 @@ export function generatingFunctionProbability(
     trevoPairs.push([]);
   }
 
-  let losing = 0n;
+  let losing = BigInt(0);
   for (const trevos of trevoPairs) {
-    let poly = [1n];
+    let poly = [BigInt(1)];
     for (const game of games) {
       poly = polyMultiply(poly, losingPolynomial(lottery, game, trevos), drawn);
     }
-    const outsidePoly = new Array<bigint>(drawn + 1).fill(0n);
+    const outsidePoly = new Array<bigint>(drawn + 1).fill(BigInt(0));
     for (let take = 0; take <= Math.min(drawn, outside); take++) {
       outsidePoly[take] = binomialBig(outside, take);
     }
     const combined = polyMultiply(poly, outsidePoly, drawn);
-    losing += combined[drawn] ?? 0n;
+    losing += combined[drawn] ?? BigInt(0);
   }
 
   const total = binomialBig(rules.numberUniverse, drawn) * BigInt(trevoPairs.length);
