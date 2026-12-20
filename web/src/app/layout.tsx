@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "@/styles/motion.css";
 import ThemeProvider from "./providers";
 import BottomNav from "@/components/BottomNav";
 import SkipLink from "@/components/SkipLink";

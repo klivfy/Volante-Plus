@@ -63,6 +63,18 @@ export default function SobrePage() {
             {t('sobre.privacyLink')}
           </Button>
         </Box>
+
+        <Box>
+          <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }} gutterBottom>
+            {t('sobre.labTitle')}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            {t('sobre.labBody')}
+          </Typography>
+          <Button component={NextLink} href="/laboratorio" variant="outlined" size="small">
+            {t('sobre.labLink')}
+          </Button>
+        </Box>
       </Stack>
     </Container>
   );

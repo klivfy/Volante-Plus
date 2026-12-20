@@ -34,6 +34,9 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
   D3 backtest do caminho manual mede o gerador de produção.
 
 ### Added
+- Laboratório tátil em `/laboratorio`: primitivas `tactile-ui` com tokens de
+  física espacial e de efeitos (`web/src/lib/motion-tokens.ts`). Não altera o
+  motor estatístico.
 - `web/src/engine/exportFraming.ts` e testes — formatação pura do texto
   exportado (spec `004-suggestion-export-integrity`).
 - Harness de calibração estatística (Fase 1 do plano de confiabilidade,
