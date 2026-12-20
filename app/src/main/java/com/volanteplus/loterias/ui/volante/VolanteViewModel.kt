@@ -16,6 +16,7 @@ import com.volanteplus.loterias.domain.backtest.PayoutShare
 import com.volanteplus.loterias.domain.generator.ClosureDesign
 import com.volanteplus.loterias.domain.generator.ClosureDesigner
 import com.volanteplus.loterias.domain.generator.ClosureGuarantee
+import com.volanteplus.loterias.domain.generator.ClosureRefusal
 import com.volanteplus.loterias.domain.generator.GameGenerator
 import com.volanteplus.loterias.domain.model.ContestOutlook
 import com.volanteplus.loterias.domain.model.GameBatch
@@ -400,47 +401,21 @@ class VolanteViewModel(
         // exigem trevos, então "quadra garantida" não se traduz em prêmio
         // garantido e o fechamento seria uma promessa falsa. Melhor recusar
         // do que prometer errado.
-        if (state.lottery.hasTrevos) {
-            _uiState.update {
-                it.copy(
-                    message = "Fechamento com garantia só vale para a Mega-Sena. Na " +
-                        "${state.lottery.displayName} as faixas também dependem dos " +
-                        "trevos, e acertar dezenas não garante prêmio."
-                )
-            }
-            return
-        }
-        // As tabelas de cobertura do ClosureDesigner são de jogos de 6 dezenas
-        // (C(v,6,t)); numa modalidade de 5 dezenas elas não valem, e entregar
-        // um desdobramento k=6 seria uma promessa falsa.
-        if (state.lottery.numbersDrawn != 6) {
-            _uiState.update {
-                it.copy(
-                    message = "Fechamento com garantia ainda não está disponível para a " +
-                        "${state.lottery.displayName} neste app. Use os jogos avulsos."
-                )
-            }
+        ClosureRefusal.forLottery(state.lottery)?.let { refusal ->
+            _uiState.update { it.copy(message = refusal) }
             return
         }
         val marked = state.current.numbers
         if (marked.size < state.lottery.minSelection) {
             _uiState.update {
-                it.copy(
-                    message = "Fechamento: marque ao menos ${state.lottery.minSelection} " +
-                        "dezenas no volante (marcadas: ${marked.size})."
-                )
+                it.copy(message = ClosureRefusal.needMore(state.lottery.minSelection, marked.size))
             }
             return
         }
         val design = ClosureDesigner.design(marked.size, state.closureGuarantee)
-        if (design == null) {
+        if (design == null || !ClosureDesigner.verify(design)) {
             _uiState.update {
-                it.copy(
-                    message = "Não há fechamento com garantia de " +
-                        "${state.closureGuarantee.label} para ${marked.size} dezenas. " +
-                        "Marque de ${ClosureDesigner.SUPPORTED_POOL_SIZES.first} a " +
-                        "${ClosureDesigner.SUPPORTED_POOL_SIZES.last} dezenas."
-                )
+                it.copy(message = ClosureRefusal.missingDesign(state.closureGuarantee, marked.size))
             }
             return
         }

@@ -265,6 +265,34 @@ class VolanteViewModelTest {
     }
 
     @Test
+    fun `fechamento recusa Quina e Milionaria com o contrato compartilhado`() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        vm.selectLottery(Lottery.QUINA)
+        vm.selectGameMode(GameMode.FECHAMENTO)
+        (1..8).forEach(vm::toggleNumber)
+        vm.generateGames(2)
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.generatedBatch)
+        assertEquals(
+            com.volanteplus.loterias.domain.generator.ClosureRefusal.forLottery(Lottery.QUINA),
+            vm.uiState.value.message,
+        )
+
+        vm.selectLottery(Lottery.MAIS_MILIONARIA)
+        vm.selectGameMode(GameMode.FECHAMENTO)
+        (1..8).forEach(vm::toggleNumber)
+        vm.generateGames(2)
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.generatedBatch)
+        assertEquals(
+            com.volanteplus.loterias.domain.generator.ClosureRefusal.forLottery(Lottery.MAIS_MILIONARIA),
+            vm.uiState.value.message,
+        )
+    }
+
+    @Test
     fun `fechamento sem o minimo de dezenas gera mensagem`() = runTest {
         val vm = viewModel()
         advanceUntilIdle()

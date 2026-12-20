@@ -70,9 +70,10 @@ contrato entre plataformas, não snapshot.
 
 ## Assimetrias DECLARADAS (não são divergências)
 
-- **Fechamento**: os designs Kotlin são C(v, 6, t) e a UI Kotlin oferece
-  fechamento com garantia só para a Mega-Sena (guard no `VolanteViewModel`);
-  a web oferece para as três modalidades (Quina via busca gulosa, k = 5).
+- **Fechamento**: os designs Kotlin são C(v, 6, t) e as UIs Android e desktop
+  oferecem fechamento com garantia só para a Mega-Sena, recusando Quina e
+  +Milionária com `ClosureRefusal` (spec 004 US4). A web oferece covering
+  para as três modalidades (Quina via busca gulosa, k = 5).
   Por isso a Quina tem `closureCases` vazio na fixture — e o teste dourado
   falha se alguém prometer fechamento de Quina no Kotlin sem rever os dois
   lados. O que as plataformas comparam nos casos C(10, 6, 3) e C(10, 6, 4)
