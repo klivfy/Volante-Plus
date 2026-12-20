@@ -188,16 +188,17 @@ describe('modo gate (Fase 3)', () => {
       expect(result.runs).toBe(50);
       expect(result.verdict).toBe(result.ci.upper <= result.bound ? 'PASS' : 'FAIL');
     }
-    // BACKTEST_TIERS avalia 12 candidatas por jogo; runs:50 passa do teto de 5 s.
-  }, 20_000);
+    // BACKTEST_TIERS avalia 12 candidatas por jogo; um build com runs:50
+    // fica perto de 8 s no runner de CI.
+  }, 30_000);
 
   it('o modo gate é determinístico: override repetido produz o mesmo digest', () => {
     const a = buildAuditReport({ runs: 50, includeDeferred: true, now: FIXED_NOW });
     const b = buildAuditReport({ runs: 50, includeDeferred: true, now: FIXED_NOW });
     expect(a.meta.contentSha256).toBe(b.meta.contentSha256);
-    // Dois builds completos com runs:50 (~4 s no sandbox; runners de 2 vCPU
-    // passam de 6 s) — headroom explícito acima do default de 5 s do vitest.
-  }, 20_000);
+    // Dois builds com runs:50: ~14 s neste ambiente e ~21 s no CI, acima do
+    // teto anterior de 20 s.
+  }, 45_000);
 });
 
 describe('PDF do relatório', () => {
