@@ -11,9 +11,15 @@ PREFIXO = "c8ba05bd22ce09028caa2f797b58eacbb07dc53961ad9b42374b444ce6d930ee"
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dados", type=Path, default=HISTORICO / "megasena.json")
-    dados = json.loads(ap.parse_args().dados.read_bytes())
+    ap.add_argument("--novos", type=Path, help="Concursos seguintes, no mesmo formato, para anexar ao histórico")
+    args = ap.parse_args()
+    dados = json.loads(args.dados.read_bytes())
+    if args.novos:
+        dados += json.loads(args.novos.read_bytes())
     if hashlib.sha256(json.dumps(dados[:FIM], separators=(",", ":")).encode()).hexdigest() != PREFIXO:
         raise SystemExit("O histórico até o concurso 3.063 diverge do congelado.")
+    if any(len(set(r[2])) != K or not 1 <= min(r[2]) <= max(r[2]) <= N for r in dados[FIM:]):
+        raise SystemExit("Há concurso novo com dezenas inválidas.")
     if [r[0] for r in dados] != list(range(1, len(dados) + 1)):
         raise SystemExit("Há lacunas ou concursos fora de ordem.")
     treino = [r[2] for r in dados[INICIO - 1:FIM]]

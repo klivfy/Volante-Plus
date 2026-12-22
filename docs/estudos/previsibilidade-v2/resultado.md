@@ -45,6 +45,12 @@ Se fosse real, o tamanho estimado do viés é de cerca de 7% por dezena. No cen�
 
 A confirmação está em [protocolo-confirmacao.md](protocolo-confirmacao.md), com modelo congelado e placar em [confirmar.py](confirmar.py). Se o viés existir nesse tamanho, a chance de confirmá-lo é de cerca de 32% com 500 concursos novos, 71% com 1.000 e 91% com 2.000 ([poder.py](poder.py)). A Mega-Sena teve 144 concursos em 2025, então 1.000 concursos levam cerca de sete anos. O tamanho do viés foi estimado no mesmo trecho que gerou a hipótese e tende a estar superestimado.
 
+### Primeira leitura do placar
+
+Em 22/12/2026, depois de congelar o modelo (commit `ada45c4`), foram baixados os 36 concursos de 3.064 a 3.099 (29/09 a 15/12/2026). A fonte é a `loteriascaixa-api`, de terceiros. O portal da Caixa respondeu 403, então falta a conferência oficial. Os 3.063 concursos anteriores da mesma fonte coincidem com o histórico do aplicativo, que veio dela.
+
+A evidência está em **E = 3,58**, para um limiar de 60. **A hipótese não está confirmada nem descartada.** O valor diz que os concursos novos são 3,6 vezes mais prováveis no modelo com desvio do que no acaso. Em simulação, sorteios uniformes chegam a esse valor em 0,9% dos casos no concurso 36. O próprio modelo com desvio chega a ele em só 4,3%, então uma sequência favorável por sorte também entra na conta. O bilhete com as seis dezenas favorecidas teve 0,639 acerto por concurso, contra 0,600 ao acaso.
+
 ## Controles, limites e uma correção
 
 - Controle negativo: 1 alarme em 100 históricos uniformes (máximo aceito: 5).
@@ -60,5 +66,5 @@ python3 -B avaliar.py --controles
 python3 -B avaliar.py
 python3 -B anomalia.py
 python3 -B poder.py
-python3 -B confirmar.py --dados CAMINHO/megasena.json
+python3 -B confirmar.py --novos concursos-novos-megasena.json
 ```
