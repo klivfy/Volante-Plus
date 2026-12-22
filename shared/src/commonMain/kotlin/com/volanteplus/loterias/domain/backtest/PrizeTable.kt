@@ -95,7 +95,7 @@ data class ExpectedReturn(
     val lottery: Lottery,
     /** Preço da aposta simples, em reais. */
     val betPrice: Double,
-    /** Fração da arrecadação que vira prêmio bruto (0,4335). */
+    /** Fração da arrecadação que vira prêmio bruto (0,4168). */
     val prizeShareOfCollection: Double,
     /** Sobre o que incidem as frações das faixas de rateio. */
     val shareBase: ShareBase,

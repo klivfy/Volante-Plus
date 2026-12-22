@@ -41,7 +41,7 @@ class PrizeTableTest {
     fun `retorno esperado nao depende de quantas apostas sao feitas por aposta`() {
         val retorno = PrizeTable.expectedReturn(Lottery.MEGA_SENA)
         assertEquals(retorno.expectedLoss * 1000, retorno.expectedLossFor(1000), 1e-9)
-        assertEquals(3399.0, retorno.expectedLossFor(1000), 1e-6)
+        assertEquals(3499.2, retorno.expectedLossFor(1000), 1e-6)
     }
 
     @Test
