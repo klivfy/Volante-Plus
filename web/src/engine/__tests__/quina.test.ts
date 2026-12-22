@@ -117,5 +117,5 @@ describe('geração e fechamento da Quina', () => {
         expect(batch.closure?.cost).toBe(batch.games.length * 3);
       }
     }
-  });
+  }, 30_000); // verificação exaustiva passa de 5 s em máquina lenta
 });

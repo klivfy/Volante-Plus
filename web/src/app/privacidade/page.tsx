@@ -163,7 +163,10 @@ export default function PrivacidadePage() {
         <Section title={t('privacidade.controllerTitle')}>
           <Typography variant="body2" color="text.secondary">
             {t('privacidade.controllerBody', {
-              controller: PRIVACY_CONFIG.controllerName,
+              product: PRIVACY_CONFIG.productName,
+              controller: PRIVACY_CONFIG.company.legalName,
+              cnpj: PRIVACY_CONFIG.company.cnpj,
+              address: PRIVACY_CONFIG.company.address,
               email: PRIVACY_CONFIG.dpoEmail,
             })}
           </Typography>

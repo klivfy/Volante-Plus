@@ -56,10 +56,9 @@ seguir a mesma convenção dos outros ícones do projeto, todos na raiz de
 ## 4. Política de privacidade
 
 `web/public/privacy-policy.html` — servida como página estática em
-`/privacy-policy.html` no mesmo domínio do app. Conteúdo: o app não coleta
-dado pessoal algum (sem conta, sem analytics), armazenamento local
-(cache do Service Worker + IndexedDB) explicado, e contato do desenvolvedor:
-**privacidade@mestrys.com.br**.
+`/privacy-policy.html` no mesmo domínio do app. Conteúdo: sem conta, armazenamento local,
+analytics, diagnóstico e push opcionais explicados, e contato:
+**privacidade@klivfy.com**.
 
 ## 5. Conteúdo da listagem
 

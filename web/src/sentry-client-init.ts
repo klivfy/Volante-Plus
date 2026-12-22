@@ -7,4 +7,13 @@
 import * as Sentry from '@sentry/nextjs';
 import { sentryConfig } from '../sentry.config';
 
-Sentry.init(sentryConfig);
+import { diagnosticsConsented } from './services/diagnostics';
+
+// Revalidar o consentimento também após o SDK ter sido carregado.
+if (diagnosticsConsented()) {
+  Sentry.init({
+    ...sentryConfig,
+    beforeSend: (event) => diagnosticsConsented() ? sentryConfig.beforeSend(event) : null,
+    beforeSendTransaction: (event) => diagnosticsConsented() ? event : null,
+  });
+}

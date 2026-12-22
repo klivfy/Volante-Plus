@@ -138,3 +138,10 @@ Microsoft Store).
 - [x] Modo Fechamento (desdobra as dezenas marcadas no volante com repetição mínima)
 - [x] Estratégia "Mais sorteadas" (números quentes) sob o protocolo de backtesting
 - [x] Popular `assets/seed/` com o histórico oficial (gerado a partir do histórico já validado no app web — `scripts/generate-android-seed.mjs`, ver `docs/historico.md`)
+
+## Desenvolvimento e manutenção
+
+Klivfy Tecnologia e Consultoria em TI LTDA  
+CNPJ 68.027.889/0001-34  
+Rua Pais Leme, 215, Conj 1713, Pinheiros, São Paulo/SP, CEP 05424-150  
+Privacidade: privacidade@klivfy.com

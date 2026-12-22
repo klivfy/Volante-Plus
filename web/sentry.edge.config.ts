@@ -5,4 +5,8 @@
 import * as Sentry from '@sentry/nextjs';
 import { sentryConfig } from './sentry.config';
 
-Sentry.init(sentryConfig);
+// Diagnóstico do servidor não pode herdar o opt-in do navegador.
+Sentry.init({
+  ...sentryConfig,
+  enabled: sentryConfig.enabled && process.env.SENTRY_SERVER_ENABLED === 'true',
+});
