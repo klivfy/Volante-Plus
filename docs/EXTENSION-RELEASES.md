@@ -12,7 +12,7 @@ Volante+ usa **Semantic Versioning** (semver): `MAJOR.MINOR.PATCH`
 
 ### Versão única para todo o projeto
 
-A versão vigente do projeto é a de `web/package.json` (hoje `2.3.0`), replicada
+A versão vigente do projeto é a de `web/package.json` (hoje `2.4.0`), replicada
 manualmente nos manifests da extensão:
 
 1. **`web/package.json`** — campo `version` (fonte de referência).

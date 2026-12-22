@@ -3,7 +3,7 @@
 Critérios para declarar um candidato a release. Este documento não registra publicação.
 
 ## Identidade
-- Web: 2.3.0; Android: 2.1.0 (versionCode 2); Windows: 1.1.0. Ciclos independentes; não aumentar versões antes de fechar escopo e validar.
+- Web: 2.4.0; Android: 2.2.0 (versionCode 3); Windows: 1.2.0. Ciclos independentes; não aumentar versões antes de fechar escopo e validar.
 - Registrar SHA efetivamente testado (incluindo merge de PR quando aplicável), data, links dos runs e hashes dos artefatos.
 
 ## Gates técnicos
@@ -34,13 +34,13 @@ Critérios para declarar um candidato a release. Este documento não registra pu
 ## Go/no-go
 Aprovar RC somente depois de todos os gates técnicos no candidato integrado e riscos residuais documentados. A RC não implica autorização para publicar. Aprovação de loja, assinatura, testes manuais e produção exigem evidências próprias.
 
-## Matriz de versões planejadas
+## Versões no código
 
-| Canal | Versão no código | Próxima candidata proposta |
-|---|---|---|
-| Web/PWA | 2.3.0 | 2.4.0 |
-| Extensões (manifests) | 2.3.0 | 2.4.0 |
-| Android | 2.1.0 / code 2 | 2.2.0 / code mínimo 3 |
-| Windows | 1.1.0 | 1.2.0 |
+| Canal | Versão |
+|---|---|
+| Web/PWA | 2.4.0 |
+| Extensões (manifests) | 2.4.0 |
+| Android | 2.2.0 / code 3 |
+| Windows | 1.2.0 |
 
-Proposta minor pelo novo escopo funcional e controles de qualidade. Os números não são tags nem versões publicadas. Conferir versões já distribuídas, lojas (Android versionCode estritamente crescente), manifests, locks e changelog antes do bump coordenado. Não versionar tooling interno de extensão 1.0.0 como se fosse versão do manifest. Não reaproveitar tags antigas.
+Os números não são tags nem versões publicadas. Conferir versões já distribuídas e lojas antes de publicar; o `versionCode` do Android só cresce. Não reaproveitar tags antigas.

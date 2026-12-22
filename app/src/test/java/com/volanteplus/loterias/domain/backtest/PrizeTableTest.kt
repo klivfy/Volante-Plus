@@ -8,16 +8,16 @@ import org.junit.Test
 class PrizeTableTest {
 
     /**
-     * Valor de referência independente: 0,4335 × R$ 6,00 = R$ 2,601, calculado
+     * Valor de referência independente: 0,4168 × R$ 6,00 = R$ 2,5008, calculado
      * do percentual normativo, não extraído da implementação.
      */
     @Test
     fun `retorno esperado de longo prazo e o percentual normativo vezes o preco`() {
         val mega = PrizeTable.expectedReturn(Lottery.MEGA_SENA)
-        assertEquals(2.601, mega.longRunReturn, 1e-9)
+        assertEquals(2.5008, mega.longRunReturn, 1e-9)
         assertEquals(6.0, mega.betPrice, 1e-9)
-        assertEquals(3.399, mega.expectedLoss, 1e-9)
-        assertEquals(0.5665, mega.houseEdge, 1e-9)
+        assertEquals(3.4992, mega.expectedLoss, 1e-9)
+        assertEquals(0.5832, mega.houseEdge, 1e-9)
     }
 
     /** O resultado central: nenhuma aposta tem retorno esperado positivo. */
@@ -41,7 +41,7 @@ class PrizeTableTest {
     fun `retorno esperado nao depende de quantas apostas sao feitas por aposta`() {
         val retorno = PrizeTable.expectedReturn(Lottery.MEGA_SENA)
         assertEquals(retorno.expectedLoss * 1000, retorno.expectedLossFor(1000), 1e-9)
-        assertEquals(3399.0, retorno.expectedLossFor(1000), 1e-6)
+        assertEquals(3499.2, retorno.expectedLossFor(1000), 1e-6)
     }
 
     @Test

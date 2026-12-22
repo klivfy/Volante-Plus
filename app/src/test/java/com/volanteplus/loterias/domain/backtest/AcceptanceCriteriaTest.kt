@@ -171,7 +171,7 @@ class AcceptanceCriteriaTest {
                 replications = 2,
             ),
         )
-        assertEquals(2.601, report.expectedReturn.longRunReturn, 1e-9)
+        assertEquals(2.5008, report.expectedReturn.longRunReturn, 1e-9)
     }
 
     /**

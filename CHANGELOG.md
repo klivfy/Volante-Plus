@@ -4,6 +4,14 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-22
+
+Web e extensões 2.4.0, Android 2.2.0 (versionCode 3), Windows 1.2.0.
+
+### Changed
+- Android e desktop passam a calcular o retorno esperado com 41,68% da arrecadação para prêmios nas três modalidades (MP nº 1.407, de 10/12/2026). Antes usavam 43,35% (Mega-Sena e +Milionária) e 43,79% (Quina). Se a MP não virar lei, o valor precisa ser revisto.
+- Histórico embutido atualizado: Mega-Sena até o concurso 3099 (15/12/2026), +Milionária até 417 (18/12/2026) e Quina até 7192 (21/12/2026).
+
 ### Security
 - Gate npm rejeita relatórios inválidos e bloqueia qualquer vulnerabilidade crítica, inclusive em pacotes da baseline. CI audita também a extensão e seu popup.
 - CI Desktop usa token somente leitura no build, reservando escrita ao job de release; certificado temporário é removido mesmo em falha e assinatura fica restrita a tags.

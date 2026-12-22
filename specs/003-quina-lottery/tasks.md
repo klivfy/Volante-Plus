@@ -5,6 +5,11 @@ description: "Task list for feature 003 — modalidade Quina"
 
 # Tasks: Modalidade Quina com o mesmo protocolo de backtesting
 
+## Situação em 22/12/2026
+
+A Quina está entregue na web, no Android e no desktop (ver README e CHANGELOG). As caixas abaixo não foram mantidas, e a lista não foi conferida tarefa a tarefa. Parte dos artefatos planejados tem outro nome no código (por exemplo, `goldenLegacyLotteries.test.ts`, `quina.test.ts` e `quinaControls.preregistration.ts`).
+
+
 **Input**: Design documents from `/specs/003-quina-lottery/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/quina-official-rules.md, contracts/history-seed.md, contracts/cross-platform-parity.md, quickstart.md

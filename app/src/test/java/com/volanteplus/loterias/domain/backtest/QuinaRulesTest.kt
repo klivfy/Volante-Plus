@@ -62,12 +62,12 @@ class QuinaRulesTest {
         val er = PrizeTable.expectedReturn(Lottery.QUINA)
         assertEquals(4, er.tiers.size)
         assertEquals(ShareBase.GROSS_PRIZE, er.shareBase)
-        assertEquals(3.0 * 0.4379, er.longRunReturn, 1e-12)
+        assertEquals(3.0 * 0.4168, er.longRunReturn, 1e-12)
         // 35% + 15% + 10% + 10% do prêmio bruto; os 30% restantes acumulam.
         assertEquals(0.70, er.immediateShareOfPrize, 1e-9)
         assertTrue(er.immediateReturn <= er.longRunReturn)
         assertTrue(er.expectedLoss > 0.0)
-        assertEquals(1.0 - 0.4379, er.houseEdge, 1e-12)
+        assertEquals(1.0 - 0.4168, er.houseEdge, 1e-12)
     }
 
     @Test

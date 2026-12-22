@@ -95,7 +95,7 @@ data class ExpectedReturn(
     val lottery: Lottery,
     /** Preço da aposta simples, em reais. */
     val betPrice: Double,
-    /** Fração da arrecadação que vira prêmio bruto (0,4335). */
+    /** Fração da arrecadação que vira prêmio bruto (0,4168). */
     val prizeShareOfCollection: Double,
     /** Sobre o que incidem as frações das faixas de rateio. */
     val shareBase: ShareBase,
@@ -133,7 +133,7 @@ data class ExpectedReturn(
     /** Perda esperada por aposta, em reais. Sempre positiva. */
     val expectedLoss: Double get() = betPrice - longRunReturn
 
-    /** Perda esperada como fração do valor apostado (0,5665 = −56,65%). */
+    /** Perda esperada como fração do valor apostado (0,5832 = −58,32%). */
     val houseEdge: Double get() = 1.0 - prizeShareOfCollection
 
     /** Probabilidade de a aposta ser premiada em qualquer faixa. */
@@ -170,7 +170,11 @@ data class ExpectedReturn(
  *   alterado e permanece em 22% — os cinco itens somam exatamente 100%, o que
  *   confirma a leitura.
  *   https://www.legisweb.com.br/legislacao/?id=481817
- * - Prêmio bruto de 43,35% da arrecadação e preço da aposta simples de R$ 6,00.
+ * - Prêmio bruto (com o imposto de renda sobre ele) de 41,68% da arrecadação nas
+ *   três modalidades: MP nº 1.407, de 10/12/2026, em vigor desde a publicação.
+ *   Antes dela eram 43,79%. Se a MP não for convertida em lei, rever.
+ *   https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/mpv/mpv1407.htm
+ * - Preço da aposta simples de R$ 6,00.
  *   https://g1.globo.com/loterias/mega-sena/mega-sena-tudo-sobre-como-funciona-o-jogo-das-loterias-caixa.ghtml
  * - Faixas e valores fixos da +Milionária.
  *   https://g1.globo.com/loterias/milionaria/noticia/2024/09/10/mais-milionaria-tudo-sobre-como-funciona-o-jogo-das-loterias-caixa.ghtml
@@ -184,19 +188,16 @@ data class ExpectedReturn(
 object PrizeTable {
 
     /** Data da última conferência dos percentuais contra as fontes acima. */
-    const val REFERENCE_DATE = "2026-09-03"
+    const val REFERENCE_DATE = "2026-12-22"
 
-    /** Fração da arrecadação destinada à premiação bruta na Mega-Sena e na +Milionária (a Quina tem a sua). */
-    const val PRIZE_SHARE_OF_COLLECTION = 0.4335
+    /** Fração da arrecadação destinada à premiação bruta nas três modalidades. */
+    const val PRIZE_SHARE_OF_COLLECTION = 0.4168
 
     /** Preço da aposta simples de 6 dezenas, em reais. */
     const val SIMPLE_BET_PRICE = 6.0
 
     /** Preço da aposta simples de 5 dezenas da Quina, em reais. */
     const val QUINA_BET_PRICE = 3.0
-
-    /** Prêmio bruto da Quina: 43,79% da arrecadação. */
-    const val QUINA_PRIZE_SHARE_OF_COLLECTION = 0.4379
 
     /**
      * Rateio da Quina, como fração do prêmio bruto: 35% quina, 15% quadra, 10%
@@ -216,8 +217,7 @@ object PrizeTable {
 
     /** Fração da arrecadação destinada à premiação bruta, por modalidade. */
     fun prizeShareOfCollection(lottery: Lottery): Double = when (lottery) {
-        Lottery.MEGA_SENA, Lottery.MAIS_MILIONARIA -> PRIZE_SHARE_OF_COLLECTION
-        Lottery.QUINA -> QUINA_PRIZE_SHARE_OF_COLLECTION
+        Lottery.MEGA_SENA, Lottery.MAIS_MILIONARIA, Lottery.QUINA -> PRIZE_SHARE_OF_COLLECTION
     }
 
     /**
@@ -283,7 +283,7 @@ object PrizeTable {
      * Retorno esperado de uma aposta simples.
      *
      * ## Ordem de dedução (a correção)
-     * O bolo bruto por aposta é `preço × 43,35%`. Dele saem, nesta ordem:
+     * O bolo bruto por aposta é `preço × 41,68%`. Dele saem, nesta ordem:
      *
      * 1. os prêmios de valor fixo (faixas 7 a 10 da +Milionária), pelo seu
      *    valor esperado exato `Σ P(faixa) × valor`;
