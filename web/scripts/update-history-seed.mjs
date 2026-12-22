@@ -10,8 +10,10 @@
 //   3. datas válidas;
 //   4. onde houver, dezenas e trevos coincidem com o espelho independente em
 //      `src/data/mirrorSnapshot/` (segunda fonte, coletada por outro caminho);
-//      quando o espelho traz datas reais (`date`, caso da Quina, coletado do portal
-//      da Caixa por `collect-portal-snapshot.mjs`), as datas também são conferidas.
+//      quando o espelho traz datas reais (caso da Quina, coletado do portal da
+//      Caixa por `collect-portal-snapshot.mjs`), as datas também são conferidas.
+//      As datas dos espelhos da Mega-Sena e da +Milionária são fabricadas (ver o
+//      README do diretório) e não entram na comparação.
 // A fonte é uma API de terceiros (loteriascaixa-api), NÃO a Caixa: o app a trata
 // como tal e a sincronização em runtime a sobrescreve com o que a API devolver.
 import fs from 'node:fs';
@@ -29,7 +31,7 @@ const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf
 const RULES = {
   megasena: { key: 'megasena', drawn: 6, universe: 60, trevoDrawn: 0, trevoUniverse: 0, mirror: 'megasena.json' },
   maismilionaria: { key: 'maismilionaria', drawn: 6, universe: 50, trevoDrawn: 2, trevoUniverse: 6, mirror: 'maismilionaria.json' },
-  quina: { key: 'quina', drawn: 5, universe: 80, trevoDrawn: 0, trevoUniverse: 0, mirror: 'quina.json' },
+  quina: { key: 'quina', drawn: 5, universe: 80, trevoDrawn: 0, trevoUniverse: 0, mirror: 'quina.json', mirrorDatesReal: true },
 };
 
 function toIso(value) {
@@ -80,7 +82,7 @@ for (const rule of Object.values(RULES).filter((r) => !only || r.key === only)) 
     if (!m) continue;
     compared++;
     if (JSON.stringify([...m.numbers].sort((a, b) => a - b)) !== JSON.stringify(d.numbers)) errors.push(`concurso ${d.contest}: dezenas divergem do espelho`);
-    if (m.date && m.date !== d.date) errors.push(`concurso ${d.contest}: data ${d.date} diverge do espelho (${m.date})`);
+    if (rule.mirrorDatesReal && m.date !== d.date) errors.push(`concurso ${d.contest}: data ${d.date} diverge do espelho (${m.date})`);
     if (rule.trevoDrawn && JSON.stringify([...(m.trevos ?? [])].sort((a, b) => a - b)) !== JSON.stringify(d.trevos)) errors.push(`concurso ${d.contest}: trevos divergem do espelho`);
   }
   if (errors.length) {

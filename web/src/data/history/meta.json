@@ -1,26 +1,26 @@
 {
-  "generatedAt": "2026-10-23T20:52:14.364Z",
+  "generatedAt": "2026-12-22T23:32:04.681Z",
   "source": "loteriascaixa-api (arquivo local)",
   "lotteries": {
     "megasena": {
-      "count": 3063,
+      "count": 3099,
       "firstContest": 1,
-      "lastContest": 3063,
-      "lastDate": "2026-09-27",
+      "lastContest": 3099,
+      "lastDate": "2026-12-15",
       "crossChecked": 2797
     },
     "maismilionaria": {
-      "count": 393,
+      "count": 417,
       "firstContest": 1,
-      "lastContest": 393,
-      "lastDate": "2026-09-27",
+      "lastContest": 417,
+      "lastDate": "2026-12-18",
       "crossChecked": 199
     },
     "quina": {
-      "count": 7149,
+      "count": 7192,
       "firstContest": 1,
-      "lastContest": 7149,
-      "lastDate": "2026-10-22",
+      "lastContest": 7192,
+      "lastDate": "2026-12-21",
       "crossChecked": 7149
     }
   }
