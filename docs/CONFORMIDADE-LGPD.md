@@ -144,3 +144,7 @@ tratar dado pessoal, registre aqui: `timestamp`, `user_id`, `actor_id`,
   "sem internet na 1ª visita" não vale em ambientes conectados e o teste
   falhava também sem as mudanças LGPD (verificado por rebuild do código
   anterior).
+
+## 9. Revisão do candidato (2026-12-12)
+
+A página estática /privacy-policy.html foi alinhada à política completa /privacidade: a ausência de contas não significa ausência de tratamento técnico. O diagnóstico de servidor passa a ser desativado por padrão via SENTRY_SERVER_ENABLED; só habilitar após avaliação de finalidade, base, minimização e retenção. O cliente revalida consentimento na execução idle e nos hooks de erro/transação. A revisão não confirma todos os tipos de envelope do SDK, a retenção nos fornecedores nem o canal DPO, que continuam pendentes antes de operação pública. A cópia histórica em release/web não deve ser publicada como política vigente.

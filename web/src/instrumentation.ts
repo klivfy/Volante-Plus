@@ -14,4 +14,8 @@ export async function register(): Promise<void> {
   }
 }
 
-export const onRequestError = Sentry.captureRequestError;
+export const onRequestError: typeof Sentry.captureRequestError = (...args) => {
+  if (process.env.SENTRY_SERVER_ENABLED === 'true' && process.env.NEXT_PUBLIC_SENTRY_DSN) {
+    return Sentry.captureRequestError(...args);
+  }
+};
