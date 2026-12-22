@@ -38,8 +38,8 @@ android {
         targetSdk = 35
         // versionCode incrementado para 2 para v2.1 (inclui todas as 10 features implementadas
         // na web/src e backend integrado via Kotlin/Compose)
-        versionCode = 2
-        versionName = "2.1.0"
+        versionCode = 3
+        versionName = "2.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

@@ -5,6 +5,15 @@ description: "Tarefas da feature 002 — método de geração à luz das cinco f
 
 # Tasks: Método de geração à luz das cinco famílias de métodos (Mega-Sena e +Milionária)
 
+## Situação em 22/12/2026
+
+As caixas abaixo não foram mantidas. Conferência por existência de código, não tarefa a tarefa:
+
+- **US1, parcial**: as 10 faixas da +Milionária e a chance de algum prêmio com trevos estão no motor. Não existem `official-rules.json` nem `prizeModel.ts`.
+- **US2 a US6, não construídas**: não há histórico de rateio, modelo de popularidade ou de demanda, `contestValue.ts`, `batchStructure.ts`, os preditores novos nem os testes forenses.
+- O escopo precisa ser reescrito sobre o código atual antes de implementar.
+
+
 **Input**: `/specs/002-generation-five-families/` (plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md)
 
 **Prerequisites**: plan.md e spec.md (presentes). Ler `.specify/memory/constitution.md` antes de começar.

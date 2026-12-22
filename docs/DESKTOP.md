@@ -221,7 +221,7 @@ o instalador é gerado e verificado automaticamente.
 ### Versão
 
 `nativeDistributions.packageVersion` lê `app.version` de `gradle.properties`
-(hoje `1.1.0`) em vez de um valor fixo no `build.gradle.kts` — versão do
+(hoje `1.2.0`) em vez de um valor fixo no `build.gradle.kts` — versão do
 instalador desktop, com seu próprio ciclo, independente do `versionName` do
 Android e do semver do site/PWA.
 
