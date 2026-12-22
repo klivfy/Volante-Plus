@@ -66,13 +66,13 @@ def avaliar_urna(sorteios, datas, n, k, aquecimento):
         util -= util.mean(axis=1, keepdims=True)
         w = np.exp(util)
         if i >= aquecimento:
+            # O bilhete usa os pesos da mistura ANTES de pontuar este concurso.
+            mist = np.exp(logq - logq.max())
+            p = (mist[:, None] * (k * w / w.sum(axis=1, keepdims=True))).sum(axis=0)
+            acertos.append(s[np.argsort(-p, kind="stable")[:k]].sum())
             logq += (util * s).sum(axis=1) - np.log(esimetrico(w, k)) + base
             pico = logq.max()
             trilha.append(pico + math.log(np.exp(logq - pico).mean()))
-            mist = np.exp(logq - pico)
-            # bilhete: K dezenas de maior probabilidade marginal aproximada da mistura
-            p = (mist[:, None] * (k * w / w.sum(axis=1, keepdims=True))).sum(axis=0)
-            acertos.append(s[np.argsort(-p, kind="stable")[:k]].sum())
         # atualizações só com o resultado já pontuado
         prob = 1 / (1 + np.exp(-(math.log(k / (n - k)) + theta @ z[:10])))
         theta += 0.002 * (z[:10] @ (s - prob))

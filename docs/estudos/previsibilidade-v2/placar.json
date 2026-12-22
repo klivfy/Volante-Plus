@@ -1,0 +1,21 @@
+{
+  "concursos_novos": 0,
+  "ultimo": [
+    3063,
+    "2026-09-27"
+  ],
+  "evidencia_E": 1.0,
+  "maior_E": 1.0,
+  "limiar": 60,
+  "confirmada": false,
+  "dezenas_favorecidas": [
+    10,
+    11,
+    35,
+    38,
+    46,
+    53
+  ],
+  "acertos_medios": null,
+  "esperado_ao_acaso": 0.6
+}
