@@ -29,21 +29,21 @@ Bilhete com as dezenas que as regras preferiam, em acertos por concurso:
 | Quina | 80,4% / 80,9% | 95,1% / 95,2% | 0,55 | 0,90 |
 | +Milionária | 80,1% / 78,6% | 95,1% / 93,1% | 0,20 | 0,70 |
 
-Pelo critério do protocolo, H2 é sustentada nas três. Prever a faixa da soma não ajuda a escolher um bilhete: a faixa contém milhões de combinações, todas com a mesma chance sob o acaso.
+Pelo critério do protocolo, H2 é sustentada nas três. A +Milionária fica no limite: 1,996 ponto de diferença no intervalo de 95%, para um máximo de 2. Prever a faixa da soma não ajuda a escolher um bilhete: a faixa contém milhões de combinações, todas com a mesma chance sob o acaso.
 
 ## A anomalia da Mega-Sena (exploratória)
 
 O teste de frequência, que o protocolo não usava para decidir, deu p = 0,008 na Mega-Sena. A investigação posterior ([anomalia.py](anomalia.py)) achou o seguinte nos concursos 1.533 a 3.063, de setembro de 2013 em diante:
 
 - p = 0,0003 no trecho. Corrigido pelos 36 trechos examinados, p = 0,008. Corrigido também pelas três modalidades, cerca de 0,024.
-- As dezenas favorecidas na primeira parte do trecho tenderam a continuar favorecidas na segunda (correlação 0,39). A dezena 10 saiu 196 vezes, contra 153 esperadas.
+- As dezenas favorecidas na primeira parte do trecho tenderam a continuar favorecidas na segunda (correlação 0,39). A dezena 10 saiu 196 vezes entre os concursos 1.532 e 3.063, contra 153 esperadas.
 - Quina e +Milionária não têm sinal parecido depois da correção (p = 0,18 nas duas).
 
 Isso **não prova** previsibilidade. O trecho foi escolhido olhando os dados, os arquivos são de terceiros e os concursos 2.798 a 3.063 não foram conferidos com uma segunda fonte. Acaso, erro de dados e pequena diferença física entre bolas continuam possíveis.
 
 Se fosse real, o tamanho estimado do viés é de cerca de 7% por dezena. No cenário mais otimista, o melhor bilhete passaria de 1 em 50 milhões para cerca de 1 em 31 milhões.
 
-A confirmação está em [protocolo-confirmacao.md](protocolo-confirmacao.md), com modelo congelado e placar em [confirmar.py](confirmar.py). Se o viés existir nesse tamanho, a chance de confirmá-lo é de cerca de 35% com 500 concursos novos, 65% com 1.000 e 93% com 2.000. No ritmo médio desde 2013, são cerca de 118 concursos por ano.
+A confirmação está em [protocolo-confirmacao.md](protocolo-confirmacao.md), com modelo congelado e placar em [confirmar.py](confirmar.py). Se o viés existir nesse tamanho, a chance de confirmá-lo é de cerca de 32% com 500 concursos novos, 71% com 1.000 e 91% com 2.000 ([poder.py](poder.py)). A Mega-Sena teve 144 concursos em 2025, então 1.000 concursos levam cerca de sete anos. O tamanho do viés foi estimado no mesmo trecho que gerou a hipótese e tende a estar superestimado.
 
 ## Controles, limites e uma correção
 
@@ -59,5 +59,6 @@ python3 -B -m unittest test_avaliar
 python3 -B avaliar.py --controles
 python3 -B avaliar.py
 python3 -B anomalia.py
+python3 -B poder.py
 python3 -B confirmar.py --dados CAMINHO/megasena.json
 ```
