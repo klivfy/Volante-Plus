@@ -123,6 +123,7 @@ tratar dado pessoal, registre aqui: `timestamp`, `user_id`, `actor_id`,
 
 | Item | Situação | Ação necessária |
 |------|----------|-----------------|
+| **Controlador** | Klivfy Tecnologia e Consultoria em TI LTDA, CNPJ 68.027.889/0001-34, Rua Pais Leme, 215, Conj 1713, Pinheiros, São Paulo/SP, CEP 05424-150 | Manter em dia em `src/config/privacy.ts` e em `public/privacy-policy.html` |
 | **E-mail do Encarregado (DPO)** | `privacidade@klivfy.com` (`src/config/privacy.ts`) | Confirmar que a caixa recebe mensagens e é monitorada |
 | Retenção Sentry/Plausible | Padrões de mercado, sujeitos à conta do operador | Fixar explicitamente nas configurações das contas quando criadas |
 | Contas de usuário | Não existem (por design) | Se um dia existirem: painel de direitos em rota dedicada (`/configuracoes/privacidade`) e logs de auditoria |

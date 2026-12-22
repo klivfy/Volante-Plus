@@ -9,6 +9,7 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 - CI Desktop usa token somente leitura no build, reservando escrita ao job de release; certificado temporário é removido mesmo em falha e assinatura fica restrita a tags.
 
 - A política em `/privacy-policy.html` passa a descrever analytics, diagnóstico e push, em vez de afirmar que não há coleta. O diagnóstico de servidor (Sentry) fica desligado, salvo `SENTRY_SERVER_ENABLED=true`, e o do navegador revalida o consentimento antes de enviar.
+- A Klivfy Tecnologia e Consultoria em TI LTDA (CNPJ 68.027.889/0001-34) passa a constar como desenvolvedora, mantenedora e controladora no rodapé, nas políticas, no README, na licença e nos metadados do desktop e das extensões.
 - O contato de privacidade passa a ser `privacidade@klivfy.com` no app e na política pública.
 - `vite` 8.3.7 (dev, via Vitest) e `cross-spawn` 7.1.1 corrigem os avisos críticos do `npm audit`; a baseline perde nove pacotes que o audit não reporta mais.
 

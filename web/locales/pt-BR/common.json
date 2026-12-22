@@ -326,13 +326,14 @@
   "footer": {
     "privacyLink": "Privacidade e dados pessoais",
     "dpoContact": "Encarregado (DPO): {{email}}",
-    "controllerNote": "{{controller}} — análise estatística de loterias. Dados locais no seu dispositivo; sem cadastro, sem CPF, sem venda de dados."
+    "controllerNote": "{{product}} — análise estatística de loterias. Dados locais no seu dispositivo; sem cadastro, sem CPF, sem venda de dados.",
+    "companyNote": "Desenvolvido e mantido por {{legalName}} · CNPJ {{cnpj}} · {{address}}"
   },
   "privacidade": {
     "title": "Privacidade e dados pessoais",
     "updatedAt": "Última atualização: {{date}}",
     "controllerTitle": "1. Quem trata seus dados",
-    "controllerBody": "O {{controller}} é um laboratório estatístico de loterias que funciona inteiramente no seu navegador: não há cadastro, login, CPF ou qualquer formulário de dados pessoais. {{controller}} é o controlador dos tratamentos descritos aqui. Dúvidas, pedidos e reclamações: {{email}} (Encarregado — DPO).",
+    "controllerBody": "O {{product}} é um laboratório estatístico de loterias que funciona inteiramente no seu navegador: não há cadastro, login, CPF ou qualquer formulário de dados pessoais. O {{product}} é desenvolvido e mantido por {{controller}}, CNPJ {{cnpj}}, com sede na {{address}}, que é o controlador dos tratamentos descritos aqui. Dúvidas, pedidos e reclamações: {{email}} (Encarregado — DPO).",
     "dataTitle": "2. Quais dados são tratados",
     "dataIntro": "Minimização na prática: coletamos o mínimo possível e nada de dados sensíveis. A tabela a seguir resume cada categoria, finalidade e base legal (Art. 7º da LGPD).",
     "dataTableCategory": "Categoria",

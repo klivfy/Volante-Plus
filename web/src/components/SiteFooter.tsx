@@ -30,7 +30,14 @@ export default function SiteFooter() {
           </Link>
         </Stack>
         <Typography variant="caption" color="text.secondary">
-          {t('footer.controllerNote', { controller: PRIVACY_CONFIG.controllerName })}
+          {t('footer.controllerNote', { product: PRIVACY_CONFIG.productName })}
+        </Typography>
+        <Typography variant="caption" color="text.secondary">
+          {t('footer.companyNote', {
+            legalName: PRIVACY_CONFIG.company.legalName,
+            cnpj: PRIVACY_CONFIG.company.cnpj,
+            address: PRIVACY_CONFIG.company.address,
+          })}
         </Typography>
       </Stack>
     </Container>

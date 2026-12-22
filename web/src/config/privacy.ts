@@ -6,8 +6,14 @@
  */
 
 export const PRIVACY_CONFIG = {
-  /** Nome público do controlador. */
-  controllerName: 'Volante+',
+  /** Nome público do produto. */
+  productName: 'Volante+',
+  /** Empresa desenvolvedora, mantenedora e controladora (LGPD, Art. 9º). */
+  company: {
+    legalName: 'Klivfy Tecnologia e Consultoria em TI LTDA',
+    cnpj: '68.027.889/0001-34',
+    address: 'Rua Pais Leme, 215, Conj 1713, Pinheiros, São Paulo/SP, CEP 05424-150',
+  },
   /**
    * Canal do Encarregado (DPO) para exercício dos direitos do Art. 18.
    */

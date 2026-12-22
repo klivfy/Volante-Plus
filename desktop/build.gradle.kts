@@ -40,6 +40,8 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe)
             packageName = "VolantePlus"
+            vendor = "Klivfy Tecnologia e Consultoria em TI LTDA"
+            copyright = "© 2026 Klivfy Tecnologia e Consultoria em TI LTDA"
             // Lido de gradle.properties (app.version) — versão do instalador
             // desktop, independente do versionName do Android.
             packageVersion = project.property("app.version") as String

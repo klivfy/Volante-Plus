@@ -4,6 +4,7 @@
   "short_name": "Volante+",
   "version": "2.3.0",
   "description": "Gera jogos de loterias (Mega-Sena, +Milionária, Quina) direto da barra de ferramentas, com sincronização de novos sorteios em segundo plano.",
+  "author": "Klivfy Tecnologia e Consultoria em TI LTDA",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
