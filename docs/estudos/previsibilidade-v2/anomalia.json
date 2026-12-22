@@ -1,0 +1,47 @@
+{
+  "megasena": {
+    "trecho_concursos": [
+      1533,
+      3063
+    ],
+    "p_local": 0.0003466695526169808,
+    "p_corrigido_pelos_trechos": 0.007998000499875032,
+    "metade_a_metade": {
+      "correlacao": 0.38620178956927603,
+      "p": 0.002305430481778473
+    },
+    "dp_relativo_do_vies": 0.06553316900873689,
+    "ganho_bits_na_2a_parte": 6.617105876733951,
+    "concursos_na_2a_parte": 766
+  },
+  "quina": {
+    "trecho_concursos": [
+      895,
+      7149
+    ],
+    "p_local": 0.010791854162643695,
+    "p_corrigido_pelos_trechos": 0.17795551112221944,
+    "metade_a_metade": {
+      "correlacao": 0.1319705647563601,
+      "p": 0.24324460640038464
+    },
+    "dp_relativo_do_vies": 0.031715012758217365,
+    "ganho_bits_na_2a_parte": 1.2102806236263015,
+    "concursos_na_2a_parte": 3128
+  },
+  "maismilionaria": {
+    "trecho_concursos": [
+      100,
+      344
+    ],
+    "p_local": 0.01146894176799192,
+    "p_corrigido_pelos_trechos": 0.18245438640339914,
+    "metade_a_metade": {
+      "correlacao": 0.20529862118236294,
+      "p": 0.152645587677735
+    },
+    "dp_relativo_do_vies": 0.14806564047834683,
+    "ganho_bits_na_2a_parte": 1.6353546078134977,
+    "concursos_na_2a_parte": 123
+  }
+}

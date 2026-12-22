@@ -1,0 +1,21 @@
+{
+  "concursos_novos": 36,
+  "ultimo": [
+    3099,
+    "2026-12-15"
+  ],
+  "evidencia_E": 3.582967192636805,
+  "maior_E": 3.6035341068677895,
+  "limiar": 60,
+  "confirmada": false,
+  "dezenas_favorecidas": [
+    10,
+    11,
+    35,
+    38,
+    46,
+    53
+  ],
+  "acertos_medios": 0.6388888888888888,
+  "esperado_ao_acaso": 0.6
+}
