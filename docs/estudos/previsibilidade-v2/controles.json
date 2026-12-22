@@ -1,0 +1,9 @@
+{
+  "negativo_alarmes_em_100": 1,
+  "positivo_taxa_de_deteccao": {
+    "1.1": 0.0,
+    "1.25": 0.23333333333333334,
+    "1.5": 1.0
+  },
+  "aprovado": true
+}
