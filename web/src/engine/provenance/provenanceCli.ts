@@ -6,6 +6,7 @@ import { HISTORY_SEED_META, loadHistorySeed } from '../../data/history';
 import { Draw, Lottery } from '../../types/domain';
 import { defaultSources } from '../../services/drawSources';
 import { HISTORY_SEED_FILES } from '../calibration/auditReport';
+import { verifyOfficialRanges, type OfficialCheckVerdict } from './officialCheckRecord';
 import {
   ALL_LOTTERIES,
   MIRROR_SNAPSHOT,
@@ -83,6 +84,8 @@ export interface ProvenanceReport {
   offline: {
     ok: boolean;
     lotteries: LotteryProvenanceVerdict[];
+    /** Faixas conferidas com o portal da Caixa, reconferidas contra o seed. */
+    officialCheck: OfficialCheckVerdict[];
   };
   online: {
     enabled: boolean;
@@ -151,6 +154,7 @@ export async function buildProvenanceReport(options: {
   };
 
   const offlineLotteries: LotteryProvenanceVerdict[] = [];
+  const officialCheck: OfficialCheckVerdict[] = [];
   const divergences: ProvenanceReport['divergences'] = [];
 
   for (const lottery of ALL_LOTTERIES) {
@@ -165,6 +169,16 @@ export async function buildProvenanceReport(options: {
     offlineLotteries.push(verdict);
     for (const d of offlineDivergences(verdict, metaLottery)) {
       divergences.push({ lottery: d.lottery, check: d.check, detail: d.detail });
+    }
+    for (const range of verifyOfficialRanges(lottery, seedDraws, sha256Hex)) {
+      officialCheck.push(range);
+      if (!range.ok) {
+        divergences.push({
+          lottery,
+          check: 'caixa',
+          detail: `concursos ${range.from} a ${range.to} diferem do que a Caixa informou em ${range.checkedAt}`,
+        });
+      }
     }
   }
 
@@ -193,7 +207,7 @@ export async function buildProvenanceReport(options: {
   return {
     schema: PROVENANCE_SCHEMA,
     meta,
-    offline: { ok: !divergences.some((d) => d.check !== 'fontes'), lotteries: offlineLotteries },
+    offline: { ok: !divergences.some((d) => d.check !== 'fontes'), lotteries: offlineLotteries, officialCheck },
     online: onlineSection,
     divergences,
     ok: divergences.length === 0,
@@ -213,6 +227,12 @@ function printSummary(report: ProvenanceReport): void {
     console.log(
       `  offline ${lot.lottery}: ${lot.seedContests} concursos, ${lot.mirrorCompared} comparados ao espelho` +
         (flags.length > 0 ? ` — ${flags.join('; ')}` : ' — ok'),
+    );
+  }
+  for (const range of report.offline.officialCheck) {
+    console.log(
+      `  Caixa ${range.lottery}: concursos ${range.from} a ${range.to}, conferidos em ${range.checkedAt}` +
+        (range.ok ? ' — ok' : ' — DIVERGE'),
     );
   }
   if (report.online) {

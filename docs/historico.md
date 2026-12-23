@@ -62,6 +62,15 @@ transcrição de uma delas. O seed da Quina (7.149 concursos) foi conferido
 concurso a concurso — dezenas e datas — contra o portal da Caixa, como registrado
 no CHANGELOG (`[Unreleased]`).
 
+### Conferência com a Caixa
+
+Em 23/12/2026, os concursos que tinham uma só fonte foram conferidos um a um com
+o portal da Caixa, a partir de um computador fora da nuvem (o portal recusa o
+acesso de servidores e limita a velocidade). As faixas e o SHA-256 do que o
+portal devolveu ficam em `web/src/data/officialCheck/caixa.json`. A verificação
+agendada recalcula o resumo a partir do seed e acende o alarme se uma dezena, um
+trevo ou uma data de uma faixa conferida mudar.
+
 ```
 node scripts/update-history-seed.mjs                    # baixa da API e regenera
 node scripts/update-history-seed.mjs --from-dir <dir>   # a partir de arquivos já baixados
