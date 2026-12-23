@@ -3,6 +3,7 @@ import type { BacktestOptions } from '../backtestEngine';
 import { collisionTest } from '../drawDependence';
 import { frequencyFairnessTest } from '../fairnessTests';
 import { numberEvidence } from '../numberEvidence';
+import { periodEvidence } from '../periodEvidence';
 import { DrawSpace, drawSpace } from '../prizeRules';
 import { createSeededRandom } from '../random';
 import { multiCutWalkForward, stabilityAnalysis } from '../walkForwardMulti';
@@ -160,17 +161,28 @@ const WALK_FORWARD_BACKTEST_OPTIONS: BacktestOptions = {
   seed: WALK_FORWARD_BACKTEST_SEED,
 };
 
+const numberSignal = (lottery: Lottery, space: DrawSpace): CalibrationSignal => (draws) =>
+  numberEvidence(lottery, hitsToPerformances(lottery, draws, space), space).verdict ===
+  'DESVIO_SIGNIFICATIVO';
+
+const periodSignal = (lottery: Lottery, space: DrawSpace): CalibrationSignal => (draws) => {
+  const evidence = periodEvidence(lottery, draws, space);
+  // Histórico curto demais não mede nada: falhar é melhor que contar zero alarmes.
+  if (!evidence) throw new Error('histórico de calibração curto demais para comparar períodos');
+  return evidence.significant;
+};
+
+const panelSignal = (lottery: Lottery, space: DrawSpace): CalibrationSignal => (draws) =>
+  numberSignal(lottery, space)(draws) || periodSignal(lottery, space)(draws);
+
 /** Adaptadores por identificador de catálogo (cobertura 100% exigida). */
 export const CALIBRATION_SIGNALS: Record<string, CalibrationSignal> = {
-  'numberEvidence (dezenas)': (draws) =>
-    numberEvidence(Lottery.MEGA_SENA, hitsToPerformances(Lottery.MEGA_SENA, draws))
-      .verdict === 'DESVIO_SIGNIFICATIVO',
-  'numberEvidence (trevos)': (draws) =>
-    numberEvidence(
-      Lottery.MAIS_MILIONARIA,
-      hitsToPerformances(Lottery.MAIS_MILIONARIA, draws, 'trevos'),
-      'trevos',
-    ).verdict === 'DESVIO_SIGNIFICATIVO',
+  'numberEvidence (dezenas)': numberSignal(Lottery.MEGA_SENA, 'numbers'),
+  'numberEvidence (trevos)': numberSignal(Lottery.MAIS_MILIONARIA, 'trevos'),
+  'periodEvidence (dezenas)': periodSignal(Lottery.MEGA_SENA, 'numbers'),
+  'periodEvidence (trevos)': periodSignal(Lottery.MAIS_MILIONARIA, 'trevos'),
+  'painel de evidência (dezenas)': panelSignal(Lottery.MEGA_SENA, 'numbers'),
+  'painel de evidência (trevos)': panelSignal(Lottery.MAIS_MILIONARIA, 'trevos'),
   collisionTest: (draws) => collisionTest(Lottery.MEGA_SENA, draws).pValue < 0.05,
   frequencyFairnessTest: (draws) =>
     !frequencyFairnessTest([...draws], Lottery.MEGA_SENA).isFair,
@@ -244,6 +256,10 @@ export function calibrate(
 export const CALIBRATION_LOTTERY: Record<string, Lottery> = {
   'numberEvidence (dezenas)': Lottery.MEGA_SENA,
   'numberEvidence (trevos)': Lottery.MAIS_MILIONARIA,
+  'periodEvidence (dezenas)': Lottery.MEGA_SENA,
+  'periodEvidence (trevos)': Lottery.MAIS_MILIONARIA,
+  'painel de evidência (dezenas)': Lottery.MEGA_SENA,
+  'painel de evidência (trevos)': Lottery.MAIS_MILIONARIA,
   collisionTest: Lottery.MEGA_SENA,
   frequencyFairnessTest: Lottery.MEGA_SENA,
   'chiSquareGlobal (numberEvidence)': Lottery.MEGA_SENA,
