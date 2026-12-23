@@ -320,7 +320,9 @@ const componentOverrides: ThemeOptions['components'] = {
     styleOverrides: {
       root: { borderRadius: '4px', minHeight: TOUCH_TARGET },
       // O <input> em si também ocupa os 44 pt (antes só a caixa: o campo interno tinha 40).
-      input: { boxSizing: 'border-box' as const, minHeight: TOUCH_TARGET },
+      // Altura automática: a do MUI (1.4375em) não conta o padding, e com `border-box`
+      // o texto dos campos de tamanho médio aparecia cortado.
+      input: { boxSizing: 'border-box' as const, height: 'auto', minHeight: TOUCH_TARGET },
     },
   },
   // Diálogo M3: canto extra-large (28) sobre `surfaceContainerHigh` —

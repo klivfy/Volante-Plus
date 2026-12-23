@@ -6,6 +6,7 @@ import com.volanteplus.loterias.domain.backtest.PrizeTable
 import com.volanteplus.loterias.domain.evidence.ProspectiveEvidence
 import com.volanteplus.loterias.domain.generator.ClosureDesigner
 import com.volanteplus.loterias.domain.generator.ClosureGuarantee
+import com.volanteplus.loterias.domain.generator.MeasuredPopularity
 import com.volanteplus.loterias.domain.model.Draw
 import com.volanteplus.loterias.domain.model.Lottery
 import kotlinx.serialization.json.Json
@@ -412,6 +413,32 @@ class GoldenParityTest {
                 for ((field, value) in listOf("evidence" to state.evidence, "maxEvidence" to state.maxEvidence)) {
                     val reference = expected.doubleOf(field)
                     assertTrue(abs(value - reference) <= FLOAT_TOLERANCE * reference, "$label: $field $value != $reference")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun popularityMatchesWeb() {
+        for (entry in loadFixture("popularity").arr("lotteries").map { it.jsonObject }) {
+            val key = entry.str("lottery")
+            val lottery = lotteryOf(key)
+            val expected = entry["model"]?.jsonObject
+            val model = MeasuredPopularity.modelOf(lottery)
+            assertEquals(expected == null, model == null, "$key: modalidade medida")
+            if (expected == null || model == null) continue
+            assertEquals(expected.doubles("numberWeights"), model.numberWeights, "$key: pesos")
+            assertEquals(expected.obj("exponents").doubleOf("estimated"), model.estimatedExponent, "$key: estimado")
+            assertEquals(expected.obj("exponents").doubleOf("theoretical"), model.theoreticalExponent, "$key: teórico")
+            for (game in expected.arr("games").map { it.jsonObject }) {
+                val numbers = game.ints("numbers")
+                for ((field, exponent) in listOf(
+                    "estimated" to model.estimatedExponent,
+                    "theoretical" to model.theoreticalExponent,
+                )) {
+                    val reference = game.doubleOf(field)
+                    val value = assertNotNull(MeasuredPopularity.relativePopularity(lottery, numbers, exponent))
+                    assertTrue(abs(value - reference) <= FLOAT_TOLERANCE * reference, "$key $numbers: $field $value != $reference")
                 }
             }
         }

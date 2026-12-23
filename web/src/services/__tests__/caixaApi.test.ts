@@ -55,6 +55,33 @@ describe('fetchNextDraw — número do PRÓXIMO concurso', () => {
   });
 });
 
+describe('fetchNextDraw — acumulação e arrecadação', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const raw = {
+    concurso: 3099,
+    proximoConcurso: 3100,
+    dataProximoConcurso: '01/01/2027',
+    valorEstimadoProximoConcurso: 1_000_000_000,
+    valorArrecadado: 35_925_480,
+  };
+
+  it('repassa o que a API informa, inclusive quando houve ganhador', async () => {
+    mockFetchOnce({ json: async () => ({ ...raw, acumulou: false }) });
+    expect(await fetchNextDraw(Lottery.MEGA_SENA)).toMatchObject({
+      accumulated: false,
+      lastCollection: 35_925_480,
+    });
+  });
+
+  it('não usa a arrecadação de um concurso especial como base do seguinte', async () => {
+    mockFetchOnce({ json: async () => ({ ...raw, acumulou: true, concursoEspecial: true }) });
+    const next = await fetchNextDraw(Lottery.MEGA_SENA);
+    expect(next?.accumulated).toBe(true);
+    expect(next).not.toHaveProperty('lastCollection');
+  });
+});
+
 describe('fetchNextDraw', () => {
   beforeEach(() => {
     vi.stubEnv('NEXT_PUBLIC_CAIXA_API_BASE_URL', BASE_URL);

@@ -33,6 +33,7 @@ import { BatchOdds, concreteBatchOdds, disjointBatchOdds } from '@/engine/batchO
 import { bayesEvidenceFromPerformances } from '@/engine/bayesEvidence';
 import { guaranteeProbability } from '@/engine/betPlanning';
 import { numberEvidence } from '@/engine/numberEvidence';
+import { estimateTickets, isMegaDaVirada } from '@/engine/contestEconomics';
 import { evaluatePayoutBatch } from '@/engine/payoutShare';
 import { hasTrevos, lotteryRules } from '@/engine/prizeRules';
 import { corroborateExportedBatch } from '@/engine/exportCorroboration';
@@ -53,6 +54,7 @@ import { GameBatch, GameMode, GeneratedGame, Lottery, MAX_GAMES, MIN_GAMES } fro
 // jogos. `ssr: false` não muda o HTML (os dados só existem no cliente — o
 // SSR destes painéis já renderizava vazio), só adia o JS deles.
 const EvidencePanel = dynamic(() => import('@/components/EvidencePanel'), { ssr: false });
+const MegaViradaPanel = dynamic(() => import('@/components/MegaViradaPanel'), { ssr: false });
 const PayoutSharePanel = dynamic(() => import('@/components/PayoutSharePanel'), { ssr: false });
 const coveragePercent = new Intl.NumberFormat('pt-BR', {
   style: 'percent',
@@ -90,10 +92,9 @@ export default function VolantePage() {
   } | null>(null);
   const generatedBatch = generated?.batch ?? null;
   const [toast, setToast] = useState<string | null>(null);
-  // Apostas no concurso, informadas manualmente: sem elas o efeito do
-  // rateio não é calculável — a API pública não expõe a arrecadação do
-  // concurso, só o prêmio estimado — e exibir um ganho sem esse número
-  // seria inventá-lo. Ver `payoutShare.ts`.
+  // Apostas no concurso digitadas pela pessoa. Vazio, vale a estimativa de
+  // `estimateTickets`, tirada da arrecadação que a API informa. Sem nenhuma das
+  // duas o rateio não é calculável e o painel não aparece.
   const [ticketsInput, setTicketsInput] = useState('');
   const [mode, setMode] = useState<GameMode>(GameMode.JOGOS_AVULSOS);
   const [pool, setPool] = useState<number[]>([]);
@@ -182,7 +183,9 @@ export default function VolantePage() {
     setGenerated(null);
   }
 
-  const tickets = Number(ticketsInput) >= 1 ? Number(ticketsInput) : undefined;
+  const contest = nextDraw.data?.lottery === lottery ? nextDraw.data : null;
+  const ticketEstimate = contest && estimateTickets(contest);
+  const tickets = Number(ticketsInput) >= 1 ? Number(ticketsInput) : ticketEstimate?.tickets;
   // Memoizado: sem isso, `evaluatePayoutBatch` recria o objeto a cada render
   // e quebraria o React.memo de <GameCard>/<PayoutSharePanel> a cada tecla
   // digitada no campo de apostas.
@@ -426,7 +429,11 @@ export default function VolantePage() {
             )}
             <TextField
               label={t('payoutShare.ticketsInput')}
-              helperText={t('payoutShare.ticketsInputHelp')}
+              helperText={ticketEstimate
+                ? t(ticketEstimate.basis === 'virada'
+                  ? 'payoutShare.ticketsVirada'
+                  : 'payoutShare.ticketsLastContest', { tickets: coverageCount.format(ticketEstimate.tickets) })
+                : t('payoutShare.ticketsInputHelp')}
               type="number"
               size="small"
               fullWidth
@@ -448,6 +455,14 @@ export default function VolantePage() {
             />
           </CardContent>
         </Card>
+
+        {contest && tickets !== undefined && isMegaDaVirada(contest) && (
+          <MegaViradaPanel
+            estimatedPrize={contest.estimatedPrize}
+            tickets={tickets}
+            batch={generatedBatch}
+          />
+        )}
 
         {generatedBatch?.closure && (
           <Alert severity="success">

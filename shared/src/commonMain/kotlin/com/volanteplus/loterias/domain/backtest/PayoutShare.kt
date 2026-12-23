@@ -1,5 +1,6 @@
 package com.volanteplus.loterias.domain.backtest
 
+import com.volanteplus.loterias.domain.generator.MeasuredPopularity
 import com.volanteplus.loterias.domain.generator.Unpopularity
 import com.volanteplus.loterias.domain.model.GameBatch
 import com.volanteplus.loterias.domain.model.Lottery
@@ -20,9 +21,11 @@ import kotlin.math.ln1p
  * algoritmo, histórico ou padrão altera isso, porque sorteios são
  * independentes. Este módulo não tenta e não pode mexer aqui.
  *
- * **2. O retorno esperado incondicional também é intocável.**
+ * **2. O total pago ao conjunto dos apostadores também é intocável.**
  * [PrizeTable] mostra que a fração da arrecadação que vira prêmio é fixada
- * em norma, antes de qualquer sorteio. O teto é o mesmo para todo mundo.
+ * em norma, antes de qualquer sorteio. O que a escolha move é a parte de cada
+ * um. Na faixa em que a popularidade foi medida, o retorno esperado segue
+ * abaixo do preço da aposta.
  *
  * **3. Sobra exatamente uma coisa.** O prêmio das faixas de rateio é um
  * *bolo dividido entre os acertadores*. Se você acerta sozinho, leva o bolo;
@@ -62,10 +65,10 @@ import kotlin.math.ln1p
  * ## O que é medido e o que é heurístico
  * - `crowding`, `q₀`, `C`, o efeito sobre o rateio: **exatos**, derivados
  *   acima e verificáveis por simulação.
- * - `m`, a popularidade relativa de uma combinação concreta: **heurístico**.
- *   Vem de [Unpopularity], cuja direção a literatura sustenta mas cuja
- *   magnitude no Brasil ninguém pode calibrar — a Caixa não publica a
- *   distribuição de dezenas apostadas. Ver [POPULARITY_ELASTICITY].
+ * - `m` na Mega-Sena e na Quina: **medido** nos ganhadores de cada concurso, com
+ *   validação em concursos posteriores ao ajuste ([MeasuredPopularity]).
+ * - `m` na +Milionária: **heurístico**, a partir de [Unpopularity]. A literatura
+ *   sustenta a direção, não a magnitude. Ver [POPULARITY_ELASTICITY].
  *
  * A honestidade aqui é o produto: separar o que é teorema do que é
  * estimativa é o que distingue este laboratório de um gerador de palpites.
@@ -73,7 +76,8 @@ import kotlin.math.ln1p
 object PayoutShare {
 
     /**
-     * Quanto a popularidade responde a um desvio-padrão de [Unpopularity].
+     * Quanto a popularidade responde a um desvio-padrão de [Unpopularity], na
+     * modalidade sem pesos medidos.
      *
      * `m = exp(β · z)`, com `z` o escore padronizado da penalidade. Com
      * β = 0,35 uma combinação um desvio acima da média é disputada por 1,42×
@@ -108,10 +112,14 @@ object PayoutShare {
         1.0 / AccumulatedReturn.distinctSimpleBets(lottery).toDouble()
 
     /**
-     * Popularidade relativa de [numbers] frente à combinação média, a partir
-     * do escore padronizado de [Unpopularity]. 1,0 = popularidade média.
+     * Popularidade relativa de [numbers] frente à combinação média (1,0 = média).
+     * Com pesos medidos, usa o expoente estimado, que é o menor dos dois; sem
+     * eles, o escore padronizado de [Unpopularity].
      */
     fun relativePopularity(lottery: Lottery, numbers: List<Int>): Double {
+        MeasuredPopularity.modelOf(lottery)
+            ?.let { MeasuredPopularity.relativePopularity(lottery, numbers, it.estimatedExponent) }
+            ?.let { return it }
         val reference = PopularityReference.of(lottery)
         val z = reference.standardize(Unpopularity.penalty(lottery, numbers))
         return exp(POPULARITY_ELASTICITY * z)
@@ -148,7 +156,7 @@ object PayoutShare {
         return Assessment(
             lottery = lottery,
             numbers = numbers.sorted(),
-            penalty = Unpopularity.penalty(lottery, numbers),
+            penalty = MeasuredPopularity.score(lottery, numbers),
             relativePopularity = m,
             tickets = tickets,
             crowding = crowdingFactor((q0 * m).coerceAtMost(1.0), tickets),
@@ -161,7 +169,7 @@ object PayoutShare {
     data class Assessment(
         val lottery: Lottery,
         val numbers: List<Int>,
-        /** Escore bruto de [Unpopularity]; maior = mais popular. */
+        /** Escore bruto de [MeasuredPopularity.score]; maior = mais popular. */
         val penalty: Double,
         /** Popularidade relativa à combinação média (1,0 = média). */
         val relativePopularity: Double,

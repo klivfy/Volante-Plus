@@ -33,8 +33,8 @@ sealed interface Payout {
  * ## O bug que este tipo elimina
  * As duas loterias publicam percentuais com normalizações diferentes:
  *
- * - Mega-Sena: 40% sena + 13% quina + 15% quadra são frações **do prêmio
- *   bruto**, e somam 0,68 — os 32% restantes (22% final 0/5 + 10% Virada)
+ * - Mega-Sena: 40% sena + 10% quina + 10% quadra são frações **do prêmio
+ *   bruto**, e somam 0,60 — os 40% restantes (25% final 0/5 + 15% Virada)
  *   acumulam para concursos futuros.
  * - +Milionária: 62% + 10% + 8% + 8% + 6% + 6% somam **1,00**, porque são
  *   frações do que sobra depois de pagos os prêmios fixos das faixas 7 a 10
@@ -163,13 +163,13 @@ data class ExpectedReturn(
  * Faixas, preços e percentuais oficiais das loterias suportadas.
  *
  * ## Fontes
- * - Portaria SPA/MF nº 1.656, de 29/07/2025, que alterou o Anexo à Portaria
- *   SEAE/ME nº 8.427/2022 e redistribuiu as faixas da Mega-Sena a partir do
- *   concurso 2.895: 40% sena, 13% quina, 15% quadra, 10% reserva da Mega da
- *   Virada. O inciso "d" (acumulado para concursos de final 0 ou 5) não foi
- *   alterado e permanece em 22% — os cinco itens somam exatamente 100%, o que
- *   confirma a leitura.
- *   https://www.legisweb.com.br/legislacao/?id=481817
+ * - Faixas da Mega-Sena a partir do concurso 3.073 (22/10/2026): 40% sena, 10%
+ *   quina, 10% quadra, 25% para concursos de final 0 ou 5 e 15% para a Mega da
+ *   Virada. Conferido com o que os concursos 3.073 a 3.099 pagaram e acumularam;
+ *   falta localizar a norma. Antes eram 40/13/15/22/10.
+ *   https://falabarreiras.com/loterias/mega-sena-tem-novo-modelo-de-divisao-dos-premios-e-sorteio-as-21h-desta-terca/
+ * - Mega da Virada: 90% sena, 5% quina e 5% quadra, desde 2025.
+ *   https://infomoney.com.br/consumo/como-funciona-a-premiacao-da-mega-da-virada-2
  * - Prêmio bruto (com o imposto de renda sobre ele) de 41,68% da arrecadação nas
  *   três modalidades: MP nº 1.407, de 10/12/2026, em vigor desde a publicação.
  *   Antes dela eram 43,79%. Se a MP não for convertida em lei, rever.
@@ -188,7 +188,7 @@ data class ExpectedReturn(
 object PrizeTable {
 
     /** Data da última conferência dos percentuais contra as fontes acima. */
-    const val REFERENCE_DATE = "2026-12-22"
+    const val REFERENCE_DATE = "2026-12-23"
 
     /** Fração da arrecadação destinada à premiação bruta nas três modalidades. */
     const val PRIZE_SHARE_OF_COLLECTION = 0.4168
@@ -271,7 +271,7 @@ object PrizeTable {
     /** Fração do bolo de rateio retida como reserva e não paga neste concurso. */
     fun reserveShare(lottery: Lottery): Double = when (lottery) {
         // Na Mega-Sena o que não é pago agora não é "reserva": são as faixas
-        // de acúmulo (22% final 0/5 + 10% Virada), já ausentes da lista de
+        // de acúmulo (25% final 0/5 + 15% Virada), já ausentes da lista de
         // faixas — o complemento sai naturalmente da soma das frações.
         Lottery.MEGA_SENA -> 0.0
         Lottery.MAIS_MILIONARIA -> MILIONARIA_RESERVE_SHARE
@@ -344,17 +344,24 @@ object PrizeTable {
         }
     }
 
-    // ---- Mega-Sena: Portaria SPA/MF nº 1.656/2025 (concurso 2.895 em diante) ----
+    // ---- Mega-Sena: concurso 3.073 em diante ----
 
     private const val MEGA_SENA_SHARE = 0.40
-    private const val MEGA_QUINA_SHARE = 0.13
-    private const val MEGA_QUADRA_SHARE = 0.15
+    private const val MEGA_QUINA_SHARE = 0.10
+    private const val MEGA_QUADRA_SHARE = 0.10
 
-    /** 22% acumulam para os concursos de final 0 ou 5. */
-    const val MEGA_ACCUMULATED_SHARE = 0.22
+    /** 25% acumulam para os concursos de final 0 ou 5. */
+    const val MEGA_ACCUMULATED_SHARE = 0.25
 
-    /** 10% formam a reserva da Mega da Virada. */
-    const val MEGA_VIRADA_SHARE = 0.10
+    /** 15% formam a reserva da Mega da Virada. */
+    const val MEGA_VIRADA_SHARE = 0.15
+
+    /**
+     * Quina e quadra da Mega da Virada como fração do prêmio bruto: 5% cada,
+     * com 30% de imposto na quina. Líquido, como o prêmio estimado que a Caixa
+     * divulga. Reproduz o que o concurso 2.955 pagou.
+     */
+    const val VIRADA_LOWER_TIERS_NET_SHARE = 0.05 * 0.7 + 0.05
 
     // ---- +Milionária ----
 

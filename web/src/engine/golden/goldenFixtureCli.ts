@@ -8,13 +8,15 @@ import {
   serializeGoldenFixture,
 } from './goldenFixture';
 import { serializeGoldenEvidence } from './goldenEvidence';
+import { serializeGoldenPopularity } from './goldenPopularity';
 
 /**
  * CLI do gerador das fixtures douradas (Fase 4, frente 1 — paridade
  * web–Kotlin). Executado pelo launcher `scripts/generate-golden-fixtures.mjs`
  * (esbuild) ou diretamente sob runner TypeScript.
  *
- * Grava um JSON por modalidade, mais `evidence.json` (trava do gerador), em
+ * Grava um JSON por modalidade, mais `evidence.json` (trava do gerador) e
+ * `popularity.json` (popularidade medida das dezenas), em
  * `shared/src/commonTest/resources/golden/` — o diretório que o teste
  * dourado Kotlin lê como resource e o teste anti-deriva da web re-gera.
  * Determinístico: mesma árvore, mesmos bytes (o SHA-256 impresso serve de
@@ -62,7 +64,7 @@ export function generateFixtures(options: {
     goldenLotteryKey(lottery),
     serializeGoldenFixture(buildGoldenFixture(lottery)),
   ]);
-  fixtures.push(['evidence', serializeGoldenEvidence()]);
+  fixtures.push(['evidence', serializeGoldenEvidence()], ['popularity', serializeGoldenPopularity()]);
   for (const [name, content] of fixtures) {
     const file = path.join(options.outDir, `${name}.json`);
     const exists = fs.existsSync(file);

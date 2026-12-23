@@ -7,6 +7,7 @@ import Divider from '@mui/material/Divider';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
+import { POPULARITY_MODELS } from '../engine/measuredPopularity';
 import {
   PAYOUT_DISCLAIMER,
   PayoutBatchAssessment,
@@ -97,7 +98,8 @@ export default function PayoutSharePanel({ assessment }: PayoutSharePanelProps) 
         <Divider sx={{ my: 1.5 }} />
 
         <Typography variant="caption" color="text.secondary">
-          {PAYOUT_DISCLAIMER}
+          {PAYOUT_DISCLAIMER}{' '}
+          {t(POPULARITY_MODELS[assessment.lottery] ? 'payoutShare.measured' : 'payoutShare.heuristic')}
         </Typography>
       </CardContent>
     </Card>

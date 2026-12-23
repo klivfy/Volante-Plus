@@ -43,6 +43,10 @@ interface RawNextDrawResponse {
   valor_estimado_proximo_concurso?: number;
   valorAcumuladoProximoConcurso?: number;
   valorEstimado?: number;
+  acumulou?: boolean;
+  acumulado?: boolean;
+  valorArrecadado?: number;
+  concursoEspecial?: boolean;
 }
 
 function firstDefined<T>(...values: Array<T | undefined>): T | undefined {
@@ -67,7 +71,8 @@ export function parseDrawDate(value: string): string {
 }
 
 /**
- * Dados do próximo concurso (data e prêmio estimado).
+ * Dados do próximo concurso (data e prêmio estimado) e, quando a API informa,
+ * se o último acumulou e quanto arrecadou.
  *
  * Nunca lança: qualquer falha — rede indisponível, resposta não-OK, JSON
  * malformado, campos ausentes, data em formato desconhecido — resulta em
@@ -111,11 +116,17 @@ export async function fetchNextDraw(lottery: Lottery): Promise<NextDrawInfo | nu
       return null;
     }
 
+    const accumulated = firstDefined(raw.acumulou, raw.acumulado);
+    // Um concurso especial arrecada dezenas de vezes mais que o seguinte.
+    const lastCollection = raw.concursoEspecial ? undefined : raw.valorArrecadado;
+
     return {
       lottery,
       contestNumber,
       drawDate: parseDrawDate(rawDate),
       estimatedPrize,
+      ...(typeof accumulated === 'boolean' ? { accumulated } : {}),
+      ...(typeof lastCollection === 'number' && lastCollection > 0 ? { lastCollection } : {}),
     };
   } catch {
     return null;

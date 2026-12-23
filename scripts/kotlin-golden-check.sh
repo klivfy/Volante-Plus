@@ -65,6 +65,8 @@ sources=(
   "$shared/domain/backtest/Hypergeometric.kt"
   "$shared/domain/backtest/PrizeTable.kt"
   "$shared/domain/generator/ClosureDesigner.kt"
+  "$shared/domain/generator/Unpopularity.kt"
+  "$shared/domain/generator/MeasuredPopularity.kt"
   "$repoRoot/shared/src/commonTest/kotlin/com/volanteplus/loterias/golden/GoldenParityTest.kt"
   "$repoRoot/scripts/kotlin-golden/GoldenMain.kt"
 )

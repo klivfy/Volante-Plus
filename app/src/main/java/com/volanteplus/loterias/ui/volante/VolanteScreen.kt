@@ -513,8 +513,8 @@ private fun AccumulatedBody(outlook: ContestOutlook, estimate: AccumulatedReturn
 
         if (estimate == null) {
             Text(
-                text = "A Caixa não informou a arrecadação do último concurso; sem ela não dá " +
-                    "para estimar o rateio.",
+                text = "Sem uma arrecadação comparável no último concurso, não dá para estimar " +
+                    "o rateio.",
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
                 modifier = Modifier.padding(top = 10.dp),
@@ -613,9 +613,14 @@ private fun AccumulatedBody(outlook: ContestOutlook, estimate: AccumulatedReturn
         )
 
         Text(
-            text = "Isto muda quando vale mais apostar, nunca quais dezenas marcar. " +
-                "Estimativa otimista: usa a arrecadação do concurso anterior, e " +
-                "acumulado alto atrai mais apostas.",
+            text = if (estimate.isMegaDaVirada) {
+                "Estimativa com as apostas da última Mega da Virada e o prêmio anunciado, " +
+                    "dividido entre os ganhadores. Quase sempre a aposta não recebe nada."
+            } else {
+                "Isto muda quando vale mais apostar, nunca quais dezenas marcar. " +
+                    "Estimativa otimista: usa a arrecadação do concurso anterior, e " +
+                    "acumulado alto atrai mais apostas."
+            },
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
             modifier = Modifier.padding(top = 12.dp),

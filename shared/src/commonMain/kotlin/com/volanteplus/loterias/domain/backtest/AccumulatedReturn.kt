@@ -48,8 +48,12 @@ import kotlin.math.ln1p
  *   O número exibido é, portanto, um teto otimista, não uma promessa.
  * - Na +Milionária os prêmios fixos são pagos antes da divisão percentual, e
  *   a estimativa já respeita essa ordem (ver [PrizeTable.shareablePoolPerBet]).
- * - Concursos especiais (final 0/5, Mega da Virada) somam reservas adicionais
- *   ao bolo que a API não expõe neste campo; para eles o bônus real é maior.
+ * - A Mega da Virada tem conta própria: usa as apostas da Virada anterior e o
+ *   prêmio anunciado, porque o concurso que a antecede tem cerca de 85 vezes
+ *   menos apostas. Nos demais especiais, que a API não identifica antes do
+ *   sorteio, N fica subestimado e o retorno, superestimado.
+ * - Depois de um especial, a arrecadação dele não serve de base e não há
+ *   estimativa. Ver [comparableCollection].
  * - O acumulado muda **quando** apostar, nunca **o que** apostar. Nenhuma
  *   escolha de dezenas altera este número.
  */
@@ -98,8 +102,10 @@ object AccumulatedReturn {
         val lottery = outlook.lottery
         val base = PrizeTable.expectedReturn(lottery)
         val price = base.betPrice
-        if (outlook.lastCollection <= 0.0) return null
-        val tickets = maxOf(1.0, outlook.lastCollection / price)
+        val virada = isMegaDaVirada(outlook)
+        val collection = if (virada) VIRADA_REFERENCE_COLLECTION else comparableCollection(outlook)
+        if (collection <= 0.0) return null
+        val tickets = maxOf(1.0, collection / price)
 
         val topTier = base.tiers.first()
         val topFraction = (topTier.payout as? Payout.Share)?.fraction ?: 0.0
@@ -112,13 +118,21 @@ object AccumulatedReturn {
         // a reserva. Usar o bruto aqui reintroduziria, no número que a tela
         // mostra, a mesma violação de conservação que [PrizeTable] corrigiu.
         val shareablePerBet = PrizeTable.shareablePoolPerBet(lottery)
-        val topPoolFromCollection = tickets * shareablePerBet * topFraction
+        val topPoolFromCollection = if (virada) {
+            (outlook.estimatedTopPrize - outlook.accumulatedForNext).coerceAtLeast(0.0)
+        } else {
+            tickets * shareablePerBet * topFraction
+        }
         val anyWinner = probabilityOfAnyWinner(topTier.probability, tickets)
 
         val topReturnWithoutAccumulated = topPoolFromCollection * anyWinner / tickets
         val accumulatedBonus =
             expectedShareOfPool(outlook.accumulatedForNext, topTier.probability, tickets)
-        val lowerReturn = shareablePerBet * lowerShareFraction + base.fixedTierReturn
+        val lowerReturn = if (virada) {
+            shareablePerBet * PrizeTable.VIRADA_LOWER_TIERS_NET_SHARE
+        } else {
+            shareablePerBet * lowerShareFraction + base.fixedTierReturn
+        }
 
         val baseReturn = topReturnWithoutAccumulated + lowerReturn
         val breakEven = if (anyWinner > 0.0) {
@@ -138,14 +152,39 @@ object AccumulatedReturn {
             accumulatedBonus = accumulatedBonus,
             breakEvenAccumulated = breakEven,
             fullCoverageCost = fullCoverageCost(lottery),
+            isMegaDaVirada = virada,
         )
+    }
+
+    /** Arrecadação do concurso 2.955, a Mega da Virada anterior, com aposta a R$ 6. */
+    const val VIRADA_REFERENCE_COLLECTION = 3_052_431_720.0
+
+    /** Abaixo disso, a data de 1º de janeiro não basta para chamar o concurso de Virada. */
+    private const val VIRADA_MIN_PRIZE = 500_000_000.0
+
+    fun isMegaDaVirada(outlook: ContestOutlook): Boolean =
+        outlook.lottery == Lottery.MEGA_SENA &&
+            outlook.nextDate?.dayOfYear == 1 &&
+            outlook.estimatedTopPrize >= VIRADA_MIN_PRIZE
+
+    /**
+     * Arrecadação do último concurso, ou zero quando ele foi especial. Acima
+     * destes valores, só houve concursos especiais desde 2017.
+     */
+    private fun comparableCollection(outlook: ContestOutlook): Double {
+        val ordinaryLimit = when (outlook.lottery) {
+            Lottery.MEGA_SENA -> 500_000_000.0
+            Lottery.QUINA -> 80_000_000.0
+            Lottery.MAIS_MILIONARIA -> Double.MAX_VALUE
+        }
+        return outlook.lastCollection.takeIf { it <= ordinaryLimit } ?: 0.0
     }
 
     /** Resultado do modelo para um concurso. Todos os valores em reais. */
     data class Estimate(
         val lottery: Lottery,
         val betPrice: Double,
-        /** Apostas simples estimadas no concurso (arrecadação anterior / preço). */
+        /** Apostas simples estimadas no concurso (arrecadação de base / preço). */
         val tickets: Double,
         val topTierProbability: Double,
         /** Probabilidade de a faixa principal ter ao menos um acertador. */
@@ -159,6 +198,8 @@ object AccumulatedReturn {
         val breakEvenAccumulated: Double,
         /** Custo de cobrir todas as combinações (limiar de Mandel). */
         val fullCoverageCost: Double,
+        /** true quando a base é a Virada anterior e o prêmio é o anunciado. */
+        val isMegaDaVirada: Boolean = false,
     ) {
         /** Retorno esperado total deste concurso, por aposta simples. */
         val totalReturn: Double get() = baseReturn + accumulatedBonus

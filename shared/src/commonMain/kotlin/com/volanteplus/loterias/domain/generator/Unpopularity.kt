@@ -13,9 +13,9 @@ import kotlin.math.abs
  * você receberia se acertasse** depende de com quantas pessoas você divide.
  *
  * Então esta pontuação não mexe na probabilidade de ganhar. Ela mexe no valor
- * esperado *condicional a ganhar*. É a única alavanca real que sobra, e ela é
- * pequena: o retorno esperado incondicional continua exatamente o mesmo,
- * negativo e fixado em norma.
+ * esperado *condicional a ganhar*, e com ele a parte do bolo que cabe a cada um.
+ * O total pago a todos os apostadores continua fixado em norma, e o retorno
+ * esperado segue abaixo do preço da aposta.
  *
  * ## O que a literatura mostra
  * Jogadores não escolhem ao acaso — o fenômeno se chama *conscious selection*.
@@ -47,10 +47,10 @@ import kotlin.math.abs
  *   com evidência mais fraca dos quatro, e por isso recebe o menor peso.
  *
  * ## Honestidade sobre os pesos
- * Os pesos abaixo são **heurísticos**, não estimados a partir de dados de
- * apostas brasileiras — a Caixa não publica a distribuição de dezenas
- * apostadas, então não há como calibrá-los. Eles codificam a direção do
- * efeito, que a literatura sustenta, não a sua magnitude no Brasil.
+ * Os pesos abaixo são **heurísticos**: codificam a direção do efeito, que a
+ * literatura sustenta, não a sua magnitude no Brasil. Na Mega-Sena e na Quina o
+ * app usa os pesos medidos nos ganhadores brasileiros ([MeasuredPopularity]);
+ * esta pontuação vale para a +Milionária, que ainda não foi medida.
  */
 object Unpopularity {
 
