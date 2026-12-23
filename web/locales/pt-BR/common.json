@@ -130,6 +130,7 @@
     "subtitle": "Ferramentas de validação estatística mais rigorosa: poder estatístico, testes de aleatoriedade do sorteio, comparação de estratégias e gestão de risco.",
     "running": "Calculando…",
     "runError": "Falha ao calcular.",
+    "runningHint": "Este cálculo pode levar alguns minutos em celulares. Você pode continuar usando esta tela, mas sair dela ou trocar de modalidade cancela o cálculo.",
     "power": {
       "title": "Poder estatístico",
       "subtitle": "Quanto de vantagem sobre o acaso o backtest atual conseguiria detectar.",
