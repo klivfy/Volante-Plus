@@ -15,7 +15,16 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/**
+ * Build do programa de Windows (`npm run build:desktop`): export estático,
+ * sem servidor. `pageExtensions` sem `ts` deixa as rotas de push (`.ts`)
+ * fora do build, e o service worker não é gerado porque os arquivos já são
+ * locais.
+ */
+const isDesktop = process.env.DESKTOP_BUILD === "1";
+
 const withPWA = withPWAInit({
+  disable: isDesktop,
   dest: "public",
   register: true,
   extendDefaultRuntimeCaching: true,
@@ -96,6 +105,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  ...(isDesktop ? { output: "export" as const, pageExtensions: ["tsx", "jsx"] } : {}),
   // Pentest 2026-11: 'X-Powered-By: Next.js' só serve para fingerprint de
   // tecnologia; sem utilidade, sem header.
   poweredByHeader: false,
@@ -141,7 +151,9 @@ const pwaConfig = withPWA(nextConfig);
 // plugin. Os chunks grandes eager são do próprio Next/MUI — ver atribuição
 // no PROPOSTAS-PERF-A11Y.md.
 
-export default withSentryConfig(pwaConfig, {
+// No build do Windows o plugin do Sentry fica de fora: não há DSN nem envio de
+// source maps, e ele falha com `pageExtensions` restrito.
+export default isDesktop ? pwaConfig : withSentryConfig(pwaConfig, {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
   authToken: process.env.SENTRY_AUTH_TOKEN,
