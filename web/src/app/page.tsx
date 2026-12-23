@@ -550,6 +550,7 @@ export default function VolantePage() {
 
         {evidence && (
           <EvidencePanel
+            lottery={lottery}
             summary={evidence}
             bayes={bayes}
             expectedShare={rules.numbersDrawn / rules.numberUniverse}
@@ -558,6 +559,7 @@ export default function VolantePage() {
 
         {trevoEvidence && (
           <EvidencePanel
+            lottery={lottery}
             summary={trevoEvidence}
             bayes={trevoBayes}
             expectedShare={rules.trevosDrawn / rules.trevoUniverse}

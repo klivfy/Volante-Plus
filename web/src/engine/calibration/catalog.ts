@@ -1,4 +1,5 @@
 import { Lottery } from '../../types/domain';
+import { PERIOD_ALPHA } from '../periodEvidence';
 
 /**
  * Contrato de calibração — catálogo único dos métodos estatísticos que fazem
@@ -71,6 +72,42 @@ export const CALIBRATION_CATALOG: readonly CalibrationEntry[] = [
     alpha: 0.05,
     kind: 'monte-carlo',
     surface: 'Painel de evidência (trevos)',
+    lottery: Lottery.MAIS_MILIONARIA,
+    smoke: true,
+  },
+  {
+    method: 'periodEvidence (dezenas)',
+    claim: 'Pior de 36 trechos do histórico por χ², com Bonferroni pelos 36 trechos',
+    alpha: PERIOD_ALPHA,
+    kind: 'monte-carlo',
+    surface: 'Painel de evidência (períodos)',
+    lottery: Lottery.MEGA_SENA,
+    smoke: true,
+  },
+  {
+    method: 'periodEvidence (trevos)',
+    claim: 'Mesmo teste no espaço dos trevos da +Milionária (2 de 6)',
+    alpha: PERIOD_ALPHA,
+    kind: 'monte-carlo',
+    surface: 'Painel de evidência (períodos, trevos)',
+    lottery: Lottery.MAIS_MILIONARIA,
+    smoke: true,
+  },
+  {
+    method: 'painel de evidência (dezenas)',
+    claim: 'O painel acusa algo, por dezena isolada ou por período',
+    alpha: 0.05,
+    kind: 'monte-carlo',
+    surface: 'Painel de evidência (conjunto)',
+    lottery: Lottery.MEGA_SENA,
+    smoke: true,
+  },
+  {
+    method: 'painel de evidência (trevos)',
+    claim: 'O painel de trevos acusa algo, por trevo isolado ou por período',
+    alpha: 0.05,
+    kind: 'monte-carlo',
+    surface: 'Painel de evidência (conjunto, trevos)',
     lottery: Lottery.MAIS_MILIONARIA,
     smoke: true,
   },

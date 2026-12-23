@@ -107,7 +107,7 @@ describe('contrato de calibração', () => {
 
   it('exatamente os métodos marcados smoke são executados na fumaça', () => {
     const smokeIds = smokeEntries().map((e) => e.method).sort();
-    expect(smokeIds).toHaveLength(5);
+    expect(smokeIds).toHaveLength(9);
     expect(smokeIds).toContain('numberEvidence (dezenas)');
     expect(smokeIds).toContain('collisionTest');
   });
