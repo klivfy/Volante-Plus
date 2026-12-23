@@ -14,6 +14,7 @@ import {
   relativeDeviation,
   serializeGoldenFixture,
 } from './goldenFixture';
+import { buildGoldenEvidence, serializeGoldenEvidence } from './goldenEvidence';
 
 /**
  * Anti-deriva das fixtures douradas (Fase 4, frente 1).
@@ -149,5 +150,18 @@ describe('fixtures douradas — coerência entre modalidades', () => {
     expect(buildGoldenFixture(Lottery.QUINA).rules.betPriceBrl).toBe(3);
     const keys = GOLDEN_LOTTERIES.map(goldenLotteryKey);
     expect(new Set(keys).size).toBe(3);
+  });
+});
+
+describe('fixture dourada da trava do gerador', () => {
+  it('re-gerada do motor é byte a byte a versão versionada', () => {
+    expect(serializeGoldenEvidence()).toBe(readFileSync(join(committedDir, 'evidence.json'), 'utf8'));
+  });
+
+  it('cobre contagem, confirmação e interrupção em cada modalidade', () => {
+    for (const { scenarios } of buildGoldenEvidence().lotteries) {
+      expect(scenarios.map(({ expected }) => expected.status))
+        .toEqual(['counting', 'confirmed', 'interrupted', 'counting']);
+    }
   });
 });

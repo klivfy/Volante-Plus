@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.volanteplus.loterias.domain.generator.GameGenerator
+import com.volanteplus.loterias.domain.evidence.WeightSource
 import com.volanteplus.loterias.domain.model.GameBatch
 import com.volanteplus.loterias.domain.model.GameMode
 import com.volanteplus.loterias.domain.model.GeneratedGame
@@ -70,6 +71,7 @@ import kotlin.math.roundToInt
 fun VolanteScreen(viewModel: VolanteViewModel) {
     val state by viewModel.uiState.collectAsState()
     val isAnalyzing by viewModel.isAnalyzing.collectAsState()
+    val weightSource by viewModel.weightSource.collectAsState()
     val nextDrawInfo by viewModel.nextDrawInfo.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -105,6 +107,7 @@ fun VolanteScreen(viewModel: VolanteViewModel) {
             VolanteContent(
                 state = state,
                 isAnalyzing = isAnalyzing,
+                weightSource = weightSource,
                 nextDrawInfo = nextDrawInfo,
                 onToggleNumber = viewModel::toggleNumber,
                 onToggleTrevo = viewModel::toggleTrevo,
@@ -149,6 +152,7 @@ private fun GameModeTabs(selected: GameMode, onSelect: (GameMode) -> Unit) {
 private fun VolanteContent(
     state: VolanteUiState,
     isAnalyzing: Boolean,
+    weightSource: WeightSource,
     nextDrawInfo: NextDrawInfo?,
     onToggleNumber: (Int) -> Unit,
     onToggleTrevo: (Int) -> Unit,
@@ -221,6 +225,7 @@ private fun VolanteContent(
             GeneratorControls(
                 batchCount = state.batchCount,
                 isAnalyzing = isAnalyzing,
+                weightSource = weightSource,
                 fechamentoHint = if (state.gameMode == GameMode.FECHAMENTO) {
                     com.volanteplus.loterias.domain.generator.ClosureRefusal.forLottery(lottery)
                         ?: ("Fechamento com garantia de quadra na Mega-Sena: covering design " +
@@ -247,6 +252,7 @@ private fun VolanteContent(
 private fun GeneratorControls(
     batchCount: Int,
     isAnalyzing: Boolean,
+    weightSource: WeightSource,
     fechamentoHint: String?,
     onSetCount: (Int) -> Unit,
     onGenerate: () -> Unit,
@@ -291,20 +297,19 @@ private fun GeneratorControls(
         }
         Text(
             text = "Mínimo ${GameGenerator.MIN_GAMES}, máximo ${GameGenerator.MAX_GAMES} " +
-                "jogos por análise estatística",
+                "jogos por lote",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
         )
 
         Text(
-            text = GameBatch.STRATEGY_LABEL,
+            text = weightSource.title,
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(top = 16.dp),
         )
         Text(
-            text = "Os jogos saem do desempenho medido no histórico local — não há " +
-                "estratégia a escolher.",
+            text = weightSource.description,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),

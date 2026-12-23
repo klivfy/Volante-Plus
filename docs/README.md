@@ -24,9 +24,10 @@ Hilt/Koin). Este documento cobre o app Android — para web e desktop, ver
 ## Gerador de Jogos
 
 `domain/generator/GameGenerator.kt` concentra toda a geração de jogos simples.
-Desde a unificação das estratégias, existe **uma única forma de gerar** — a
-partir do desempenho medido no backtesting (`strategyLabel` em `GameBatch` é
-rótulo de exibição, não uma escolha do usuário):
+Desde a unificação das estratégias, existe **uma única forma de gerar** (`strategyLabel` em `GameBatch` é rótulo
+de exibição, não uma escolha do usuário). Os pesos são iguais até a trava de
+`domain/evidence/` liberar os históricos ou o usuário mandar usar os dados do
+próprio backtest. Com pesos iguais, os tiers abaixo não se aplicam:
 
 - **Entrada:** uma `List<NumberPerformance>` (uma dezena, um `score` de 0 a 1
   e um `PerformanceTier`) produzida pelo `BacktestAnalyzer` a partir da

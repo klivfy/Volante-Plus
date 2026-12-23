@@ -76,10 +76,11 @@ submeter.
 > Volante+ é um laboratório estatístico para as loterias Mega-Sena e
 > +Milionária. Em vez de prometer "números da sorte", o app usa
 > backtesting — testar um modelo contra o histórico real de concursos — para
-> classificar o desempenho de cada dezena e gerar jogos com base nisso.
+> testar se alguma dezena se afasta do acaso.
 >
-> - Gere de 2 a 5 jogos por vez, ponderados pelo desempenho histórico das
->   dezenas.
+> - Gere de 2 a 5 jogos por vez, com pesos iguais para todas as dezenas. O
+>   histórico só entra na escolha se a evidência for confirmada em concursos
+>   novos.
 > - Rode backtesting comparando qualquer janela de treino/validação contra o
 >   baseline teórico (distribuição hipergeométrica).
 > - Funciona offline depois da primeira visita: histórico e geração de jogos

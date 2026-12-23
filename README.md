@@ -132,7 +132,7 @@ Microsoft Store).
 - [x] Setup MD3 + Open Sans + tela de Volante
 - [x] Persistência do histórico de concursos (Room SQLite)
 - [x] Importação do histórico oficial (API da Caixa + seed CSV em `assets/seed/`)
-- [x] Gerador de lotes (tiers ponderados por desempenho + desempate por popularidade, RNG criptográfico) sem repetição de dezenas
+- [x] Gerador de lotes (pesos iguais até haver evidência confirmada + desempate por popularidade, RNG criptográfico) sem repetição de dezenas
 - [x] Motor de backtesting (data de corte, eficácia, variância, desvio padrão)
 - [x] Tela de backtesting (configurar corte/estratégia, sincronizar histórico e visualizar relatório)
 - [x] Modo Fechamento (desdobra as dezenas marcadas no volante com repetição mínima)

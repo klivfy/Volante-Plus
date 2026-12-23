@@ -8,6 +8,8 @@ import com.volanteplus.loterias.domain.backtest.NumberPerformance
 import com.volanteplus.loterias.domain.generator.ClosureDesigner
 import com.volanteplus.loterias.domain.generator.ClosureGuarantee
 import com.volanteplus.loterias.domain.generator.ClosureRefusal
+import com.volanteplus.loterias.domain.evidence.GenerationWeights
+import com.volanteplus.loterias.domain.evidence.WeightSource
 import com.volanteplus.loterias.domain.generator.GameGenerator
 import com.volanteplus.loterias.domain.model.GameBatch
 import com.volanteplus.loterias.domain.model.GameMode
@@ -100,6 +102,11 @@ class VolanteViewModel(
 
     private val _trevoPerformances = MutableStateFlow<List<NumberPerformance>>(emptyList())
 
+    private val _weightSource = MutableStateFlow(WeightSource.EQUAL)
+
+    /** Origem dos pesos do próximo lote: iguais enquanto a trava não ligar. */
+    val weightSource: StateFlow<WeightSource> = _weightSource.asStateFlow()
+
     private val _isAnalyzing = MutableStateFlow(false)
     val isAnalyzing: StateFlow<Boolean> = _isAnalyzing.asStateFlow()
 
@@ -182,6 +189,7 @@ class VolanteViewModel(
             return
         }
         val performances = _performances.value
+        val source = _weightSource.value
         if (performances.isEmpty()) {
             _uiState.update {
                 it.copy(message = "Analisando o histórico — tente novamente em instantes.")
@@ -198,7 +206,7 @@ class VolanteViewModel(
                     trevoPerformances = _trevoPerformances.value,
                     trevoStrategy = state.current.trevoStrategy,
                     pool = null,
-                )
+                ).copy(strategyLabel = source.title)
                 val truncated = batch.games.size < count
                 _uiState.update {
                     it.copy(
@@ -263,6 +271,7 @@ class VolanteViewModel(
         PerformanceCache.get(lottery)?.let { snapshot ->
             _performances.value = snapshot.numbers
             _trevoPerformances.value = snapshot.trevos
+            _weightSource.value = WeightSource.MANUAL_BACKTEST
             _isAnalyzing.value = false
             return
         }
@@ -275,9 +284,11 @@ class VolanteViewModel(
                 val config = BacktestConfig(lottery = lottery, cutoff = cutoff)
                 val numbers = analyzer.analyze(draws, config)
                 val trevos = analyzer.analyzeTrevos(draws, config)
+                val allowed = GenerationWeights.of(lottery, draws, numbers, trevos)
                 if (generation == analysisGeneration.get()) {
-                    _performances.value = numbers
-                    _trevoPerformances.value = trevos
+                    _performances.value = allowed.numbers
+                    _trevoPerformances.value = allowed.trevos
+                    _weightSource.value = allowed.source
                 }
             } finally {
                 if (generation == analysisGeneration.get()) {
