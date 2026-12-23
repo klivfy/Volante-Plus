@@ -8,6 +8,7 @@ import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import NextLink from 'next/link';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useConsent } from './ConsentContext';
 import { BOTTOM_NAV_HEIGHT } from '@/components/navigation';
@@ -33,7 +34,14 @@ import { BOTTOM_NAV_HEIGHT } from '@/components/navigation';
  */
 export default function ConsentBanner() {
   const { t } = useTranslation();
-  const { bannerVisible, saveGrants, openPreferences, closePreferences } = useConsent();
+  const { ready, bannerVisible, saveGrants, openPreferences, closePreferences } = useConsent();
+
+  // A marca posta antes da pintura (`layout.tsx`) só vale até a hidratação:
+  // daí em diante o estado do React decide, inclusive quando o registro salvo
+  // está corrompido e a pergunta precisa voltar.
+  useEffect(() => {
+    if (ready) delete document.documentElement.dataset.consent;
+  }, [ready]);
 
   if (!bannerVisible) return null;
 
@@ -51,6 +59,7 @@ export default function ConsentBanner() {
   return (
     <Paper
       component="aside"
+      data-consent-banner
       aria-label={t('consent.bannerLabel')}
       elevation={8}
       square
@@ -79,13 +88,13 @@ export default function ConsentBanner() {
             tabulação — rejeitar é tão fácil quanto aceitar.
           */}
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-            <Button variant="contained" onClick={acceptAll}>
+            <Button variant="contained" onClick={acceptAll} disabled={!ready}>
               {t('consent.acceptAll')}
             </Button>
-            <Button variant="contained" color="secondary" onClick={rejectNonEssential}>
+            <Button variant="contained" color="secondary" onClick={rejectNonEssential} disabled={!ready}>
               {t('consent.rejectNonEssential')}
             </Button>
-            <Button variant="outlined" onClick={openPreferences}>
+            <Button variant="outlined" onClick={openPreferences} disabled={!ready}>
               {t('consent.preferences')}
             </Button>
           </Stack>

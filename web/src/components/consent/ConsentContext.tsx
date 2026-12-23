@@ -90,7 +90,7 @@ interface ConsentContextValue {
   ready: boolean;
   /** Atalho: decisão tomada. */
   decided: boolean;
-  /** Banner de primeira visita visível? */
+  /** Banner de primeira visita visível? (também `true` no HTML do servidor) */
   bannerVisible: boolean;
   /** Persiste as concessões (opt-in granular) com efeito imediato. */
   saveGrants: (grants: ConsentGrants) => void;
@@ -145,7 +145,9 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
       state,
       ready,
       decided: ready && state !== null,
-      bannerVisible: ready && state === null,
+      // Vale também no servidor (snapshot `null`): o banner vai no HTML e pinta
+      // junto com a página, em vez de esperar a hidratação (era o LCP da home).
+      bannerVisible: state === null,
       saveGrants,
       revokeAll,
       preferencesOpen,

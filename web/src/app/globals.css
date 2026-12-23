@@ -25,3 +25,8 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Decisão de privacidade já salva: esconde o banner do HTML até a hidratação. */
+html[data-consent="decided"] [data-consent-banner] {
+  display: none;
+}

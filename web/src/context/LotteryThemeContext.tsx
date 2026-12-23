@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useMemo, useState } from 'react';
 import { Lottery } from '../types/domain';
 
 interface LotteryThemeContextType {
@@ -26,8 +26,10 @@ export function pageLottery(themeLottery: Lottery | undefined): Lottery {
 export function LotteryThemeProvider({ children }: { children: React.ReactNode }) {
   const [lottery, setLottery] = useState<Lottery>(Lottery.MEGA_SENA);
 
+  const value = useMemo(() => ({ lottery, setLottery }), [lottery]);
+
   return (
-    <LotteryThemeContext.Provider value={{ lottery, setLottery }}>
+    <LotteryThemeContext.Provider value={value}>
       {children}
     </LotteryThemeContext.Provider>
   );

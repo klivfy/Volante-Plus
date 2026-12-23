@@ -8,6 +8,7 @@ import SkipLink from "@/components/SkipLink";
 import SplashScreen from "@/components/SplashScreen";
 import SiteFooter from "@/components/SiteFooter";
 import MotionBoot from "@/components/tactile-ui/MotionBoot";
+import { CONSENT_STORAGE_KEY } from "@/services/consent";
 import PlausibleScript from "@/components/PlausibleScript";
 import { BOTTOM_NAV_HEIGHT } from "@/components/navigation";
 
@@ -66,6 +67,12 @@ export const viewport: Viewport = {
   ],
 };
 
+/**
+ * Quem já decidiu sobre privacidade não pode ver o banner piscar: ele vem no
+ * HTML do servidor, então esta marca o esconde antes da primeira pintura.
+ */
+const CONSENT_PREPAINT = `try{if(localStorage.getItem(${JSON.stringify(CONSENT_STORAGE_KEY)}))document.documentElement.dataset.consent="decided"}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -74,6 +81,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={googleSansFlex.variable} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_PREPAINT }} />
         {/* LGPD: o script de métricas (Plausible) saiu do <head> estático —
             agora é injetado SOMENTE com consentimento da categoria
             `analiticos`, via componente cliente (ver PlausibleScript). */}
