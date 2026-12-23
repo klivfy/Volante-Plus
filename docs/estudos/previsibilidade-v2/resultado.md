@@ -41,6 +41,8 @@ O teste de frequência, que o protocolo não usava para decidir, deu p = 0,008 n
 
 Isso **não prova** previsibilidade. O trecho foi escolhido olhando os dados, os arquivos são de terceiros e os concursos 2.798 a 3.063 não foram conferidos com uma segunda fonte. Acaso, erro de dados e pequena diferença física entre bolas continuam possíveis.
 
+**Atualização de 23/12/2026.** Os concursos 1.532 a 3.099 foram conferidos com o portal da Caixa e são idênticos em dezenas e datas. Erro de transcrição nos dados está descartado nesse trecho. A pista continua sem confirmação, com evidência de 3,58 para um limite de 60.
+
 Se fosse real, o tamanho estimado do viés é de cerca de 7% por dezena. No cenário mais otimista, o melhor bilhete passaria de 1 em 50 milhões para cerca de 1 em 31 milhões.
 
 A confirmação está em [protocolo-confirmacao.md](protocolo-confirmacao.md), com modelo congelado e placar em [confirmar.py](confirmar.py). Se o viés existir nesse tamanho, a chance de confirmá-lo é de cerca de 32% com 500 concursos novos, 71% com 1.000 e 91% com 2.000 ([poder.py](poder.py)). A Mega-Sena teve 144 concursos em 2025, então 1.000 concursos levam cerca de sete anos. O tamanho do viés foi estimado no mesmo trecho que gerou a hipótese e tende a estar superestimado.
