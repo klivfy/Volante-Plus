@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createLotteryTheme, M3_BRAND_CONTAINER, M3_NEUTRAL, FONT_FAMILY } from './theme';
+import { createLotteryTheme, ERROR_ALERT, M3_BRAND_CONTAINER, M3_NEUTRAL, FONT_FAMILY } from './theme';
 import { Lottery } from './types/domain';
 
 /**
@@ -65,6 +65,20 @@ describe('tema MD3 — papéis do esquema neutro (iguais para toda modalidade)',
     expect(
       contrast(M3_NEUTRAL[scheme].onSecondaryContainer, M3_NEUTRAL[scheme].secondaryContainer),
     ).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('tema MD3 — aviso de erro e chave desligada', () => {
+  it.each(SCHEMES)('esquema %s: texto do aviso de erro ≥ 4,5:1', (scheme) => {
+    const { errorColor, errorStandardBg } = ERROR_ALERT[scheme];
+    expect(contrast(errorColor, errorStandardBg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // Contorno e botão da chave desligada (`.tactile-switch`), WCAG 1.4.11.
+  it.each(SCHEMES)('esquema %s: outline sobre o diálogo e o trilho ≥ 3:1', (scheme) => {
+    const { outline, surfaceContainerHigh, surfaceContainerHighest } = M3_NEUTRAL[scheme];
+    expect(contrast(outline, surfaceContainerHigh)).toBeGreaterThanOrEqual(3);
+    expect(contrast(outline, surfaceContainerHighest)).toBeGreaterThanOrEqual(3);
   });
 });
 

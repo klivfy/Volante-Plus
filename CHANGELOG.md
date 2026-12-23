@@ -20,6 +20,13 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 - **Conferência com a Caixa**: os concursos 1.532 a 2.797 da Mega-Sena e os que tinham uma só fonte foram conferidos com o portal da Caixa, em dezenas, trevos e datas. A verificação de procedência passa a acusar qualquer mudança posterior nas faixas conferidas.
 
 ### Fixed
+- **Chaves de consentimento (web)**: apareciam encolhidas no celular, com a bolinha fora do trilho e pouco contraste quando desligadas.
+- **Aviso falso de sincronização (web)**: na primeira abertura, a tela dizia "Sem sincronização bem-sucedida" por até 60 segundos, antes de a consulta terminar.
+- **Texto a 200% e tela deitada (web)**: o seletor de modalidade e a barra inferior deixam de cortar os rótulos, e o app instalado passa a girar com o aparelho.
+- **Erros visíveis (web)**: o aviso de erro volta a ter a cor de erro. No Backtesting, o problema da data aparece no próprio campo, com datas em dd/mm/aaaa.
+- **Teclado e leitor de tela (web)**: a barra inferior é uma região de navegação com a tela atual indicada, e as tabelas largas rolam pelo teclado.
+- **Números do rateio (web)**: usam vírgula decimal.
+- **Ícones (web)**: o ícone roxo e o favicon padrão deram lugar ao dado no verde da marca, com versão própria para recorte no Android.
 - **"ACUMULADA!" em todo concurso (web)**: o selo aparecia mesmo quando o último concurso tinha ganhador.
 - **Retorno da Mega da Virada (Android)**: a tela mostrava 76% do valor apostado, porque contava as apostas do concurso comum anterior. Agora usa as apostas da última Virada, o prêmio anunciado e a divisão 90/5/5: cerca de 36%. Depois de um concurso especial, a tela deixa de estimar em vez de usar a arrecadação dele.
 - **Divisão por faixa da Mega-Sena (Android e Windows)**: desde o concurso 3.073, a quina e a quadra ficam com 10% do prêmio cada uma. O app usava 13% e 15%.
@@ -27,6 +34,10 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 - **Textos sobre o histórico (web)**: a tela inicial e a tela Sobre ainda descreviam a regra antiga dos pesos históricos.
 
 ### Changed
+- **Jogos logo após gerar (web)**: a tela e o foco vão até os jogos, que agora vêm antes dos painéis. Os cenários de sensibilidade ficam em "Entenda a conta"; a ressalva continua sempre visível.
+- **Backtesting começa pela conclusão (web)**: a média de acertos e o esperado ao acaso aparecem em uma frase, e a seta da tabela deixa de usar verde e vermelho.
+- **Aviso de privacidade menor no celular (web)**: aceitar e rejeitar ficam lado a lado, com a mesma largura.
+- **Textos (web)**: saem termos internos, como "Módulo B" e "BACKTEST_TIERS", e plurais como "aposta(s)".
 - **Trava do gerador no Android e no Windows**: a frequência do histórico deixa de influenciar as dezenas e os trevos sugeridos. Como na web, os pesos históricos só entram com evidência 60 em concursos novos e dezenas conferidas na Caixa. A tela mostra a origem dos pesos, e continua possível usar os dados do próprio backtest.
 - **Análise Avançada em segundo plano (web)**: os testes de aleatoriedade, a comparação de estratégias e a simulação de banca rodam fora da thread da tela, que continua respondendo durante o cálculo. Antes, a tela da Quina podia travar por mais de dois minutos em um celular lento. Trocar de modalidade ou sair da tela cancela o cálculo. Os resultados são os mesmos para as mesmas sementes.
 - **Trava do gerador (web)**: os pesos históricos só entram na sugestão com evidência 60 em concursos posteriores ao registro do critério e com as dezenas conferidas na Caixa. A comparação de prêmios que decidia antes continua no backtesting, só como diagnóstico. Os pesos seguem desligados e os jogos gerados não mudam. Os cenários de sensibilidade passam a usar os pesos registrados.

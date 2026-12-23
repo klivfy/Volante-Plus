@@ -1,14 +1,18 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getHistorySummary, HISTORY_UPDATED_EVENT, HistorySummary } from '../services/syncService';
+import {
+  getHistorySummary,
+  HISTORY_CHECKED_EVENT,
+  HISTORY_UPDATED_EVENT,
+  HistorySummary,
+} from '../services/syncService';
 import { Lottery } from '../types/domain';
 
 /**
  * Situação do histórico da loteria (último concurso, completude, atualização),
- * relida quando a sincronização grava concursos novos e a cada minuto (para
- * refletir o fim de uma sincronização que não gravou nada, mas atualizou o
- * "consultado há").
+ * relida quando a sincronização consulta a fonte, quando grava concursos novos
+ * e a cada minuto (sincronizações feitas fora desta aba).
  */
 export function useHistorySummary(lottery: Lottery): HistorySummary | null {
   const [summary, setSummary] = useState<{ lottery: Lottery; value: HistorySummary } | null>(null);
@@ -24,10 +28,12 @@ export function useHistorySummary(lottery: Lottery): HistorySummary | null {
     };
     load();
     window.addEventListener(HISTORY_UPDATED_EVENT, load);
+    window.addEventListener(HISTORY_CHECKED_EVENT, load);
     const timer = setInterval(load, 60_000);
     return () => {
       cancelled = true;
       window.removeEventListener(HISTORY_UPDATED_EVENT, load);
+      window.removeEventListener(HISTORY_CHECKED_EVENT, load);
       clearInterval(timer);
     };
   }, [lottery]);

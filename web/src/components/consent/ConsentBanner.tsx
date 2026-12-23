@@ -2,7 +2,6 @@
 
 import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
-import Divider from '@mui/material/Divider';
 import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
@@ -77,26 +76,46 @@ export default function ConsentBanner() {
       <Container maxWidth="md" sx={{ py: 1.5 }}>
         <Stack spacing={1}>
           <Typography variant="body2" color="text.secondary">
-            {t('consent.bannerBody')}{' '}
-            <Link component={NextLink} href="/privacidade" prefetch={false} sx={{ fontWeight: 600 }}>
-              {t('consent.policyLink')}
-            </Link>
+            {t('consent.bannerBody')}
           </Typography>
-          <Divider />
           {/*
             Paridade de botões: mesma variante, mesma altura, mesma ordem de
             tabulação — rejeitar é tão fácil quanto aceitar.
           */}
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+          <Stack
+            direction="row"
+            useFlexGap
+            sx={{
+              flexWrap: 'wrap',
+              columnGap: 1,
+              rowGap: 0.5,
+              // No celular, aceitar e rejeitar dividem a linha em partes iguais.
+              '& > .MuiButton-contained': { flex: { xs: '1 1 0', sm: '0 1 auto' }, px: { xs: 1, sm: 3 } },
+            }}
+          >
             <Button variant="contained" onClick={acceptAll} disabled={!ready}>
               {t('consent.acceptAll')}
             </Button>
             <Button variant="contained" color="secondary" onClick={rejectNonEssential} disabled={!ready}>
               {t('consent.rejectNonEssential')}
             </Button>
-            <Button variant="outlined" onClick={openPreferences} disabled={!ready}>
-              {t('consent.preferences')}
-            </Button>
+            <Stack
+              direction="row"
+              sx={{ width: { xs: '100%', sm: 'auto' }, justifyContent: 'space-between', alignItems: 'center', gap: 2 }}
+            >
+              <Button variant="text" onClick={openPreferences} disabled={!ready} sx={{ px: 1 }}>
+                {t('consent.preferences')}
+              </Button>
+              <Link
+                component={NextLink}
+                href="/privacidade"
+                prefetch={false}
+                variant="body2"
+                sx={{ fontWeight: 600, minHeight: 44, display: 'inline-flex', alignItems: 'center', px: 1 }}
+              >
+                {t('consent.policyLink')}
+              </Link>
+            </Stack>
           </Stack>
         </Stack>
       </Container>

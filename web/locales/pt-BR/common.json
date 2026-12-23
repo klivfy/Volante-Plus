@@ -4,7 +4,8 @@
     "backtesting": "Backtesting",
     "sobre": "Sobre",
     "avancado": "Avançado",
-    "skipToContent": "Pular para o conteúdo"
+    "skipToContent": "Pular para o conteúdo",
+    "label": "Navegação principal"
   },
   "lottery": {
     "megaSena": "Mega-Sena",
@@ -29,7 +30,8 @@
     "copyError": "Não foi possível copiar o jogo.",
     "generateError": "Não foi possível gerar os jogos.",
     "performanceError": "Não foi possível calcular o desempenho das dezenas.",
-    "batchLimited": "Com {{available}} dezenas analisadas, é possível gerar até {{max}} jogo(s) sem repetição de dezenas.",
+    "batchLimited_one": "Com {{available}} dezenas analisadas, é possível gerar até {{count}} jogo sem repetição de dezenas.",
+    "batchLimited_other": "Com {{available}} dezenas analisadas, é possível gerar até {{count}} jogos sem repetição de dezenas.",
     "batchTruncated": "Pedido de {{requested}} jogos; o lote saiu com {{delivered}} porque cada jogo usa dezenas distintas e não havia espaço para todos.",
     "strategyNote": "O motor escolhe lotes de mesmo custo pela cobertura (chance de ao menos um prêmio). Entre lotes com a mesma cobertura, prefere as dezenas menos apostadas, para dividir menos um eventual prêmio. Isso não aumenta a chance de acertar o sorteio em relação ao acaso.",
     "dataSourceManual": "Os dados do seu backtesting manual orientam a escolha das dezenas por 24 h — sem alegação de vantagem preditiva.",
@@ -46,21 +48,22 @@
     "historyManual": "A escolha manual orientou as dezenas. A seleção por cobertura usou o modelo uniforme e os vieses simulados.",
     "historyEnabled": "A evidência em concursos novos atingiu o critério registrado, e a seleção incluiu os pesos históricos.",
     "historyDisabled": "A seleção usou a cobertura uniforme e os vieses simulados. Os pesos históricos seguem desligados: falta evidência suficiente em concursos novos e conferidos.",
-    "noClaim": "Sem alegação preditiva: nenhuma estratégia aprovada pelo Módulo B superou o sorteio uniforme de forma significativa e replicada. Copiar ou compartilhar inclui este aviso no texto.",
+    "noClaim": "Sem alegação preditiva: nenhuma estratégia testada pelo app superou o sorteio uniforme de forma significativa e replicada. Copiar ou compartilhar inclui este aviso no texto.",
     "validationTitle": "Validação temporal de cobertura",
     "validationContests": "{{count}} concursos avaliados",
     "validationComparison": "Concursos com pelo menos um prêmio",
     "validationComparisonValue": "Histórico {{historical}} · uniforme {{uniform}}",
     "validationEvidence": "Evidência pareada e ganho logarítmico médio",
     "validationEvidenceValue": "p = {{p}} · ganho {{gain}}",
-    "validationNote": "Os dois métodos usam o mesmo número de apostas. Um ganho logarítmico positivo favorece o modelo histórico ao pontuar os resultados completos. A análise desta janela é exploratória e não liga os pesos históricos no gerador."
+    "validationNote": "Os dois métodos usam o mesmo número de apostas. Um ganho logarítmico positivo favorece o modelo histórico ao pontuar os resultados completos. A análise desta janela é exploratória e não liga os pesos históricos no gerador.",
+    "details": "Entenda a conta"
   },
   "backtesting": {
     "title": "Backtesting",
     "subtitle": "Mede o gerador de produção na janela de treino e valida contra os concursos posteriores à data de corte. Isso não prevê o próximo sorteio.",
     "generationStrategy": "Gerador medido",
-    "generationStrategyProduction": "Produção (BACKTEST_TIERS: tiers + desempate de popularidade)",
-    "generationStrategyFrequency": "Laboratório (FREQUENCY_TIERS: só frequência, sem desempate)",
+    "generationStrategyProduction": "Gerador do app: faixas de desempenho, com desempate por popularidade",
+    "generationStrategyFrequency": "Laboratório: só frequência, sem desempate",
     "cutoffDate": "Data de corte",
     "cutoffHelper": "Concursos até esta data ficam na janela de treino; o restante valida. Limites: de {{min}} (primeiro sorteio da modalidade) até {{max}} (hoje).",
     "gamesPerContest": "Jogos por concurso",
@@ -69,7 +72,7 @@
     "trevoFull": "15 duplas por jogo",
     "run": "Executar backtest",
     "running": "Executando…",
-    "invalidCutoff": "Informe uma data de corte válida (aaaa-mm-dd).",
+    "invalidCutoff": "Informe uma data de corte válida (dd/mm/aaaa).",
     "cutoffBeforeFirstDraw": "Nenhum sorteio desta modalidade aconteceu antes de {{date}} — o primeiro foi justamente nesse dia; escolha uma data a partir dele.",
     "cutoffFuture": "A data de corte não pode ser futura — o limite é o dia atual ({{date}}).",
     "noTrainingDraws": "Sem concursos até {{date}} no histórico local — nada a treinar.",
@@ -88,16 +91,19 @@
     "prizeRateValue": "{{rate}} ({{count}} apostas premiadas)",
     "prizedContests": "Concursos com algum prêmio",
     "prizedContestsValue": "{{count}} de {{total}} ({{rate}})",
-    "footnote": "A seta marca só a direção da diferença — dado o tamanho da amostra, ela costuma caber dentro do ruído estatístico esperado pela hipótese nula.",
+    "footnote": "Dado o tamanho da amostra, a diferença costuma caber dentro do ruído estatístico do acaso. A seta na tabela marca só a direção.",
     "useForGeneration": "Usar estes dados para gerar jogos",
-    "useForGenerationError": "Não foi possível gravar o desempenho deste backtest para a geração — o armazenamento local recusou a gravação. Tente novamente; se persistir, os jogos usarão a análise automática do histórico completo."
+    "useForGenerationError": "Não foi possível gravar o desempenho deste backtest para a geração — o armazenamento local recusou a gravação. Tente novamente; se persistir, os jogos usarão a análise automática do histórico completo.",
+    "resultTitle": "Resultado",
+    "conclusion": "O gerador acertou em média {{mean}} dezenas por jogo. Ao acaso, o esperado é {{expected}}."
   },
   "notifications": {
     "enable": "Ativar notificações",
     "disable": "Desativar notificações",
     "denied": "As notificações estão bloqueadas para este site. Ative-as nas configurações do navegador para receber avisos de novos sorteios.",
     "newDrawTitle": "Volante+",
-    "newDrawBody": "{{count}} novo(s) sorteio(s) disponível(is). Toque para gerar seus jogos.",
+    "newDrawBody_one": "{{count}} novo sorteio disponível. Toque para gerar seus jogos.",
+    "newDrawBody_other": "{{count}} novos sorteios disponíveis. Toque para gerar seus jogos.",
     "error": "Não foi possível atualizar as notificações agora. Verifique a conexão e tente novamente."
   },
   "errorBoundary": {
@@ -170,14 +176,15 @@
       "bonferroni": "Bonferroni",
       "significant": "significativo",
       "notSignificant": "não significativo",
-      "footnote": "Cada lote é conferido contra o resultado real e contra um sorteio uniforme. O teste usa os concursos que premiaram em apenas uma das duas condições e corrige o resultado para as oito estratégias. Na +Milionária, cada aposta inclui uma dupla de trevos."
+      "footnote": "Cada lote é conferido contra o resultado real e contra um sorteio uniforme. O teste usa os concursos que premiaram em apenas uma das duas condições e corrige o resultado para as oito estratégias. Na +Milionária, cada aposta inclui uma dupla de trevos.",
+      "pValue": "Valor p"
     },
     "wheeling": {
-      "title": "Cobertura combinatória (wheeling)",
+      "title": "Cobertura combinatória",
       "subtitle": "Reparte um pool de 10 dezenas em jogos com garantia matemática de quadra.",
       "explanation": "Não aumenta a chance de ganhar — só garante que, se 4 das suas 10 dezenas marcadas saírem, pelo menos um dos jogos abaixo acerta a quadra.",
       "inputLabel": "Digite 10 dezenas separadas por vírgula ou espaço",
-      "apply": "Gerar jogos do wheel",
+      "apply": "Gerar jogos da cobertura",
       "invalidInput": "Informe apenas números inteiros separados por vírgula ou espaço.",
       "gamesCount": "{{count}} jogos gerados"
     },
@@ -275,7 +282,8 @@
     "anyPrizeLabel": "Pelo menos um prêmio no próximo sorteio",
     "oneIn": "1 em {{oneIn}} concursos",
     "expectedRow": "Apostas premiadas esperadas por concurso",
-    "costRow": "Custo estimado de {{count}} aposta(s)",
+    "costRow_one": "Custo estimado de {{count}} aposta",
+    "costRow_other": "Custo estimado de {{count}} apostas",
     "concursosRow": "Concursos para 50% de chance acumulada",
     "dedupGainRow": "Ganho sobre duplas de trevo sorteadas de forma independente",
     "dedupGainValue": "+{{gain}} p.p.",
@@ -372,7 +380,8 @@
     "upToDate": "Histórico completo: concursos {{first}} a {{last}} ({{count}} sorteios), até {{date}}. Em dia com o último concurso.",
     "checking": "Histórico: concursos {{first}} a {{last}} ({{count}} sorteios), até {{date}}. Conferindo se saiu concurso novo…",
     "offline": "Histórico até o concurso {{last}} ({{date}}). Não foi possível conferir se saiu concurso novo agora; a análise usa o que está salvo.",
-    "gaps": "Histórico com {{missing}} concurso(s) faltando entre o {{first}} e o {{last}}. A sincronização vai completar quando houver conexão.",
+    "gaps_one": "Histórico com {{count}} concurso faltando entre o {{first}} e o {{last}}. A sincronização vai completar quando houver conexão.",
+    "gaps_other": "Histórico com {{count}} concursos faltando entre o {{first}} e o {{last}}. A sincronização vai completar quando houver conexão.",
     "seedOnly": "A análise está usando o histórico embutido até o concurso {{last}} ({{date}}). Sem sincronização bem-sucedida, concursos posteriores não entram na sugestão.",
     "stale": "O último concurso salvo é o {{last}} ({{date}}). A sugestão usa só o que está no aparelho; confira se a sincronização alcançou o concurso mais recente.",
     "manualCache": "O cache do backtesting manual prevalece sobre a análise automática (último concurso do cache: {{cacheContest}}). Ele expira em 24 h."

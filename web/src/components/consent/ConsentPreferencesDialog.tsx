@@ -127,7 +127,7 @@ export default function ConsentPreferencesDialog() {
           </Button>
         </Stack>
       </DialogContent>
-      <DialogActions sx={{ flexDirection: 'column', alignItems: 'stretch', px: 3, pb: 2, gap: 1 }}>
+      <DialogActions disableSpacing sx={{ flexDirection: 'column', alignItems: 'stretch', px: 3, pb: 2, gap: 1 }}>
         <Button variant="contained" onClick={save}>
           {t('consent.savePreferences')}
         </Button>

@@ -9,7 +9,6 @@ import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
@@ -18,6 +17,7 @@ import GameCountControl from '@/components/GameCountControl';
 import { getDraws } from '@/services/db';
 import { Lottery, MIN_GAMES } from '@/types/domain';
 import { useAdvancedWorker } from '@/hooks/useAdvancedWorker';
+import ScrollTableContainer from '@/components/ScrollTableContainer';
 import { MIN_HISTORY, decimal, percent } from './format';
 import SectionAccordion from './SectionAccordion';
 
@@ -47,7 +47,7 @@ export default function BenchmarkSection({ lottery }: { lottery: Lottery }) {
           variant="outlined"
           onClick={start}
           disabled={loading}
-          startIcon={loading ? <CircularProgress size={16} /> : undefined}
+          startIcon={loading ? <CircularProgress size={16} aria-hidden /> : undefined}
         >
           {loading ? t('advanced.running') : t('advanced.benchmark.run')}
         </Button>
@@ -55,14 +55,14 @@ export default function BenchmarkSection({ lottery }: { lottery: Lottery }) {
         {error && <Alert severity="error">{error}</Alert>}
 
         {result && (
-          <TableContainer>
+          <ScrollTableContainer label={t('advanced.benchmark.title')}>
             <Table size="small">
               <TableHead>
                 <TableRow>
                   <TableCell>{t('advanced.benchmark.strategy')}</TableCell>
                   <TableCell align="right">{t('advanced.benchmark.meanHits')}</TableCell>
                   <TableCell align="right">{t('advanced.benchmark.prizeRate')}</TableCell>
-                  <TableCell align="right">p-value</TableCell>
+                  <TableCell align="right">{t('advanced.benchmark.pValue')}</TableCell>
                   <TableCell align="right">{t('advanced.benchmark.bonferroni')}</TableCell>
                 </TableRow>
               </TableHead>
@@ -102,7 +102,7 @@ export default function BenchmarkSection({ lottery }: { lottery: Lottery }) {
                 ))}
               </TableBody>
             </Table>
-          </TableContainer>
+          </ScrollTableContainer>
         )}
 
         <Typography variant="caption" color="text.secondary">

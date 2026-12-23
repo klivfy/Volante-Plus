@@ -47,9 +47,11 @@ export default function SegmentedControl<T extends string | number>({
       const rootBox = root.getBoundingClientRect();
       const selectedBox = selected.getBoundingClientRect();
       const left = selectedBox.left - rootBox.left;
-      const width = selectedBox.width;
-      pill.style.width = '100px';
-      pill.style.transform = `translateX(${left}px) scaleX(${Math.max(width, 1) / 100})`;
+      const top = selectedBox.top - rootBox.top;
+      // Largura real, não `scaleX`: a escala deformava os cantos em elipse.
+      pill.style.width = `${selectedBox.width}px`;
+      pill.style.height = `${selectedBox.height}px`;
+      pill.style.transform = `translate(${left}px, ${top}px)`;
       pill.style.transition = reduced
         ? 'none'
         : 'transform 120ms cubic-bezier(0.22, 1, 0.36, 1)';
@@ -72,11 +74,17 @@ export default function SegmentedControl<T extends string | number>({
         aria-label={ariaLabel}
         sx={{
           border: 0,
+          // Com o texto ampliado, os rótulos passam para outra linha em vez de cortar.
+          flexWrap: 'wrap',
           '& .MuiToggleButton-root': {
+            flex: '1 1 0',
+            width: 'auto',
+            minWidth: 'min-content',
             backgroundColor: 'transparent',
             borderColor: 'transparent',
             borderRadius: '9999px',
           },
+          '& .MuiToggleButton-root.Mui-disabled': { borderColor: 'transparent' },
           '& .MuiToggleButton-root.Mui-selected, & .MuiToggleButton-root.Mui-selected:hover': {
             backgroundColor: 'transparent',
             color: 'primary.contrastText',

@@ -18,7 +18,6 @@ import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
@@ -36,6 +35,7 @@ import {
 } from '@/services/localData';
 import { useConsent } from '@/components/consent/ConsentContext';
 import HoldToConfirm from '@/components/tactile-ui/HoldToConfirm';
+import ScrollTableContainer from '@/components/ScrollTableContainer';
 
 /**
  * Política de privacidade + painel de direitos do titular (LGPD Art. 18) em
@@ -185,7 +185,7 @@ export default function PrivacidadePage() {
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
             {t('privacidade.dataIntro')}
           </Typography>
-          <TableContainer component={Paper} variant="outlined">
+          <ScrollTableContainer label={t('privacidade.dataTitle')} component={Paper} variant="outlined">
             <Table size="small" aria-label={t('privacidade.dataTitle')}>
               <TableHead>
                 <TableRow>
@@ -212,7 +212,7 @@ export default function PrivacidadePage() {
                 ))}
               </TableBody>
             </Table>
-          </TableContainer>
+          </ScrollTableContainer>
         </Section>
 
         <Section title={t('privacidade.thirdPartyTitle', I18N_PLATFORM)}>

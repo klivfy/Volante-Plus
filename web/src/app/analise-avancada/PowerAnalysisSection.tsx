@@ -5,13 +5,13 @@ import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import { Lottery } from '@/types/domain';
 import { expectedHitsFor, powerTable } from '@/engine/powerAnalysis';
+import ScrollTableContainer from '@/components/ScrollTableContainer';
 import { decimal, percent } from './format';
 import SectionAccordion from './SectionAccordion';
 
@@ -29,7 +29,7 @@ export default function PowerAnalysisSection({ lottery }: { lottery: Lottery }) 
             expected: decimal.format(expectedHitsFor(lottery)),
           })}
         </Typography>
-        <TableContainer>
+        <ScrollTableContainer label={t('advanced.power.title')}>
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -54,7 +54,7 @@ export default function PowerAnalysisSection({ lottery }: { lottery: Lottery }) 
               ))}
             </TableBody>
           </Table>
-        </TableContainer>
+        </ScrollTableContainer>
       </Stack>
     </SectionAccordion>
   );

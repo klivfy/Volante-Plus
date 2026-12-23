@@ -7,7 +7,6 @@ import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
@@ -15,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { getDraws } from '@/services/db';
 import { Lottery } from '@/types/domain';
 import { useAdvancedWorker } from '@/hooks/useAdvancedWorker';
+import ScrollTableContainer from '@/components/ScrollTableContainer';
 import { decimal, percent } from './format';
 import SectionAccordion from './SectionAccordion';
 import RunningHint from './RunningHint';
@@ -31,7 +31,7 @@ export default function FairnessSection({ lottery }: { lottery: Lottery }) {
           variant="outlined"
           onClick={() => run(async () => ({ lottery, draws: await getDraws(lottery) }))}
           disabled={loading}
-          startIcon={loading ? <CircularProgress size={16} /> : undefined}
+          startIcon={loading ? <CircularProgress size={16} aria-hidden /> : undefined}
         >
           {loading ? t('advanced.running') : t('advanced.fairness.run')}
         </Button>
@@ -56,7 +56,7 @@ export default function FairnessSection({ lottery }: { lottery: Lottery }) {
             </Alert>
 
             <Typography variant="subtitle2" component="h3">{t('advanced.fairness.gapTitle')}</Typography>
-            <TableContainer>
+            <ScrollTableContainer label={t('advanced.fairness.gapTitle')}>
               <Table size="small">
                 <TableHead>
                   <TableRow>
@@ -77,7 +77,7 @@ export default function FairnessSection({ lottery }: { lottery: Lottery }) {
                   ))}
                 </TableBody>
               </Table>
-            </TableContainer>
+            </ScrollTableContainer>
 
             <Typography variant="subtitle2" component="h3">{t('advanced.fairness.walkForwardTitle')}</Typography>
             <Typography variant="body2" color="text.secondary">

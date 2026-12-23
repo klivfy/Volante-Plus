@@ -15,7 +15,6 @@ import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
 import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -32,6 +31,8 @@ import { reportDbError } from '@/services/errorReporter';
 import { getDrawsAfter, getDrawsUpTo, savePerformances } from '@/services/db';
 import { cutoffBounds, todayUtcIso, validateCutoffDate } from '@/engine/backtestCutoff';
 import { Lottery, MIN_GAMES, TrevoStrategy } from '@/types/domain';
+import { formatIsoDate } from '@/lib/formatDate';
+import ScrollTableContainer from '@/components/ScrollTableContainer';
 
 const percentFormatter = new Intl.NumberFormat('pt-BR', {
   style: 'percent',
@@ -56,9 +57,9 @@ function Trend({ observed, expected }: TrendProps) {
     return null;
   }
   return observed > expected ? (
-    <TrendingUpIcon fontSize="small" color="success" sx={{ verticalAlign: 'middle', ml: 0.5 }} />
+    <TrendingUpIcon fontSize="small" color="action" sx={{ verticalAlign: 'middle', ml: 0.5 }} />
   ) : (
-    <TrendingDownIcon fontSize="small" color="error" sx={{ verticalAlign: 'middle', ml: 0.5 }} />
+    <TrendingDownIcon fontSize="small" color="action" sx={{ verticalAlign: 'middle', ml: 0.5 }} />
   );
 }
 
@@ -82,6 +83,8 @@ export default function BacktestingPage() {
   const [trevoStrategy, setTrevoStrategy] = useState(TrevoStrategy.ECONOMICO);
   const [submitting, setSubmitting] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  // Erro da data fica no próprio campo; os demais, no aviso abaixo do formulário.
+  const [cutoffError, setCutoffError] = useState<string | null>(null);
   const cutoffRef = useRef<HTMLInputElement>(null);
   const reducedMotion = useReducedMotion();
 
@@ -105,6 +108,7 @@ export default function BacktestingPage() {
     setTrackedLottery(lottery);
     setReportStale(true);
     setLocalError(null);
+    setCutoffError(null);
   }
 
   // Limites do seletor de data por modalidade: do primeiro sorteio oficial
@@ -122,15 +126,16 @@ export default function BacktestingPage() {
 
   async function handleRun(): Promise<void> {
     setLocalError(null);
+    setCutoffError(null);
     const cutoffCheck = validateCutoffDate(cutoffDate, lottery, cutoffLimits.max);
     if (!cutoffCheck.ok) {
       const { reason } = cutoffCheck;
       if (reason === 'before-first-draw') {
-        setLocalError(t('backtesting.cutoffBeforeFirstDraw', { date: cutoffLimits.min }));
+        setCutoffError(t('backtesting.cutoffBeforeFirstDraw', { date: formatIsoDate(cutoffLimits.min) }));
       } else if (reason === 'future') {
-        setLocalError(t('backtesting.cutoffFuture', { date: cutoffLimits.max }));
+        setCutoffError(t('backtesting.cutoffFuture', { date: formatIsoDate(cutoffLimits.max) }));
       } else {
-        setLocalError(t('backtesting.invalidCutoff'));
+        setCutoffError(t('backtesting.invalidCutoff'));
       }
       nudgeInvalid(cutoffRef.current, reducedMotion);
       return;
@@ -144,12 +149,12 @@ export default function BacktestingPage() {
       ]);
 
       if (training.length === 0) {
-        setLocalError(t('backtesting.noTrainingDraws', { date: cutoffDate }));
+        setCutoffError(t('backtesting.noTrainingDraws', { date: formatIsoDate(cutoffDate) }));
         return;
       }
 
       if (validation.length === 0) {
-        setLocalError(t('backtesting.noValidationDraws', { date: cutoffDate }));
+        setCutoffError(t('backtesting.noValidationDraws', { date: formatIsoDate(cutoffDate) }));
         return;
       }
 
@@ -222,15 +227,19 @@ export default function BacktestingPage() {
                 type="date"
                 value={cutoffDate}
                 inputRef={cutoffRef}
-                error={localError !== null && cutoffDate.length === 0}
-                onChange={(event) => setCutoffDate(event.target.value)}
+                error={cutoffError !== null}
+                onChange={(event) => {
+                  setCutoffDate(event.target.value);
+                  setCutoffError(null);
+                }}
                 slotProps={{
                   inputLabel: { shrink: true },
+                  formHelperText: { role: cutoffError ? 'alert' : undefined },
                   htmlInput: { min: cutoffLimits.min, max: cutoffLimits.max },
                 }}
-                helperText={t('backtesting.cutoffHelper', {
-                  min: cutoffLimits.min,
-                  max: cutoffLimits.max,
+                helperText={cutoffError ?? t('backtesting.cutoffHelper', {
+                  min: formatIsoDate(cutoffLimits.min),
+                  max: formatIsoDate(cutoffLimits.max),
                 })}
                 disabled={running}
                 fullWidth
@@ -272,7 +281,21 @@ export default function BacktestingPage() {
 
         {showReport && report && (
           <>
-            <TableContainer component={Card} variant="outlined">
+            <Box role="status" data-testid="backtest-conclusion">
+              <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
+                {t('backtesting.resultTitle')}
+              </Typography>
+              <Typography variant="body1">
+                {t('backtesting.conclusion', {
+                  mean: decimalFormatter.format(report.stats.mean),
+                  expected: decimalFormatter.format(report.expectedMeanHits),
+                })}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                {t('backtesting.footnote')}
+              </Typography>
+            </Box>
+            <ScrollTableContainer label={t('backtesting.resultTitle')} component={Card} variant="outlined">
               <Table size="small">
                 <TableBody>
                   <TableRow>
@@ -346,9 +369,9 @@ export default function BacktestingPage() {
                   </TableRow>
                 </TableBody>
               </Table>
-            </TableContainer>
+            </ScrollTableContainer>
 
-            <TableContainer component={Card} variant="outlined">
+            <ScrollTableContainer label={t('coverage.validationTitle')} component={Card} variant="outlined">
               <Table size="small" aria-label={t('coverage.validationTitle')}>
                 <TableBody>
                   <TableRow>
@@ -377,12 +400,9 @@ export default function BacktestingPage() {
                   </TableRow>
                 </TableBody>
               </Table>
-            </TableContainer>
+            </ScrollTableContainer>
             <Typography variant="caption" color="text.secondary">
               {t('coverage.validationNote')}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {t('backtesting.footnote')}
             </Typography>
 
             <Button variant="outlined" size="large" onClick={handleUseForGeneration}>

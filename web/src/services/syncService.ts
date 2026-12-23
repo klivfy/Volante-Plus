@@ -27,6 +27,12 @@ export const LATEST_CHECK_INTERVAL_MS = 30 * 60 * 1000;
 /** Evento disparado em `window` quando a sincronização grava concursos novos. */
 export const HISTORY_UPDATED_EVENT = 'volante:history-updated';
 
+/**
+ * Evento disparado quando a consulta de uma modalidade termina, com ou sem
+ * concurso novo. Só atualiza a situação exibida; não refaz análise.
+ */
+export const HISTORY_CHECKED_EVENT = 'volante:history-checked';
+
 const LAST_SYNC_CONFIG_KEY = 'lastSyncAt';
 const STATUS_KEY_PREFIX = 'historyStatus:';
 const ALARM_NAME = 'volante-plus-sync';
@@ -124,9 +130,9 @@ export async function getHistorySummary(lottery: Lottery): Promise<HistorySummar
   };
 }
 
-function announceHistoryUpdate(): void {
+function announce(eventName: string): void {
   if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
-    window.dispatchEvent(new Event(HISTORY_UPDATED_EVENT));
+    window.dispatchEvent(new Event(eventName));
   }
 }
 
@@ -153,6 +159,7 @@ export async function syncNow(options: SyncOptions = {}): Promise<SyncReport[]> 
       save: saveDraws,
     });
     await saveSyncStatusBestEffort(report);
+    announce(HISTORY_CHECKED_EVENT);
     reports.push(report);
   }
   try {
@@ -160,7 +167,7 @@ export async function syncNow(options: SyncOptions = {}): Promise<SyncReport[]> 
   } catch {
     // Mesmo contrato: falha ao carimbar o timestamp não deve lançar além daqui.
   }
-  if (reports.some((r) => r.added > 0)) announceHistoryUpdate();
+  if (reports.some((r) => r.added > 0)) announce(HISTORY_UPDATED_EVENT);
   return reports;
 }
 

@@ -59,7 +59,7 @@ export default function PayoutSharePanel({ assessment }: PayoutSharePanelProps) 
           color={positive ? 'primary.main' : 'error.main'}
         >
           {gainPercent >= 0 ? '+' : ''}
-          {gainPercent.toFixed(1)}%
+          {gainPercent.toFixed(1).replace('.', ',')}%
         </Typography>
         <Typography variant="body2" color="text.secondary">
           {positive ? t('payoutShare.moreOnWin') : t('payoutShare.lessOnWin')}
@@ -82,7 +82,7 @@ export default function PayoutSharePanel({ assessment }: PayoutSharePanelProps) 
               {t('payoutShare.relativePopularity')}
             </Typography>
             <Typography variant="body2" sx={{ fontWeight: 500 }}>
-              {averageRelativePopularity(assessment).toFixed(2)}×
+              {averageRelativePopularity(assessment).toFixed(2).replace('.', ',')}×
             </Typography>
           </Stack>
           <Stack direction="row" sx={{ justifyContent: 'space-between' }}>

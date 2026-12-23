@@ -41,7 +41,8 @@ export function historyFreshnessNotices(input: FreshnessInput): FreshnessNotice[
   if (
     input.lastContest !== null &&
     input.lastContest <= seed.lastContest &&
-    input.reachable !== true
+    // `null` é "ainda não consultou": avisar aí seria acusar uma falha que não houve.
+    input.reachable === false
   ) {
     notices.push({ kind: 'seed-only', messageKey: 'history.seedOnly' });
   } else if (input.lastDate && daysBetween(input.lastDate, input.today) > STALE_HISTORY_DAYS) {
