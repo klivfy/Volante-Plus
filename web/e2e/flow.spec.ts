@@ -82,7 +82,7 @@ test.describe('número de apostas do concurso', () => {
       acumulou: false,
     });
     await page.goto('/');
-    await expect(page.getByText('Concurso 3102')).toBeVisible();
+    await expect(page.getByText('Concurso 3102', { exact: true })).toBeVisible();
     await expect(page.getByText('ACUMULADA!')).toHaveCount(0);
     await expect(page.getByText(/6\.000\.000 apostas, pela arrecadação do concurso anterior/)).toBeVisible();
     await expect(page.getByTestId('virada-panel')).toHaveCount(0);
@@ -110,6 +110,8 @@ test.describe('número de apostas do concurso', () => {
     await page.getByRole('button', { name: /gerar jogos/i }).click();
     await expect(page.getByTestId('virada-prize')).toContainText(/de R\$ 1\d\d milhões a R\$ 1\d\d milhões/);
     await expect(page.getByTestId('virada-loss')).toContainText('A perda esperada é de R$');
+    // Um só número de retorno na Virada: o do painel dela, que conta a descida do prêmio.
+    await expect(page.getByTestId('contest-return')).toHaveCount(0);
   });
 });
 

@@ -7,7 +7,7 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 ### Adicionado (retorno do concurso)
 
 - Web: o painel do lote mostra quanto o prêmio principal do concurso devolve em
-  média, quando a pessoa informa o número de apostas.
+  média, com o número de apostas informado ou estimado pela arrecadação.
 
 ### Desempenho
 
