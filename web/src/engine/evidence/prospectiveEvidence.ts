@@ -56,6 +56,8 @@ export function evaluateEvidence(
   lottery: Lottery,
   draws: readonly Draw[],
   model: FrozenEvidenceModel = FROZEN_EVIDENCE_MODELS[lottery],
+  /** Chamado a cada concurso contado, com a evidência logo depois dele. */
+  onCounted?: (draw: Draw, evidence: number) => void,
 ): EvidenceState {
   const rules = lotteryRules(lottery);
   const { numbers: numberWeights, trevos: trevoWeights } = model.weights;
@@ -91,6 +93,7 @@ export function evaluateEvidence(
     maxLogEvidence = Math.max(maxLogEvidence, logEvidence);
     contests++;
     lastContest = draw.contestNumber;
+    onCounted?.(draw, Math.exp(logEvidence));
     if (logEvidence >= threshold) return state('confirmed');
     if (contests === EVIDENCE_MAX_CONTESTS) return state('not-confirmed');
   }
