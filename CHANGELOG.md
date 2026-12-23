@@ -12,6 +12,7 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 ### Added
 - **Painel de evidência por período (web)**: o painel da tela inicial compara 36 trechos do histórico e desconta a quantidade de comparações. Na Mega-Sena, o trecho 1.551 a 3.099 aparece como desvio, apresentado como hipótese em teste, com link para o placar. O método e o painel inteiro entram na calibração semanal. Os jogos gerados não mudam.
 - **Placar de previsões (web)**: a tela `/placar`, aberta pela Análise Avançada, compara a previsão do modelo registrado com os resultados seguintes ao ajuste. Na Mega-Sena, avisa que os concursos 3.064 a 3.099 saíram antes do registro. Mostra as dezenas de maior peso, os acertos ao lado do esperado ao acaso, a faixa de 80% da soma e a evidência acumulada. Atualiza quando chega um concurso novo e não muda os jogos gerados.
+- **Conferência com a Caixa**: os concursos do histórico que tinham uma só fonte foram conferidos com o portal da Caixa, em dezenas, trevos e datas. A verificação de procedência passa a acusar qualquer mudança posterior nas faixas conferidas.
 
 ### Changed
 - **Análise Avançada em segundo plano (web)**: os testes de aleatoriedade, a comparação de estratégias e a simulação de banca rodam fora da thread da tela, que continua respondendo durante o cálculo. Antes, a tela da Quina podia travar por mais de dois minutos em um celular lento. Trocar de modalidade ou sair da tela cancela o cálculo. Os resultados são os mesmos para as mesmas sementes.

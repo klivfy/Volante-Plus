@@ -39,3 +39,7 @@ Resultado em 23/12/2026, com 2.000 concursos por histórico: no negativo, chegar
 ## Ajustes proibidos
 
 Pesos, limite, máximo de concursos e início da contagem não mudam depois do registro. Se a conferência corrigir um concurso usado no ajuste, os pesos continuam os mesmos e a correção é anotada aqui. Qualquer outra mudança vira versão 2, julgada só por concursos ainda não sorteados.
+
+## Conferência oficial
+
+Em 23/12/2026, os concursos 3.064 a 3.099 da Mega-Sena, os únicos já contados, foram conferidos com o portal da Caixa. Dezenas e datas são idênticas, e a evidência continua em 3,58. O registro está em `web/src/data/officialCheck/caixa.json`.
