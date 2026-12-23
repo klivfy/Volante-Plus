@@ -31,9 +31,9 @@
     "performanceError": "Não foi possível calcular o desempenho das dezenas.",
     "batchLimited": "Com {{available}} dezenas analisadas, é possível gerar até {{max}} jogo(s) sem repetição de dezenas.",
     "batchTruncated": "Pedido de {{requested}} jogos; o lote saiu com {{delivered}} porque cada jogo usa dezenas distintas e não havia espaço para todos.",
-    "strategyNote": "O motor escolhe lotes de mesmo custo pela cobertura (chance de ao menos um prêmio). Isso não aumenta a chance de acertar o sorteio em relação ao acaso.",
+    "strategyNote": "O motor escolhe lotes de mesmo custo pela cobertura (chance de ao menos um prêmio). Entre lotes com a mesma cobertura, prefere as dezenas menos apostadas, para dividir menos um eventual prêmio. Isso não aumenta a chance de acertar o sorteio em relação ao acaso.",
     "dataSourceManual": "Os dados do seu backtesting manual orientam a escolha das dezenas por 24 h — sem alegação de vantagem preditiva.",
-    "dataSourceAuto": "Pesos históricos só entram na seleção se a validação temporal passar; no padrão, a cobertura uniforme prevalece.",
+    "dataSourceAuto": "O histórico não influencia as dezenas: os pesos históricos só entram se a evidência em concursos novos, conferidos com a Caixa, atingir o critério registrado.",
     "modeAvulsos": "Jogos avulsos",
     "modeFechamento": "Fechamento",
     "modeLabel": "Modo de geração"
@@ -118,7 +118,7 @@
     "missionTitle": "Missão",
     "missionBody": "Usar o histórico das loterias para testar, validar ou refutar empiricamente modelos matemáticos via backtesting transparente — sem promessas de \"números quentes\". Cada sorteio é um evento independente: nenhuma dezena carrega memória do que saiu antes.",
     "howTitle": "Como os jogos são gerados",
-    "howBody": "O Volante+ compara lotes de mesmo custo e conta os resultados que dão pelo menos um prêmio. A geração automática testa pequenos vieses hipotéticos e só usa pesos históricos na seleção quando a comparação em concursos posteriores ao treino atende ao critério de evidência.",
+    "howBody": "O Volante+ compara lotes de mesmo custo e conta os resultados que dão pelo menos um prêmio. Entre lotes com a mesma cobertura, prefere as dezenas menos apostadas, para dividir menos um eventual prêmio. Os pesos históricos só entram na seleção se a evidência em concursos posteriores ao registro do critério, conferidos com a Caixa, atingir o limite registrado.",
     "backtestTitle": "Backtesting",
     "backtestBody": "A tela de Backtesting mede o desempenho das dezenas apenas na janela de treino (concursos até a data de corte) e valida os jogos gerados contra os concursos reais posteriores. O resultado é comparado ao baseline hipergeométrico — a média de acertos que o acaso puro já entregaria. A expectativa é que o método não o supere de forma consistente: é exatamente essa a hipótese que o app existe para testar.",
     "privacyTitle": "Privacidade",
@@ -251,7 +251,22 @@
     "relativePopularity": "Popularidade relativa média",
     "tickets": "Apostas estimadas no concurso",
     "ticketsInput": "Apostas no concurso (opcional)",
-    "ticketsInputHelp": "Necessário para medir o rateio do prêmio entre os jogos gerados"
+    "ticketsInputHelp": "Necessário para medir o rateio do prêmio entre os jogos gerados",
+    "ticketsLastContest": "Estimativa em uso: {{tickets}} apostas, pela arrecadação do concurso anterior. Para trocar, digite outro número.",
+    "ticketsVirada": "Estimativa em uso: {{tickets}} apostas, as da última Mega da Virada. Para trocar, digite outro número.",
+    "measured": "A popularidade foi medida nos ganhadores de concursos anteriores, com uma só fonte de dados. Ela não considera sequências nem desenhos no volante.",
+    "heuristic": "Nesta modalidade, a popularidade é uma aproximação baseada em estudos de outros países."
+  },
+  "virada": {
+    "title": "Mega da Virada: com quantos você dividiria",
+    "rules": "Apostas individuais até 31/12 às 22h, no horário de Brasília. O sorteio é em 1º de janeiro, às 11h.",
+    "average": "Um jogo comum que acertasse a sena receberia em média {{value}}, porque o prêmio é dividido entre os ganhadores.",
+    "generate": "Gere os jogos para comparar: o gerador prefere dezenas menos apostadas.",
+    "games": "Se um dos jogos em tela acertasse a sena, receberia em média de {{low}} a {{high}}.",
+    "gamesSingle": "Se um dos jogos em tela acertasse a sena, receberia em média {{value}}.",
+    "loss": "A perda esperada é de {{low}} a {{high}} por aposta de R$ 6,00.",
+    "lossSingle": "A perda esperada é de {{value}} por aposta de R$ 6,00.",
+    "note": "A chance de acertar a sena é de 1 em 50.063.860 para qualquer jogo, e quase sempre a aposta não recebe nada. A conta usa o prêmio estimado divulgado e {{tickets}} de apostas. São estimativas, não promessa de prêmio."
   },
   "batchOdds": {
     "title": "Chance real do lote",

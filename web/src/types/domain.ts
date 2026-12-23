@@ -29,6 +29,10 @@ export interface NextDrawInfo {
   contestNumber: number;
   drawDate: string;
   estimatedPrize: number;
+  /** O último concurso não teve ganhador na faixa principal. Ausente se a API não informar. */
+  accumulated?: boolean;
+  /** Arrecadação do último concurso, em reais. Ausente quando ele foi especial. */
+  lastCollection?: number;
 }
 
 /**

@@ -55,7 +55,6 @@ export default function NextDrawCard({ nextDraw, loading }: NextDrawCardProps) {
   }
 
   const { date, time } = formatDrawMoment(nextDraw.drawDate);
-  const isAccumulated = nextDraw.estimatedPrize > 0;
 
   return (
     <Card variant="outlined">
@@ -69,7 +68,7 @@ export default function NextDrawCard({ nextDraw, loading }: NextDrawCardProps) {
               <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700 }}>
                 {t('nextDraw.contest', { number: nextDraw.contestNumber })}
               </Typography>
-              {isAccumulated && (
+              {nextDraw.accumulated && (
                 <Chip
                   label={t('nextDraw.accumulated')}
                   size="small"

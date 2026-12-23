@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
 
 test('fluxo completo: abrir página → selecionar loteria → gerar jogos → ver resultados', async ({ page }) => {
   await page.goto('/');
@@ -40,22 +40,75 @@ test('backtesting exibe o comparativo temporal de cobertura', async ({ page }) =
   await expect(page.getByRole('cell', { name: 'Concursos com algum prêmio' })).toBeVisible();
 });
 
-test('rateio do prêmio só aparece quando o número de apostas é informado', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Volante+' })).toBeVisible();
+/** Último concurso devolvido pela API de terceiros; sem corpo, a API está fora do ar. */
+async function mockLatest(page: Page, body?: Record<string, unknown>): Promise<void> {
+  await page.route('https://loteriascaixa-api.herokuapp.com/**', (route) =>
+    body ? route.fulfill({ json: body }) : route.abort(),
+  );
+}
 
-  const generateButton = page.getByRole('button', { name: /gerar jogos/i });
-  await expect(generateButton).toBeEnabled({ timeout: 15_000 });
-  await generateButton.click();
-  await expect(page.getByText('Jogo 01')).toBeVisible();
+test.describe('número de apostas do concurso', () => {
+  // O service worker buscaria a API por fora da interceptação.
+  test.use({ serviceWorkers: 'block' });
 
-  // Sem apostas informadas: o rateio depende de quantas pessoas concorrem, e
-  // sem esse número exibir um ganho seria inventá-lo — o painel não aparece.
-  await expect(page.getByText('Rateio do prêmio', { exact: true })).toHaveCount(0);
+  test('sem a API, o rateio só aparece quando a pessoa informa as apostas', async ({ page }) => {
+    await mockLatest(page);
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Volante+' })).toBeVisible();
 
-  await page.getByLabel('Apostas no concurso (opcional)').fill('10000000');
+    const generateButton = page.getByRole('button', { name: /gerar jogos/i });
+    await expect(generateButton).toBeEnabled({ timeout: 15_000 });
+    await generateButton.click();
+    await expect(page.getByText('Jogo 01')).toBeVisible();
 
-  // O painel aparece com a ressalva obrigatória — nunca o número sem ela.
-  await expect(page.getByText('Rateio do prêmio', { exact: true })).toBeVisible();
-  await expect(page.getByText(/Este número não é chance de ganhar/)).toBeVisible();
+    // Sem apostas informadas: o rateio depende de quantas pessoas concorrem, e
+    // sem esse número exibir um ganho seria inventá-lo — o painel não aparece.
+    await expect(page.getByText('Rateio do prêmio', { exact: true })).toHaveCount(0);
+
+    await page.getByLabel('Apostas no concurso (opcional)').fill('10000000');
+
+    // O painel aparece com a ressalva obrigatória — nunca o número sem ela.
+    await expect(page.getByText('Rateio do prêmio', { exact: true })).toBeVisible();
+    await expect(page.getByText(/Este número não é chance de ganhar/)).toBeVisible();
+  });
+
+  test('com a arrecadação do último concurso, o rateio aparece sozinho e sem selo de acumulada', async ({ page }) => {
+    await mockLatest(page, {
+      concurso: 3101,
+      proximoConcurso: 3102,
+      dataProximoConcurso: '07/01/2027',
+      valorEstimadoProximoConcurso: 3500000,
+      valorArrecadado: 36000000,
+      acumulou: false,
+    });
+    await page.goto('/');
+    await expect(page.getByText('Concurso 3102')).toBeVisible();
+    await expect(page.getByText('ACUMULADA!')).toHaveCount(0);
+    await expect(page.getByText(/6\.000\.000 apostas, pela arrecadação do concurso anterior/)).toBeVisible();
+    await expect(page.getByTestId('virada-panel')).toHaveCount(0);
+
+    await page.getByRole('button', { name: /gerar jogos/i }).click();
+    await expect(page.getByText('Rateio do prêmio', { exact: true })).toBeVisible();
+    await expect(page.getByText(/Este número não é chance de ganhar/)).toBeVisible();
+  });
+
+  test('na Mega da Virada, o prêmio dividido vem com a perda esperada', async ({ page }) => {
+    await mockLatest(page, {
+      concurso: 3099,
+      proximoConcurso: 3100,
+      dataProximoConcurso: '01/01/2027',
+      valorEstimadoProximoConcurso: 1000000000,
+      valorArrecadado: 35925480,
+      acumulou: false,
+    });
+    await page.goto('/');
+    const panel = page.getByTestId('virada-panel');
+    await expect(panel).toContainText('receberia em média R$ 98 milhões', { timeout: 15_000 });
+    await expect(panel).toContainText('Gere os jogos para comparar');
+    await expect(panel).toContainText('1 em 50.063.860');
+
+    await page.getByRole('button', { name: /gerar jogos/i }).click();
+    await expect(page.getByTestId('virada-prize')).toContainText(/de R\$ 1\d\d milhões a R\$ 1\d\d milhões/);
+    await expect(page.getByTestId('virada-loss')).toContainText('A perda esperada é de R$');
+  });
 });

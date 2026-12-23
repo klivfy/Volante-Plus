@@ -11,11 +11,17 @@ import { confirmedWeights } from './evidence/prospectiveEvidence';
 import { FROZEN_EVIDENCE_MODELS } from './evidence/preregistration';
 import { generateGames } from './gameGenerator';
 import { binomial } from './hypergeometric';
+import { POPULARITY_MODELS, popularityScore } from './measuredPopularity';
 import { classifyHits, lotteryRules } from './prizeRules';
 import { createSeededRandom, defaultRandom, RandomSource } from './random';
-import { unpopularityPenalty } from './unpopularity';
 
 const CANDIDATE_BATCHES = 16;
+/**
+ * Lotes sorteados quando só a popularidade os distingue e ela foi medida. A
+ * escolha continua aleatória: entre 200 lotes, duas pessoas recebem jogos
+ * diferentes, e o app não cria um bilhete popular.
+ */
+const MEASURED_CANDIDATE_BATCHES = 200;
 const PRIOR_DRAWS = 100;
 const HISTORICAL_WEIGHT_LIMIT = Math.log(1.25);
 const VALIDATION_SEEDS = [20261209, 20261210, 20261211, 20261212];
@@ -76,11 +82,12 @@ function candidateBatches(
   random: RandomSource,
   trevoStrategy: TrevoStrategy,
   manual?: { numbers: NumberPerformance[]; trevos: NumberPerformance[] },
+  size = CANDIDATE_BATCHES,
 ): GameBatch[] {
   const rules = lotteryRules(lottery);
   const numbers = manual?.numbers ?? uniformPerformances(rules.numberUniverse);
   const trevos = manual?.trevos ?? uniformPerformances(rules.trevoUniverse);
-  return Array.from({ length: CANDIDATE_BATCHES }, () =>
+  return Array.from({ length: size }, () =>
     generateGames(lottery, count, numbers, {
       random,
       trevoStrategy,
@@ -108,7 +115,7 @@ function selectBatch(batches: readonly GameBatch[], weights?: DrawWeights) {
       historical,
       minimum: Math.min(uniform.minimum, mild ?? Infinity, historical ?? Infinity),
       payoutPenalty: batch.games.reduce(
-        (sum, game) => sum + unpopularityPenalty(batch.lottery, game.numbers), 0,
+        (sum, game) => sum + popularityScore(batch.lottery, game.numbers), 0,
       ),
     };
   });
@@ -230,6 +237,7 @@ export function suggestCoveredBatch(
   const weights = options.manual ? undefined : confirmedWeights(lottery, draws);
   const candidates = candidateBatches(
     lottery, count, options.random ?? defaultRandom, TrevoStrategy.ECONOMICO, options.manual,
+    options.manual || weights || !POPULARITY_MODELS[lottery] ? CANDIDATE_BATCHES : MEASURED_CANDIDATE_BATCHES,
   );
   const selected = selectBatch(candidates, weights);
   // Cenários de sensibilidade: os mesmos pesos que a trava pode ligar, mesmo

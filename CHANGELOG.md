@@ -12,9 +12,19 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 - Trocar de modalidade não remonta mais um tema já montado nem redesenha quem só lê o contexto do tema.
 
 ### Added
+- **Jogos menos disputados (web, Android e Windows)**: na Mega-Sena e na Quina, o gerador prefere as dezenas menos apostadas no Brasil, medidas nos ganhadores de cada concurso (`docs/estudos/popularidade-brasil/`). Quem acerta divide o prêmio com menos gente. A chance de acertar é a mesma. A +Milionária ainda não foi medida e segue com a aproximação anterior.
+- **Mega da Virada (web)**: painel com o prêmio médio de quem acertar, já dividido entre os ganhadores, ao lado da perda esperada por aposta.
+- **Apostas do concurso preenchidas (web)**: o rateio usa a arrecadação do concurso anterior. Na Mega da Virada, usa as apostas da Virada passada. Ainda é possível digitar outro número.
 - **Painel de evidência por período (web)**: o painel da tela inicial compara 36 trechos do histórico e desconta a quantidade de comparações. Na Mega-Sena, o trecho 1.551 a 3.099 aparece como desvio, apresentado como hipótese em teste, com link para o placar. O método e o painel inteiro entram na calibração semanal. Os jogos gerados não mudam.
 - **Placar de previsões (web)**: a tela `/placar`, aberta pela Análise Avançada, compara a previsão do modelo registrado com os resultados seguintes ao ajuste. Na Mega-Sena, avisa que os concursos 3.064 a 3.099 saíram antes do registro. Mostra as dezenas de maior peso, os acertos ao lado do esperado ao acaso, a faixa de 80% da soma e a evidência acumulada. Atualiza quando chega um concurso novo e não muda os jogos gerados.
 - **Conferência com a Caixa**: os concursos 1.532 a 2.797 da Mega-Sena e os que tinham uma só fonte foram conferidos com o portal da Caixa, em dezenas, trevos e datas. A verificação de procedência passa a acusar qualquer mudança posterior nas faixas conferidas.
+
+### Fixed
+- **"ACUMULADA!" em todo concurso (web)**: o selo aparecia mesmo quando o último concurso tinha ganhador.
+- **Retorno da Mega da Virada (Android)**: a tela mostrava 76% do valor apostado, porque contava as apostas do concurso comum anterior. Agora usa as apostas da última Virada, o prêmio anunciado e a divisão 90/5/5: cerca de 36%. Depois de um concurso especial, a tela deixa de estimar em vez de usar a arrecadação dele.
+- **Divisão por faixa da Mega-Sena (Android e Windows)**: desde o concurso 3.073, a quina e a quadra ficam com 10% do prêmio cada uma. O app usava 13% e 15%.
+- **Número de jogos cortado (web)**: o campo "Quantos jogos" mostrava só a metade de cima do número.
+- **Textos sobre o histórico (web)**: a tela inicial e a tela Sobre ainda descreviam a regra antiga dos pesos históricos.
 
 ### Changed
 - **Trava do gerador no Android e no Windows**: a frequência do histórico deixa de influenciar as dezenas e os trevos sugeridos. Como na web, os pesos históricos só entram com evidência 60 em concursos novos e dezenas conferidas na Caixa. A tela mostra a origem dos pesos, e continua possível usar os dados do próprio backtest.

@@ -2,7 +2,7 @@ import { Draw, GameBatch, GeneratedGame, Lottery } from '../types/domain';
 import { hasTrevos, isPrized, lotteryRules } from './prizeRules';
 import { CLOSURE_TABLES } from './closureTables';
 import { defaultRandom, RandomSource } from './random';
-import { unpopularityPenalty } from './unpopularity';
+import { popularityScore } from './measuredPopularity';
 
 /**
  * Fechamento por cobertura combinatória (covering design C(v, k, t)).
@@ -344,7 +344,7 @@ export function generateClosure(
   }
 
   const design = designClosure(pool, rules.numbersPerBet, guarantee, (numbers) =>
-    unpopularityPenalty(lottery, numbers),
+    popularityScore(lottery, numbers),
   );
   if (options.maxGames !== undefined &&
     (design.games.length > options.maxGames || !verifyClosure(design, pool))) {
