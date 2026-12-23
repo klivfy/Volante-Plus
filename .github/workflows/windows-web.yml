@@ -2,6 +2,8 @@
 name: Windows (web empacotada)
 
 on:
+  push:
+    tags: ["v*-windows"]
   pull_request:
     paths: ["web/**", "windows-web/**", ".github/workflows/windows-web.yml"]
   workflow_dispatch:
@@ -37,12 +39,47 @@ jobs:
         working-directory: windows-web
       - run: npm run dist
         working-directory: windows-web
-      - name: Abre o programa sem internet
-        run: node smoke.mjs "dist/win-unpacked/Volante+.exe"
+      - name: Instala e abre o programa sem internet
+        shell: pwsh
         working-directory: windows-web
+        run: |
+          $setup = (Get-ChildItem dist/*-setup.exe).FullName
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'Volante+.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'programa não instalado' }
+          node smoke.mjs $exe.FullName
       - uses: actions/upload-artifact@v4
         with:
           name: volante-plus-web-windows
-          path: windows-web/dist/*-setup.exe
+          path: |
+            windows-web/dist/*-setup.exe
+            windows-web/dist/*-setup.exe.blockmap
+            windows-web/dist/latest.yml
           if-no-files-found: error
           retention-days: 30
+
+  # Tag `v<versão>-windows`: cria a release em rascunho. A atualização
+  # automática só enxerga a release depois de alguém publicá-la.
+  release:
+    name: Release em rascunho
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: volante-plus-web-windows
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(node -p "require('./windows-web/package.json').version")
+          if [ "$TAG" != "v$version-windows" ]; then
+            echo "::error::tag $TAG não corresponde à versão $version"
+            exit 1
+          fi
+          gh release create "$TAG" dist/* --draft --title "Volante+ para Windows $version" --notes "Instalador da versão web empacotada."

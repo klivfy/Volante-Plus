@@ -22,9 +22,22 @@ npm run dist       # dist/VolantePlus-Web-<versão>-setup.exe
 `npm start` abre sem instalar. `node smoke.mjs "dist/win-unpacked/Volante+.exe"`
 abre o programa sem internet e confere telas, histórico e persistência.
 
-## O que falta para distribuir
+## Publicar uma versão
 
-- Assinatura de código: sem ela o Windows avisa "editor desconhecido".
-- Atualização automática: cada versão nova exige baixar o instalador de novo.
-- Política de privacidade: o texto fala do site, não do programa instalado.
-- Notificações do próximo concurso com o programa fechado não existem.
+1. Suba a versão em `web/package.json` e `windows-web/package.json`.
+2. Crie a tag `v<versão>-windows` na `main`. O CI gera uma release em rascunho.
+3. Revise e publique a release no GitHub, como versão mais recente (não
+   "pre-release").
+
+O programa instalado consulta a release mais recente do repositório ao abrir,
+baixa a versão nova e a instala quando é fechado. Se outra release (Android,
+por exemplo) for marcada como a mais recente, ele não encontra atualização.
+
+Sem assinatura de código, a atualização confia no que estiver publicado no
+repositório: quem puder publicar uma release chega a todos os computadores.
+
+## O que ainda falta
+
+- Assinatura de código (exige certificado): sem ela o Windows avisa "editor
+  desconhecido".
+- Notificações do próximo concurso com o programa fechado.

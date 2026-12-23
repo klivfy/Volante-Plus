@@ -7,6 +7,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import NextLink from 'next/link';
 import { useTranslation } from 'react-i18next';
+import { I18N_PLATFORM } from '@/config/platform';
 
 export default function SobrePage() {
   const { t } = useTranslation();
@@ -57,7 +58,7 @@ export default function SobrePage() {
             {t('sobre.privacyTitle')}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-            {t('sobre.privacyBody')}
+            {t('sobre.privacyBody', I18N_PLATFORM)}
           </Typography>
           <Button component={NextLink} href="/privacidade" variant="outlined" size="small">
             {t('sobre.privacyLink')}

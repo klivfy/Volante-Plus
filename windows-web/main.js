@@ -2,6 +2,7 @@ const { app, BrowserWindow, Menu, net, protocol, session, shell } = require('ele
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+const { autoUpdater } = require('electron-updater');
 const { resolveFile } = require('./resolve');
 
 const ORIGIN = 'app://volante';
@@ -66,6 +67,9 @@ if (!app.requestSingleInstanceLock()) {
     );
     Menu.setApplicationMenu(null);
     createWindow();
+    // Baixa a release mais nova publicada no GitHub e instala ao fechar. Sem
+    // internet ou sem release, o programa segue na versão atual.
+    if (app.isPackaged) autoUpdater.checkForUpdatesAndNotify().catch(() => {});
   });
   app.on('window-all-closed', () => app.quit());
 }

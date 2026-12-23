@@ -161,3 +161,14 @@ test.describe('página /privacidade', () => {
     await expect(dialog.getByRole('switch', { name: 'Diagnóstico de erros' })).not.toBeChecked();
   });
 });
+
+test('recarregar na mesma sessão não quebra a hidratação', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/sobre');
+  await expect(page.locator('main h1')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('main h1')).toBeVisible();
+  await page.waitForTimeout(1000);
+  expect(errors).toEqual([]);
+});

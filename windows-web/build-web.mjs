@@ -11,7 +11,15 @@ const result = spawnSync('npx', ['next', 'build', '--webpack'], {
   cwd: web,
   stdio: 'inherit',
   shell: process.platform === 'win32',
-  env: { ...process.env, DESKTOP_BUILD: '1', NEXT_TELEMETRY_DISABLED: '1' },
+  env: {
+    ...process.env,
+    DESKTOP_BUILD: '1',
+    NEXT_PUBLIC_DESKTOP: '1',
+    // Vazios de propósito: um `.env` local não pode ligar métricas no programa.
+    NEXT_PUBLIC_PLAUSIBLE_DOMAIN: '',
+    NEXT_PUBLIC_SENTRY_DSN: '',
+    NEXT_TELEMETRY_DISABLED: '1',
+  },
 });
 if (result.status !== 0) process.exit(result.status ?? 1);
 
