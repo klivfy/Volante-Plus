@@ -62,10 +62,10 @@ def controles():
         nulos = nulos_h3(pool, T_CONTROLE)
         r = pool.map(_replica, tarefas, chunksize=1)
     h3 = [p_corrigido(p, nulos) <= ALFA_H3 for _, _, p in r]
-    neg_h1 = sum(pico >= LOG2_LIMIAR for _, pico, _ in r[:100])
+    neg_h1 = sum(int(pico >= LOG2_LIMIAR) for _, pico, _ in r[:100])
     neg_h3 = sum(h3[:100])
     blocos = {str(p): slice(100 + 30 * j, 130 + 30 * j) for j, p in enumerate(PESOS)}
-    pos_h1 = {p: sum(f >= LOG2_LIMIAR for f, _, _ in r[b]) / 30 for p, b in blocos.items()}
+    pos_h1 = {p: sum(int(f >= LOG2_LIMIAR) for f, _, _ in r[b]) / 30 for p, b in blocos.items()}
     pos_h3 = {p: sum(h3[b]) / 30 for p, b in blocos.items()}
     return dict(concursos=T_CONTROLE, negativo_alarmes_em_100=dict(H1=neg_h1, H3=neg_h3),
                 positivo_taxa_de_deteccao=dict(H1=pos_h1, H3=pos_h3),
