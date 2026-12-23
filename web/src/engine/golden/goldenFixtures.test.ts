@@ -15,6 +15,7 @@ import {
   serializeGoldenFixture,
 } from './goldenFixture';
 import { buildGoldenEvidence, serializeGoldenEvidence } from './goldenEvidence';
+import { serializeGoldenPopularity } from './goldenPopularity';
 
 /**
  * Anti-deriva das fixtures douradas (Fase 4, frente 1).
@@ -163,5 +164,11 @@ describe('fixture dourada da trava do gerador', () => {
       expect(scenarios.map(({ expected }) => expected.status))
         .toEqual(['counting', 'confirmed', 'interrupted', 'counting']);
     }
+  });
+});
+
+describe('fixture dourada da popularidade medida', () => {
+  it('re-gerada do motor é byte a byte a versão versionada', () => {
+    expect(serializeGoldenPopularity()).toBe(readFileSync(join(committedDir, 'popularity.json'), 'utf8'));
   });
 });

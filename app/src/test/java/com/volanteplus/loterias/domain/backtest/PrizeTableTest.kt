@@ -57,7 +57,7 @@ class PrizeTableTest {
         assertEquals(15 * 1431.0 / 50_063_860.0, faixas[2].probability, 1e-15)
     }
 
-    /** Os percentuais de rateio da Portaria SPA/MF 1.656/2025 somam 100%. */
+    /** Os percentuais em vigor desde o concurso 3.073 somam 100%. */
     @Test
     fun `percentuais de rateio da mega-sena somam cem por cento`() {
         val rateio = PrizeTable.tiers(Lottery.MEGA_SENA).sumOf { faixa ->
@@ -65,7 +65,7 @@ class PrizeTableTest {
         }
         val total = rateio + PrizeTable.MEGA_ACCUMULATED_SHARE + PrizeTable.MEGA_VIRADA_SHARE
         assertEquals(1.0, total, 1e-12)
-        assertEquals(0.68, rateio, 1e-12)
+        assertEquals(0.60, rateio, 1e-12)
     }
 
     @Test
@@ -172,9 +172,9 @@ class PrizeTableTest {
         val er = PrizeTable.expectedReturn(Lottery.MEGA_SENA)
         assertEquals(ShareBase.GROSS_PRIZE, er.shareBase)
         assertEquals(0.0, er.fixedTierReturn, 1e-12)
-        // 40% + 13% + 15% do bolo bruto
-        assertEquals(er.longRunReturn * 0.68, er.shareTierReturn, 1e-9)
-        assertEquals(0.68, er.immediateShareOfPrize, 1e-9)
+        // 40% + 10% + 10% do bolo bruto
+        assertEquals(er.longRunReturn * 0.60, er.shareTierReturn, 1e-9)
+        assertEquals(0.60, er.immediateShareOfPrize, 1e-9)
     }
 
     @Test

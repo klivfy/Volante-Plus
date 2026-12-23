@@ -24,6 +24,7 @@ Três formas de verdade, cada uma com o critério certo:
 | Frações exatas de probabilidade por faixa (`numerator`/`denominator` como inteiros, reduzidas por mdc) | **Byte a byte**: recomputadas com `BigInteger` no Kotlin e `BigInt` na web — a forma reduzida de um racional é única |
 | Grade de classificação (acertos → faixa), apostas/concursos canônicos, preços, garantias | **Igualdade exata** (inteiros e booleanos) |
 | Trava do gerador (`evidence.json`): critério, pesos congelados e estado da contagem | **Igualdade exata**, inclusive dos pesos; a evidência acumulada compara com tolerância relativa de 1e-9 |
+| Popularidade medida das dezenas (`popularity.json`): pesos, expoentes e jogos canônicos | **Igualdade exata** nos pesos e expoentes; a popularidade de cada jogo compara com tolerância relativa de 1e-9 |
 | Demais valores em ponto flutuante do motor | **Nada na fixture**: cada motor confronta o seu próprio double com a fração exata (tolerância relativa 1e-9) |
 
 Por que os demais floats não entram na fixture: os algoritmos das duas plataformas são
@@ -98,6 +99,9 @@ contrato entre plataformas, não snapshot.
   dezenas disjuntas e teto `maxDistinctGames` (spec 004 US2 / D1); os testes
   de unidade de cada lado verificam que um pool curto não completa N com
   reuso.
+- **Quantos candidatos o gerador compara**: com popularidade medida, a web
+  escolhe entre 200 lotes; o Kotlin, entre 12 jogos por vaga. A ordem de
+  preferência é a mesma.
 - **Uso dos pesos confirmados**: se a trava ligar, a web escolhe entre lotes
   candidatos pela cobertura ponderada, e o Kotlin usa os pesos nos tiers do
   gerador. A decisão de ligar, porém, é a mesma nos dois.
