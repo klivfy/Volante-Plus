@@ -28,7 +28,8 @@ export default function NextDrawCard({ nextDraw, loading }: NextDrawCardProps) {
 
   if (loading) {
     return (
-      <Card variant="outlined">
+      // Mesma altura do cartão preenchido, para o que vem abaixo não saltar.
+      <Card variant="outlined" sx={{ minHeight: 132 }}>
         <CardContent>
           <Stack spacing={1}>
             <Skeleton variant="text" width="50%" />

@@ -287,3 +287,18 @@ describe('getLastContest / getStoredContests', () => {
     expect(await getLastContest(Lottery.MEGA_SENA)).toBeNull();
   });
 });
+
+describe('seed por modalidade', () => {
+  it('ler uma modalidade não grava o histórico das outras', async () => {
+    await db.config.clear();
+
+    await getDraws(Lottery.MEGA_SENA);
+
+    expect((await getStoredContests(Lottery.MEGA_SENA)).size).toBeGreaterThan(3000);
+    expect((await getStoredContests(Lottery.QUINA)).size).toBe(0);
+
+    await seedIfEmpty();
+
+    expect((await getStoredContests(Lottery.QUINA)).size).toBeGreaterThan(7000);
+  });
+});
