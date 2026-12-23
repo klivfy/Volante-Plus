@@ -36,7 +36,8 @@ function validDraws(lottery: Lottery, draws: readonly Draw[]): Draw[] {
   return [...byContest.values()].sort((a, b) => a.contestNumber - b.contestNumber);
 }
 
-function fittedWeights(lottery: Lottery, training: readonly Draw[]): DrawWeights {
+/** Pesos por frequência encolhida e limitada. Exportada para conferir os pesos congelados em `evidence/`. */
+export function fittedWeights(lottery: Lottery, training: readonly Draw[]): DrawWeights {
   const rules = lotteryRules(lottery);
   function fit(space: 'numbers' | 'trevos', universe: number, drawn: number): number[] {
     if (universe === 0) return [];
