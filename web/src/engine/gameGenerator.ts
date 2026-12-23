@@ -8,10 +8,10 @@ import {
   TrevoStrategy,
 } from '../types/domain';
 import { tierCuts } from './backtestAnalyzer';
+import { popularityScore } from './measuredPopularity';
 import { hasTrevos, lotteryRules } from './prizeRules';
 import { defaultRandom, RandomSource } from './random';
 import { optimalTrevoPairs } from './trevoCoverage';
-import { unpopularityPenalty } from './unpopularity';
 
 /**
  * Gerador de lotes de jogos simples (6 dezenas na Mega-Sena e +Milionária, 5 na Quina).
@@ -212,7 +212,7 @@ function leastPopularCandidate(
   let bestPenalty = Infinity;
   for (let i = 0; i < PAYOUT_CANDIDATES; i++) {
     const candidate = pickNumbers(context, usedGlobally);
-    const penalty = unpopularityPenalty(context.lottery, candidate);
+    const penalty = popularityScore(context.lottery, candidate);
     if (penalty < bestPenalty) {
       bestPenalty = penalty;
       best = candidate;

@@ -178,6 +178,29 @@ class AccumulatedReturnTest {
     }
 
     @Test
+    fun `Mega da Virada usa as apostas da Virada anterior e o premio anunciado`() {
+        val virada = outlook(accumulated = 198_928_671.22, collection = 35_925_480.0)
+            .copy(nextContest = 3100, nextDate = LocalDate.of(2027, 1, 1), estimatedTopPrize = 1e9)
+        val e = AccumulatedReturn.estimate(virada)!!
+        assertTrue(e.isMegaDaVirada)
+        assertEquals(508_738_620.0, e.tickets, 1.0)
+        assertEquals(2.18, e.totalReturn, 0.01)
+        assertEquals(e.totalReturn, e.baseReturn + e.accumulatedBonus, 1e-9)
+
+        val comum = AccumulatedReturn.estimate(virada.copy(nextDate = LocalDate.of(2027, 1, 5)))!!
+        assertFalse(comum.isMegaDaVirada)
+        assertEquals(5_987_580.0, comum.tickets, 1.0)
+    }
+
+    @Test
+    fun `arrecadacao de concurso especial nao serve de base para o seguinte`() {
+        assertNull(AccumulatedReturn.estimate(outlook(accumulated = 0.0, collection = 3_052_431_720.0)))
+        assertNull(
+            AccumulatedReturn.estimate(outlook(accumulated = 0.0, collection = 445e6, lottery = Lottery.QUINA)),
+        )
+    }
+
+    @Test
     fun `estimativa funciona para a Mais Milionaria`() {
         val e = AccumulatedReturn.estimate(
             outlook(accumulated = 30e6, collection = 40e6, lottery = Lottery.MAIS_MILIONARIA),

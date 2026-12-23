@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Lottery } from '../../types/domain';
 import {
-  POPULARITY_ELASTICITY,
   averageConditionalGain,
   averageRelativePopularity,
   betterThanAverageCount,
@@ -86,14 +85,11 @@ describe('relativePopularity', () => {
     expect(birthdays).toBeGreaterThan(spread);
   });
 
-  it('respeita m = exp(β·z): duas combinações com a mesma penalidade têm a mesma m', () => {
-    // Não testamos o valor absoluto (depende da amostra de Monte Carlo), só
-    // a relação funcional que a fórmula promete.
+  it('é determinística', () => {
     const numbers = [3, 17, 29, 41, 53, 60];
     const first = relativePopularity(Lottery.MEGA_SENA, numbers);
     const second = relativePopularity(Lottery.MEGA_SENA, [...numbers]);
     expect(first).toBe(second);
-    void POPULARITY_ELASTICITY; // usado só para documentar a fórmula acima
   });
 });
 
@@ -119,7 +115,7 @@ describe('evaluatePayoutShare', () => {
   const TICKETS = 10_000_000;
 
   it('produz um summary consistente com o sinal do ganho', () => {
-    const good = evaluatePayoutShare(Lottery.MEGA_SENA, [2, 18, 26, 34, 45, 58], TICKETS);
+    const good = evaluatePayoutShare(Lottery.MEGA_SENA, [30, 41, 46, 50, 52, 60], TICKETS);
     const bad = evaluatePayoutShare(Lottery.MEGA_SENA, [1, 5, 9, 12, 20, 31], TICKETS);
 
     expect(payoutSummary(good)).toMatch(/a mais/);

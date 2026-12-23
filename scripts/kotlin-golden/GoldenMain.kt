@@ -23,6 +23,7 @@ private val checks: List<Pair<String, GoldenParityTest.() -> Unit>> = listOf(
     "betOutcomesMatchClassification" to GoldenParityTest::betOutcomesMatchClassification,
     "closureDesignsVerifyExhaustively" to GoldenParityTest::closureDesignsVerifyExhaustively,
     "evidenceMatchesWeb" to GoldenParityTest::evidenceMatchesWeb,
+    "popularityMatchesWeb" to GoldenParityTest::popularityMatchesWeb,
 )
 
 fun main() {

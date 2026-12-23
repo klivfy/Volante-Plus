@@ -130,7 +130,7 @@ class GameGenerator(private val random: Random = SecureRandom()) {
         repeat(candidates) {
             val candidate = buildGame(numberTiers, lottery)
             if (existing.any { it.numbers == candidate.numbers }) return@repeat
-            val penalty = Unpopularity.penalty(lottery, candidate.numbers)
+            val penalty = MeasuredPopularity.score(lottery, candidate.numbers)
             if (penalty < bestPenalty) {
                 bestPenalty = penalty
                 best = candidate

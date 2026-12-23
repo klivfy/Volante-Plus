@@ -1,5 +1,6 @@
 import { GameBatch, Lottery } from '../types/domain';
 import { binomial } from './hypergeometric';
+import { POPULARITY_MODELS, measuredPopularity, popularityScore } from './measuredPopularity';
 import { hasTrevos, lotteryRules } from './prizeRules';
 import { createSeededRandom, RandomSource } from './random';
 import { unpopularityPenalty } from './unpopularity';
@@ -17,9 +18,11 @@ import { unpopularityPenalty } from './unpopularity';
  * Nenhum algoritmo, histórico ou padrão altera isso, porque sorteios são
  * independentes. Este módulo não tenta e não pode mexer aqui.
  *
- * **2. O retorno esperado incondicional também é intocável.** A fração da
- * arrecadação que vira prêmio é fixada em norma, antes de qualquer sorteio.
- * O teto é o mesmo para todo mundo.
+ * **2. O total pago ao conjunto dos apostadores também é intocável.** A fração
+ * da arrecadação que vira prêmio é fixada em norma, antes de qualquer sorteio.
+ * O que a escolha move é a parte de cada um: quem divide com menos gente fica
+ * com mais, e quem joga o que todos jogam fica com menos. Na faixa em que a
+ * popularidade foi medida, o retorno esperado segue abaixo do preço da aposta.
  *
  * **3. Sobra exatamente uma coisa.** O prêmio das faixas de rateio é um
  * *bolo dividido entre os acertadores*. Se você acerta sozinho, leva o bolo;
@@ -49,16 +52,20 @@ import { unpopularityPenalty } from './unpopularity';
  * ## O que é medido e o que é heurístico
  * - `crowdingFactor`, `q₀`, `C`, o efeito sobre o rateio: **exatos**,
  *   derivados acima e verificáveis por simulação.
- * - `m`, a popularidade relativa de uma combinação concreta: **heurístico**.
- *   Vem de `unpopularityPenalty`, cuja direção a literatura sustenta mas cuja
- *   magnitude no Brasil ninguém pode calibrar — a Caixa não publica a
- *   distribuição de dezenas apostadas. Ver `POPULARITY_ELASTICITY`.
+ * - `m` na Mega-Sena e na Quina: **medido** nos ganhadores de cada concurso, com
+ *   validação em concursos posteriores ao ajuste (`measuredPopularity.ts`). A
+ *   Caixa não publica as dezenas apostadas, mas publica arrecadação e ganhadores,
+ *   e isso basta para estimar um peso por dezena. Não mede sequências nem
+ *   desenhos no volante.
+ * - `m` na +Milionária: **heurístico**, a partir de `unpopularityPenalty`. A
+ *   literatura sustenta a direção, não a magnitude. Ver `POPULARITY_ELASTICITY`.
  *
- * Porta direta do `PayoutShare.kt` do app Android.
+ * Mesma regra do `PayoutShare.kt` do app Android.
  */
 
 /**
- * Quanto a popularidade responde a um desvio-padrão de `unpopularityPenalty`.
+ * Quanto a popularidade responde a um desvio-padrão de `unpopularityPenalty`,
+ * na modalidade sem pesos medidos.
  *
  * `m = exp(β · z)`, com `z` o escore padronizado da penalidade. Com
  * β = 0,35 uma combinação um desvio acima da média é disputada por 1,42×
@@ -162,10 +169,16 @@ function standardize(reference: PopularityReference, penalty: number): number {
 }
 
 /**
- * Popularidade relativa de `numbers` frente à combinação média, a partir do
- * escore padronizado de `unpopularityPenalty`. 1,0 = popularidade média.
+ * Popularidade relativa de `numbers` frente à combinação média (1,0 = média).
+ *
+ * Com pesos medidos, usa o expoente estimado, que é o menor dos dois: na dúvida,
+ * o painel mostra o ganho menor. Sem eles, usa o escore padronizado de
+ * `unpopularityPenalty`.
  */
 export function relativePopularity(lottery: Lottery, numbers: readonly number[]): number {
+  const model = POPULARITY_MODELS[lottery];
+  const measured = model && measuredPopularity(lottery, numbers, model.exponents.estimated);
+  if (typeof measured === 'number') return measured;
   const reference = popularityReferenceOf(lottery);
   const z = standardize(reference, unpopularityPenalty(lottery, numbers));
   return Math.exp(POPULARITY_ELASTICITY * z);
@@ -198,7 +211,7 @@ export function conditionalPayoutGain(
 export interface PayoutAssessment {
   lottery: Lottery;
   numbers: number[];
-  /** Escore bruto de `unpopularityPenalty`; maior = mais popular. */
+  /** Escore bruto de `popularityScore`; maior = mais popular. */
   penalty: number;
   /** Popularidade relativa à combinação média (1,0 = média). */
   relativePopularity: number;
@@ -240,7 +253,7 @@ export function evaluatePayoutShare(
   return {
     lottery,
     numbers: [...numbers].sort((a, b) => a - b),
-    penalty: unpopularityPenalty(lottery, numbers),
+    penalty: popularityScore(lottery, numbers),
     relativePopularity: m,
     tickets,
     crowding: crowdingFactor(Math.min(q0 * m, 1), tickets),
