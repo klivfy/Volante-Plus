@@ -35,8 +35,7 @@ export default function BottomNav() {
       {/*
         Links reais (`component={Link}`) em vez de `onChange` + `router.push`:
         cada item vira um <a> navegável — semântica correta para leitores de
-        tela, abrir em nova aba/janela, middle-click e prefetch gratuito do
-        Next. A seleção continua sendo derivada do pathname, que é a única
+        tela, abrir em nova aba/janela e middle-click. A seleção continua sendo derivada do pathname, que é a única
         fonte da verdade; sem `onChange`, o click só navega (o Next cuida do
         resto) e a troca de rota re-renderiza com o novo índice.
       */}
@@ -46,6 +45,9 @@ export default function BottomNav() {
             key={destination.href}
             component={Link}
             href={destination.href}
+            // Sem prefetch: o Next baixava e executava o código das outras
+            // telas durante a abertura desta.
+            prefetch={false}
             label={t(destination.labelKey)}
             icon={destination.icon}
           />

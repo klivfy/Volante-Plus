@@ -78,7 +78,7 @@ export default function ConsentBanner() {
         <Stack spacing={1}>
           <Typography variant="body2" color="text.secondary">
             {t('consent.bannerBody')}{' '}
-            <Link component={NextLink} href="/privacidade" sx={{ fontWeight: 600 }}>
+            <Link component={NextLink} href="/privacidade" prefetch={false} sx={{ fontWeight: 600 }}>
               {t('consent.policyLink')}
             </Link>
           </Typography>
