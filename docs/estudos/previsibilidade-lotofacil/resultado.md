@@ -31,6 +31,7 @@ O trecho mais desigual vai do concurso 967 ao 3.379. Corrigido pelos 36 trechos 
 - **Dezenas.** Ao acaso, cada uma sairia em 60% dos concursos. A 20 saiu em 62,3%, a 25 em 62,1% e a 10 em 62,0%. A 16 saiu em 57,3% e a 8 em 58,1%.
 - **Persistência.** As favorecidas na primeira metade do histórico tenderam a continuar na segunda (correlação 0,46, p = 0,02).
 - **Trecho recente.** Nos 482 concursos depois do 3.379, não há desvio visível (p = 0,92), e o modelo ajustado até ali foi pior que o acaso. São poucos concursos para saber se o desvio acabou.
+- **Período.** O trecho começa em outubro de 2013. O desvio da Mega-Sena no estudo anterior começa em setembro de 2013. As duas datas vêm da divisão de cada histórico em oitavos, então a coincidência pode ser só da divisão. Ela não foi testada.
 - **Tamanho.** O melhor bilhete ajustado na primeira metade fez 9,073 ± 0,055 acertos na segunda, contra 9 ao acaso. No cenário mais otimista, a chance de 15 acertos passaria de 1 em 3,27 milhões para cerca de 1 em 2,5 milhões. Este estudo não calculou retorno financeiro.
 
 ### Por que H1 e H3 não se contradizem
