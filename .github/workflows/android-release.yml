@@ -1,0 +1,64 @@
+# APK e AAB de release. Na tag `v*-android` exige a chave de assinatura nos
+# secrets; em PR só confere que o build de release (com R8) compila.
+name: Android release
+
+on:
+  push:
+    tags: ['v*-android']
+  pull_request:
+    paths: ['app/**', 'shared/**', 'gradle/**', '*.gradle.kts', '.github/workflows/android-release.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build de release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepara a chave de assinatura
+        if: github.ref_type == 'tag'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::secret ANDROID_$name ausente; ver docs/LOJAS.md"
+              exit 1
+            fi
+          done
+          echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+          {
+            echo "VOLANTEPLUS_STORE_FILE=release.jks"
+            echo "VOLANTEPLUS_STORE_PASSWORD=$STORE_PASSWORD"
+            echo "VOLANTEPLUS_KEY_ALIAS=$KEY_ALIAS"
+            echo "VOLANTEPLUS_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+      - run: ./gradlew :app:assembleRelease :app:bundleRelease
+      - name: Confere a assinatura
+        if: github.ref_type == 'tag'
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify app/build/outputs/apk/release/app-release.apk
+      - uses: actions/upload-artifact@v4
+        if: github.ref_type == 'tag'
+        with:
+          name: volante-plus-android-release
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove a chave
+        if: always()
+        run: rm -f release.jks
