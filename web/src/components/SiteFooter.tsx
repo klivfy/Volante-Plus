@@ -22,7 +22,7 @@ export default function SiteFooter() {
       <Divider sx={{ mb: 2 }} />
       <Stack spacing={0.5}>
         <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
-          <Link component={NextLink} href="/privacidade" variant="body2">
+          <Link component={NextLink} href="/privacidade" prefetch={false} variant="body2">
             {t('footer.privacyLink')}
           </Link>
           <Link href={`mailto:${PRIVACY_CONFIG.dpoEmail}`} variant="body2">

@@ -6,6 +6,7 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 
 ### Desempenho
 
+- **As outras telas não são mais baixadas na abertura**: a barra inferior e o link de privacidade deixaram de fazer prefetch. Na primeira visita, a tela escolhida é carregada no clique; depois o service worker a serve do cache.
 - **Home trava menos ao abrir**: só o histórico da modalidade aberta é gravado na abertura; o das outras duas espera 8 segundos ou o momento em que você as escolhe. O espaço do histórico e do próximo concurso fica reservado, para a tela não saltar.
 - **Página inicial mais rápida na primeira visita**: o aviso de privacidade agora vem no HTML e pinta junto com a página, em vez de esperar o JavaScript (ele era o maior elemento medido pelo Lighthouse). Os botões do aviso só respondem depois da hidratação.
 - Trocar de modalidade não remonta mais um tema já montado nem redesenha quem só lê o contexto do tema.
