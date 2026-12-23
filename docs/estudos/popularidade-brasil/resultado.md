@@ -41,10 +41,18 @@ contra 10%) e não deve ser usado. Especiais ficaram de fora.
   anterior ao fim do treino.
 - Contas da Mega da Virada em `complementar.py`, com 509 milhões de apostas (as
   do concurso 2.955) e prêmio de R$ 1 bilhão.
+- **Correção de 23/12/2026.** A primeira versão dessas contas dava à quina e à
+  quadra 28% do prêmio, a divisão dos concursos comuns. Na Virada são 5% para cada
+  uma, e a quina paga 30% de imposto; o concurso 2.955 confirma. O retorno de um
+  jogo comum cai de 44% para 36% do valor apostado, e o dos 10% menos disputados,
+  de 59% a 69% para 48% a 58%. O prêmio de quem acerta a sena não muda.
 
 ## Limites
 
-Não muda a chance de acertar, e o retorno esperado segue abaixo do preço. Uma só
+Não muda a chance de acertar, e o retorno esperado segue abaixo do preço na faixa
+conferida. Para o 1% de jogos menos disputados quase não há concursos no teste, e
+extrapolar o expoente teórico chegaria a anunciar ganho esperado na Virada. O app
+para a popularidade no limite dessa faixa. Uma só
 fonte. O modelo é aditivo: não mede sequências nem desenhos no volante. O hábito
 dos apostadores pode mudar, inclusive por causa de quem divulgar estes pesos.
 

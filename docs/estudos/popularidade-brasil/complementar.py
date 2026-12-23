@@ -63,14 +63,16 @@ def extra(folder, name):
 
 def virada():
     """Retorno por aposta de R$ 6 na Virada; apostas do concurso 2.955 e prêmio de R$ 1 bi anunciado."""
-    bets, pot = 3052e6 / 6, 1e9; lam = bets / comb(60, 6); low = 6 * .4168 * .28; out = {}
+    bets, pot = 3052e6 / 6, 1e9; lam = bets / comb(60, 6); out = {}
+    low = 6 * .4168 * (.05 * .7 + .05)  # Virada: 5% para a quina (menos 30% de imposto) e 5% para a quadra
+    comum = 6 * .4168 * .28  # divisão que o Android usava em todo concurso até 23/12/2026
     for rot, mtop, mlow in [('media', 1, 1), ('10%_c_teorico', .62, .62 ** (1 / 1.5)), ('10%_c_estimado', .62 ** (.85 / 1.5), .62 ** (1 / 1.5))]:
         top = pot / comb(60, 6) * share(mtop, lam)
         out[rot] = dict(principal_por_aposta=top, menores=low / mlow, retorno=(top + low / mlow) / 6, ganho_premio_principal=share(mtop, lam) / share(1, lam) - 1, premio_se_acertar=pot * share(mtop, lam))
     n = 5987580  # apostas do 3.099, base usada pelo Android
-    a = -np.expm1(-n / comb(60, 6)); base = 2.5008 * .4 * a + low
+    a = -np.expm1(-n / comb(60, 6)); base = 2.5008 * .4 * a + comum
     out['android_hoje'] = dict(apostas=n, retorno=(base + 198928671.22 * a / n) / 6)
-    out['android_com_apostas_reais'] = dict(apostas=bets, retorno=(2.5008 * .4 + low + 198928671.22 / bets) / 6)
+    out['android_com_apostas_reais'] = dict(apostas=bets, retorno=(2.5008 * .4 + comum + 198928671.22 / bets) / 6)
     lo = 5987580 / comb(60, 6); out['ganho_concurso_comum_c_teorico'] = share(.62, lo) / share(1, lo) - 1
     return dict(lambda_=lam, **out)
 

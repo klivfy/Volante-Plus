@@ -316,22 +316,22 @@
   "lambda_": 10.160356525978354,
   "media": {
    "principal_por_aposta": 1.9658479551554213,
-   "menores": 0.7002240000000001,
-   "retorno": 0.4443453258592369,
+   "menores": 0.21256799999999998,
+   "retorno": 0.36306932585923685,
    "ganho_premio_principal": 0.0,
    "premio_se_acertar": 98417936.80818729
   },
   "10%_c_teorico": {
    "principal_por_aposta": 3.165019125838239,
-   "menores": 0.9630360226692538,
-   "retorno": 0.6880091914179154,
+   "menores": 0.292350221167452,
+   "retorno": 0.5762282245009485,
    "ganho_premio_principal": 0.610001993052413,
    "premio_se_acertar": 158453074.413288
   },
   "10%_c_estimado": {
    "principal_por_aposta": 2.576464695414437,
-   "menores": 0.9630360226692538,
-   "retorno": 0.5899167863472817,
+   "menores": 0.292350221167452,
+   "retorno": 0.47813581943031486,
    "ganho_premio_principal": 0.3106123943398966,
    "premio_se_acertar": 128987767.806171
   },
