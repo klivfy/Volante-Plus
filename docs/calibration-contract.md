@@ -177,6 +177,35 @@ janelas de validação geram poucas apostas —, o mesmo padrão do
 risco que o contrato limita); potência e eficácia exibida ao usuário são
 tema da Fase 4.
 
+### Comparação por período (N = 2.000, semente 20261028, 23/12/2026)
+
+O painel de evidência passou a comparar 36 trechos do histórico
+(`periodEvidence.ts`), com Bonferroni pelos 36 e nível de 2%. O nível deixa
+espaço para o teste por dezena, que já estava no painel, e mantém o conjunto
+em até 5%.
+
+| Método | FPR medido | IC 95% | Limite | Veredito |
+|---|---|---|---|---|
+| periodEvidence (dezenas) | 0,7% | [0,4; 1,2] | 4% | PASS |
+| periodEvidence (trevos) | 0,4% | [0,2; 0,7] | 4% | PASS |
+| painel de evidência (dezenas) | 3,4% | [2,7; 4,3] | 7% | PASS |
+| painel de evidência (trevos) | 3,3% | [2,6; 4,2] | 7% | PASS |
+
+Nos comprimentos reais, o painel acusou algo em 3,6% dos históricos sem desvio
+na Mega-Sena (3.000 simulações), 4,4% na +Milionária (4.000), 3,8% nos trevos
+(6.000) e 3,9% na Quina (1.500).
+
+Dois limites:
+
+- O critério foi publicado em commit anterior à aplicação no histórico real,
+  mas o desvio da Mega-Sena já era conhecido pelo estudo
+  (`docs/estudos/previsibilidade-v2/`). O alerta do painel usa os mesmos
+  concursos e não é uma confirmação independente.
+- A taxa vale para uma leitura de um histórico. Como o painel é refeito a cada
+  concurso, a chance de acusar algo em algum momento é maior. Por isso ele não
+  decide nada: a trava do gerador usa a evidência em concursos novos, que
+  admite releitura.
+
 ## Regras de governança
 
 1. **Alterar `alpha`** de qualquer método exige pull request dedicado com

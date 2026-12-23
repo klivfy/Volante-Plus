@@ -24,8 +24,8 @@ import {
   EVIDENCE_REGISTERED_ON,
   EVIDENCE_THRESHOLD,
 } from '@/engine/evidence/preregistration';
-import { Scoreboard, ScoreboardRow } from '@/engine/evidence/scoreboard';
-import { useScoreboard } from '@/hooks/useScoreboard';
+import { buildScoreboard, Scoreboard, ScoreboardRow } from '@/engine/evidence/scoreboard';
+import { useDerivedHistory } from '@/hooks/useDerivedHistory';
 import { trackLotterySelection } from '@/services/analytics';
 import { Lottery } from '@/types/domain';
 
@@ -47,7 +47,7 @@ export default function PlacarPage() {
   const { t } = useTranslation();
   const { lottery: themeLottery, setLottery: setThemeLottery } = useLotteryTheme();
   const [lottery, setLottery] = useState<Lottery>(pageLottery(themeLottery));
-  const { board, failed, retry } = useScoreboard(lottery);
+  const { value: board, failed, retry } = useDerivedHistory(lottery, buildScoreboard);
 
   const handleLotteryChange = (newLottery: Lottery) => {
     setLottery(newLottery);

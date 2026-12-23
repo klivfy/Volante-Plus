@@ -1,21 +1,20 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { buildScoreboard, Scoreboard } from '../engine/evidence/scoreboard';
 import { getDraws } from '../services/db';
 import { reportDbError } from '../services/errorReporter';
 import { HISTORY_UPDATED_EVENT } from '../services/syncService';
-import { Lottery } from '../types/domain';
+import { Draw, Lottery } from '../types/domain';
 
-type Loaded = { lottery: Lottery; board: Scoreboard | null };
-
-/** Placar da loteria, refeito quando a sincronização grava concursos novos. */
-export function useScoreboard(lottery: Lottery): {
-  board: Scoreboard | null;
-  failed: boolean;
-  retry: () => void;
-} {
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
+/**
+ * Valor calculado do histórico salvo da loteria, refeito quando a sincronização
+ * grava concursos novos. `derive` precisa ser estável entre renderizações.
+ */
+export function useDerivedHistory<T>(
+  lottery: Lottery,
+  derive: (lottery: Lottery, draws: readonly Draw[]) => T,
+): { value: T | null; failed: boolean; retry: () => void } {
+  const [loaded, setLoaded] = useState<{ lottery: Lottery; result: { value: T } | null } | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -23,14 +22,14 @@ export function useScoreboard(lottery: Lottery): {
     const load = (): void => {
       void getDraws(lottery)
         .then((draws) => {
-          if (!cancelled) setLoaded({ lottery, board: buildScoreboard(lottery, draws) });
+          if (!cancelled) setLoaded({ lottery, result: { value: derive(lottery, draws) } });
         })
         .catch((err: unknown) => {
           if (cancelled) return;
-          // Uma releitura que falha não apaga o placar que já está na tela.
+          // Uma releitura que falha não apaga o que já está na tela.
           setLoaded((current) =>
-            current?.lottery === lottery && current.board ? current : { lottery, board: null });
-          reportDbError(err instanceof Error ? err : new Error('Failed to load scoreboard'), {
+            current?.lottery === lottery && current.result ? current : { lottery, result: null });
+          reportDbError(err instanceof Error ? err : new Error('Failed to load derived history'), {
             table: 'draws',
             operation: 'load',
             tags: { lottery: lottery.toString() },
@@ -43,7 +42,7 @@ export function useScoreboard(lottery: Lottery): {
       cancelled = true;
       window.removeEventListener(HISTORY_UPDATED_EVENT, load);
     };
-  }, [lottery, attempt]);
+  }, [lottery, derive, attempt]);
 
   const retry = useCallback(() => {
     setLoaded(null);
@@ -51,5 +50,9 @@ export function useScoreboard(lottery: Lottery): {
   }, []);
 
   const current = loaded?.lottery === lottery ? loaded : null;
-  return { board: current?.board ?? null, failed: current !== null && current.board === null, retry };
+  return {
+    value: current?.result?.value ?? null,
+    failed: current !== null && current.result === null,
+    retry,
+  };
 }

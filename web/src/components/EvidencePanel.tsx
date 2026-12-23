@@ -12,8 +12,11 @@ import { useTranslation } from 'react-i18next';
 import { BayesEvidence, bayesVerdict } from '@/engine/bayesEvidence';
 import { EvidenceSummary } from '@/engine/numberEvidence';
 import { DrawSpace } from '@/engine/prizeRules';
+import { Lottery } from '@/types/domain';
+import PeriodEvidenceSection from './PeriodEvidenceSection';
 
 export interface EvidencePanelProps {
+  lottery: Lottery;
   summary: EvidenceSummary;
   bayes?: BayesEvidence | null;
   /** Probabilidade de inclusão esperada por dezena sob acaso (K/N). */
@@ -55,6 +58,7 @@ function expectedShareOf(
  * sempre aberto.
  */
 export default function EvidencePanel({
+  lottery,
   summary,
   bayes,
   expectedShare,
@@ -190,6 +194,7 @@ export default function EvidencePanel({
             </AccordionDetails>
           </Accordion>
         )}
+        <PeriodEvidenceSection lottery={lottery} space={space} />
       </CardContent>
     </Card>
   );

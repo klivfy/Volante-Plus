@@ -16,6 +16,18 @@ test('placar abre pela Análise Avançada e traz a ressalva', async ({ page }) =
   await expect(page.getByText(/3064 a 3099 já tinham sido sorteados/)).toBeVisible();
 });
 
+test('painel de evidência compara períodos e trata a pista da Mega-Sena como hipótese', async ({ page }) => {
+  await page.goto('/');
+  const section = page.getByTestId('period-evidence');
+  await expect(section.getByText(/Hipótese em teste/)).toBeVisible({ timeout: 15_000 });
+  await section.getByRole('button', { name: 'Ver períodos' }).click();
+  await expect(section.getByRole('table', { name: 'Desvio por período' }).getByRole('rowheader')).toHaveCount(8);
+
+  await page.getByRole('button', { name: '+Milionária' }).click();
+  await expect(section).toHaveCount(2);
+  await expect(page.getByText(/Hipótese em teste/)).toHaveCount(0);
+});
+
 test('concurso novo sincronizado atualiza o placar sem recarregar a página', async ({ page }) => {
   await page.goto('/placar');
   const newest = page.getByRole('table', { name: 'Concursos contados' }).getByRole('rowheader').first();

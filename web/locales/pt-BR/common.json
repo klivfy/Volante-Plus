@@ -334,7 +334,22 @@
     "flagged_trevo": "Fora do acaso após a correção: {{list}}.",
     "above": "acima do esperado",
     "below": "abaixo do esperado",
-    "details": "Ver detalhes"
+    "details": "Ver detalhes",
+    "periods": {
+      "title": "E em algum período?",
+      "compatible": "Nenhum trecho do histórico se afasta do acaso além do que a quantidade de comparações explica. Foram {{spans}} comparações.",
+      "flagged": "Entre os concursos {{first}} e {{last}} ({{years}}), as dezenas saíram de forma mais desigual que o esperado. Descontadas as {{spans}} comparações, o acaso produziria um trecho assim em no máximo {{chance}} dos históricos. Isso não prova viés: erro nos dados e coincidência continuam possíveis, e só concursos novos podem confirmar.",
+      "flagged_trevo": "Entre os concursos {{first}} e {{last}} ({{years}}), os trevos saíram de forma mais desigual que o esperado. Descontadas as {{spans}} comparações, o acaso produziria um trecho assim em no máximo {{chance}} dos históricos. Isso não prova viés: erro nos dados e coincidência continuam possíveis, e só concursos novos podem confirmar.",
+      "lead": "Hipótese em teste: um estudo de dezembro de 2026 já tinha visto frequências desiguais entre os concursos 1.532 e 3.063. Este painel usa os mesmos concursos, então não serve de confirmação. O teste que vale está no placar.",
+      "leadLink": "Ver placar de previsões",
+      "details": "Ver períodos",
+      "method": "O histórico é dividido em 8 períodos, e o teste examina cada sequência de períodos vizinhos. O desvio soma as diferenças entre as saídas de cada dezena e o esperado. Ao acaso, ele fica perto de {{expected}}. Um desvio pequeno que se repete em vários períodos só aparece quando eles são examinados juntos.",
+      "method_trevo": "O histórico é dividido em 8 períodos, e o teste examina cada sequência de períodos vizinhos. O desvio soma as diferenças entre as saídas de cada trevo e o esperado. Ao acaso, ele fica perto de {{expected}}. Um desvio pequeno que se repete em vários períodos só aparece quando eles são examinados juntos.",
+      "table": "Desvio por período",
+      "contests": "Concursos",
+      "years": "Anos",
+      "deviation": "Desvio"
+    }
   },
   "history": {
     "upToDate": "Histórico completo: concursos {{first}} a {{last}} ({{count}} sorteios), até {{date}}. Em dia com o último concurso.",
