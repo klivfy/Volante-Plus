@@ -3,7 +3,7 @@ import { Draw, GameBatch, Lottery } from '../../types/domain';
 import { runBacktest } from '../backtestEngine';
 import { lotteryRules } from '../prizeRules';
 import { createSeededRandom } from '../random';
-import { suggestCoveredBatch } from '../suggestionModel';
+import { validateCoverageHistory } from '../suggestionModel';
 import { multiCutWalkForward } from '../walkForwardMulti';
 
 /**
@@ -51,8 +51,7 @@ function history(lottery: Lottery): Draw[] {
 
 /**
  * Troca o resultado a partir da posição `from` sempre pelos maiores rótulos.
- * Neste histórico, a troca mantém a trava dos pesos desligada. Ligá-la com
- * base na validação é o papel da trava, não vazamento, e mudaria a sugestão.
+ * A trava do gerador tem os próprios testes em `prospectiveEvidence.test.ts`.
  */
 function tamper(draws: readonly Draw[], from: number): Draw[] {
   const { numberUniverse, trevoUniverse } = lotteryRules(draws[0].lottery);
@@ -76,22 +75,20 @@ describe.each(LOTTERIES)('uso do próprio concurso avaliado: %s', (lottery) => {
   const original = history(lottery);
   const changed = tamper(original, FIRST_EVALUATED);
 
-  it('suggestionModel: sugestão e pesos ignoram os concursos de validação', () => {
-    const run = (draws: Draw[]) => record(() =>
-      suggestCoveredBatch(lottery, 4, draws, { random: createSeededRandom(7) }));
-    const before = run(original);
-    const after = run(changed);
-    // A validação enxerga a troca; a sugestão e os cenários de peso, não.
-    expect(after.result.validation).not.toEqual(before.result.validation);
-    expect(before.result.coverage.historyEnabled).toBe(false);
-    expect(after.result.coverage.historyEnabled).toBe(false);
+  it('validateCoverageHistory: os lotes comparados ignoram os concursos de validação', () => {
+    const run = (draws: Draw[], cutoff: number) => record(() =>
+      validateCoverageHistory(lottery, 4, draws.slice(0, cutoff), draws.slice(cutoff)));
+    const before = run(original, FIRST_EVALUATED);
+    const after = run(changed, FIRST_EVALUATED);
+    expect(after.result.meanLogGain).not.toBe(before.result.meanLogGain);
     expect(after.games).toEqual(before.games);
-    expect(after.result.batch.games).toEqual(before.result.batch.games);
-    expect(after.result.coverage).toEqual(before.result.coverage);
-
-    const leaked = run(tamper(original, FIRST_EVALUATED - 1));
-    expect(leaked.result.coverage.fullHistoryProbability)
-      .not.toBe(before.result.coverage.fullHistoryProbability);
+    // Os pesos vêm só do treino: trocar o concurso seguinte não muda o que o
+    // anterior vale, mas trocar um concurso do treino muda.
+    const firstOnly = (draws: Draw[], cutoff: number) => validateCoverageHistory(
+      lottery, 4, draws.slice(0, cutoff), [original[FIRST_EVALUATED]]).meanLogGain;
+    expect(firstOnly(changed, FIRST_EVALUATED)).toBe(firstOnly(original, FIRST_EVALUATED));
+    expect(firstOnly(tamper(original, FIRST_EVALUATED - 1), FIRST_EVALUATED))
+      .not.toBe(firstOnly(original, FIRST_EVALUATED));
   });
 
   it('backtestEngine: desempenho e jogos ignoram os concursos de validação', () => {

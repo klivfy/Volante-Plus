@@ -70,7 +70,6 @@ async function main() {
           uniformOnly: paired.uniformOnly,
           pairedPValue: paired.pairedPValue,
           meanLogGain: paired.meanLogGain,
-          historyEnabled: paired.historyEnabled,
         },
       });
     }

@@ -65,7 +65,7 @@ export function formatGameBody(lottery: Lottery, game: GeneratedGame): string {
 function historyLine(history: HistoryFraming): string {
   switch (history) {
     case 'enabled':
-      return 'Pesos históricos: adotados na seleção (critério temporal atingido).';
+      return 'Pesos históricos: adotados na seleção (critério de evidência registrado atingido).';
     case 'manual':
       return 'Pesos: preferência manual do backtesting; seleção de cobertura sob modelo uniforme.';
     default:

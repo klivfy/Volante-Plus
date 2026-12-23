@@ -115,7 +115,6 @@ export interface CoverageValidation {
   uniformOnly: number;
   pairedPValue: number;
   meanLogGain: number;
-  historyEnabled: boolean;
 }
 
 /**

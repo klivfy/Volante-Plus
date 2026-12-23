@@ -1,6 +1,6 @@
 # Protocolo da trava do gerador, versão 1
 
-Registrado em 22/12/2026. Define quando o gerador da web poderá usar pesos históricos. O critério executável está em `web/src/engine/evidence/`. Neste registro, o aplicativo ainda não o consulta.
+Registrado em 22/12/2026. Define quando o gerador da web poderá usar pesos históricos. O critério executável está em `web/src/engine/evidence/`. No registro, o aplicativo ainda não o consultava. A partir da implementação, o gerador só lê os pesos por `confirmedWeights`, em `prospectiveEvidence.ts`.
 
 ## Por que trocar a trava atual
 
@@ -33,6 +33,8 @@ Os concursos 3.064 a 3.099 da Mega-Sena já eram conhecidos neste registro, com 
 - **Positivo:** pelo menos 80% dos históricos da Mega-Sena com 6 dezenas de peso 1,5 chegam a 60 em até 2.000 concursos novos, com pesos ajustados só no trecho anterior.
 
 Falha em um controle suspende a troca.
+
+Resultado em 23/12/2026, com 2.000 concursos por histórico: no negativo, chegaram a 60 1 de 100 históricos na Mega-Sena, 2 de 100 na Quina e 2 de 100 na +Milionária. No positivo, 50 de 50. Os dois controles rodam em `prospectiveEvidence.test.ts`.
 
 ## Ajustes proibidos
 

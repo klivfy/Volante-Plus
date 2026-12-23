@@ -7,6 +7,8 @@ import {
   TrevoStrategy,
 } from '../types/domain';
 import { DrawWeights, evaluateBatchCoverage, subsetMass } from './batchOdds';
+import { confirmedWeights } from './evidence/prospectiveEvidence';
+import { FROZEN_EVIDENCE_MODELS } from './evidence/preregistration';
 import { generateGames } from './gameGenerator';
 import { binomial } from './hypergeometric';
 import { classifyHits, lotteryRules } from './prizeRules';
@@ -15,7 +17,6 @@ import { unpopularityPenalty } from './unpopularity';
 
 const CANDIDATE_BATCHES = 16;
 const PRIOR_DRAWS = 100;
-const MIN_VALIDATION_DRAWS = 40;
 const HISTORICAL_WEIGHT_LIMIT = Math.log(1.25);
 const VALIDATION_SEEDS = [20261209, 20261210, 20261211, 20261212];
 
@@ -154,7 +155,7 @@ function compare(
   training: readonly Draw[],
   validation: readonly Draw[],
   trevoStrategy: TrevoStrategy,
-): { validation: CoverageValidation; weights: DrawWeights } {
+): CoverageValidation {
   const rules = lotteryRules(lottery);
   const weights = fittedWeights(lottery, training);
   const comparisons = VALIDATION_SEEDS.map((seed) => {
@@ -188,21 +189,20 @@ function compare(
   const pairedPValue = pairedUpperTail(historicalOnly, uniformOnly);
   const meanLogGain = validation.length ? logGain / validation.length : 0;
   return {
-    weights,
-    validation: {
-      contests: validation.length,
-      historicalPrizes,
-      uniformPrizes,
-      historicalOnly,
-      uniformOnly,
-      pairedPValue,
-      meanLogGain,
-      historyEnabled: training.length >= PRIOR_DRAWS && validation.length >= MIN_VALIDATION_DRAWS &&
-        pairedPValue <= 0.05 && meanLogGain > 0,
-    },
+    contests: validation.length,
+    historicalPrizes,
+    uniformPrizes,
+    historicalOnly,
+    uniformOnly,
+    pairedPValue,
+    meanLogGain,
   };
 }
 
+/**
+ * Comparação pareada mostrada na tela de backtesting. É só diagnóstico: quem
+ * decide se o gerador usa pesos históricos é `confirmedWeights`.
+ */
 export function validateCoverageHistory(
   lottery: Lottery,
   count: number,
@@ -215,7 +215,7 @@ export function validateCoverageHistory(
   const lastDate = training.reduce((latest, draw) => draw.date > latest ? draw.date : latest, '');
   const validation = validDraws(lottery, validationDraws)
     .filter((draw) => draw.contestNumber > lastContest && draw.date > lastDate);
-  return compare(lottery, count, training, validation, trevoStrategy).validation;
+  return compare(lottery, count, training, validation, trevoStrategy);
 }
 
 export function suggestCoveredBatch(
@@ -227,38 +227,31 @@ export function suggestCoveredBatch(
     manual?: { numbers: NumberPerformance[]; trevos: NumberPerformance[] };
   } = {},
 ) {
-  const history = validDraws(lottery, draws);
-  // Divisão automática fixa: 75% mais antigo para ajuste, 25% posterior
-  // reservado. O modelo usado na sugestão conserva os pesos do treino.
-  const cutoff = Math.floor(history.length * 0.75);
-  const training = history.slice(0, cutoff);
-  const lastTrainingDate = training.reduce((latest, draw) => draw.date > latest ? draw.date : latest, '');
-  const validation = history.slice(cutoff).filter((draw) => draw.date > lastTrainingDate);
-  const checked = compare(lottery, count, training, validation, TrevoStrategy.ECONOMICO);
-  const weights = checked.validation.historyEnabled && !options.manual ? checked.weights : undefined;
+  const weights = options.manual ? undefined : confirmedWeights(lottery, draws);
   const candidates = candidateBatches(
     lottery, count, options.random ?? defaultRandom, TrevoStrategy.ECONOMICO, options.manual,
   );
   const selected = selectBatch(candidates, weights);
-  const hypotheticalWeights = training.length >= PRIOR_DRAWS ? checked.weights : undefined;
-  const mildHistoryProbability = selected.mild ?? (hypotheticalWeights && evaluateBatchCoverage(
+  // Cenários de sensibilidade: os mesmos pesos que a trava pode ligar, mesmo
+  // enquanto ela está desligada.
+  const frozen = FROZEN_EVIDENCE_MODELS[lottery].weights;
+  const mildHistoryProbability = selected.mild ?? evaluateBatchCoverage(
     lottery, selected.batch.games,
-    { numbers: hypotheticalWeights.numbers.map(Math.sqrt), trevos: hypotheticalWeights.trevos.map(Math.sqrt) },
-  ).probability);
-  const fullHistoryProbability = selected.historical ?? (hypotheticalWeights &&
-    evaluateBatchCoverage(lottery, selected.batch.games, hypotheticalWeights).probability);
+    { numbers: frozen.numbers.map(Math.sqrt), trevos: frozen.trevos.map(Math.sqrt) },
+  ).probability;
+  const fullHistoryProbability = selected.historical ??
+    evaluateBatchCoverage(lottery, selected.batch.games, frozen).probability;
   return {
     batch: selected.batch,
     coverage: {
       favorableResults: selected.uniform.coveredMass,
       totalResults: selected.uniform.totalResults,
-      minimum: Math.min(selected.minimum, mildHistoryProbability ?? Infinity, fullHistoryProbability ?? Infinity),
-      maximum: Math.max(selected.uniform.maximum, mildHistoryProbability ?? -Infinity, fullHistoryProbability ?? -Infinity),
+      minimum: Math.min(selected.minimum, mildHistoryProbability, fullHistoryProbability),
+      maximum: Math.max(selected.uniform.maximum, mildHistoryProbability, fullHistoryProbability),
       mildHistoryProbability,
       fullHistoryProbability,
       historyEnabled: Boolean(weights),
       manualPreference: Boolean(options.manual),
     },
-    validation: checked.validation,
   };
 }

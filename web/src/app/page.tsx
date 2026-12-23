@@ -503,15 +503,12 @@ export default function VolantePage() {
                   maximum: coveragePercent.format(generated.coverage.maximum),
                 })}
               </Typography>
-              {generated.coverage.mildHistoryProbability !== undefined &&
-                generated.coverage.fullHistoryProbability !== undefined && (
-                <Typography variant="body2">
-                  {t('coverage.historyScenarios', {
-                    mild: coveragePercent.format(generated.coverage.mildHistoryProbability),
-                    full: coveragePercent.format(generated.coverage.fullHistoryProbability),
-                  })}
-                </Typography>
-              )}
+              <Typography variant="body2">
+                {t('coverage.historyScenarios', {
+                  mild: coveragePercent.format(generated.coverage.mildHistoryProbability),
+                  full: coveragePercent.format(generated.coverage.fullHistoryProbability),
+                })}
+              </Typography>
               <Typography variant="body2">
                 {t(generated.coverage.manualPreference ? 'coverage.historyManual' :
                   generated.coverage.historyEnabled ? 'coverage.historyEnabled' : 'coverage.historyDisabled')}

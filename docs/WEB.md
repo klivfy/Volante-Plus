@@ -69,7 +69,9 @@ sem Node), o mesmo código serve tanto a UI quanto o service worker.
    `analyzeTrevoBacktest()` transformam o histórico em `NumberPerformance[]`
    (peso 0–1 e tier top/mid/low por dezena), direto ou via Web Worker.
 5. Na home, jogos avulsos passam por `suggestCoveredBatch()` (cobertura a
-   orçamento fixo; pesos históricos só se a validação temporal passar). O
+   orçamento fixo; pesos históricos só com evidência 60 em concursos novos e
+   conferidos, ver `engine/evidence/` e
+   [protocolo](./estudos/previsibilidade-v2/protocolo-trava.md)). O
    lote não reutiliza dezenas: se cabem M < N jogos, a UI e o texto
    exportado declaram M de N (`maxDistinctGames`). O modo Fechamento usa
    `generateClosure()` com garantia combinatória condicional ao pool.
