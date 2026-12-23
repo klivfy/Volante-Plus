@@ -37,6 +37,7 @@ web/
 │   ├── hooks/               # useNextDraw, usePerformanceCache, useBacktestWorker…
 │   ├── components/          # NextDrawCard, BottomNav, EvidencePanel, …
 │   │   └── tactile-ui/      # Primitivas táteis usadas nas telas do app (tokens em lib/motion-tokens.ts)
+│   ├── workers/             # Web Workers: backtesting e cálculos da Análise Avançada (advanced.worker.ts)
 │   ├── worker/index.ts      # Handlers de push/notificationclick/periodicsync do SW
 │   ├── types/domain.ts      # Tipos e enums compartilhados
 │   └── theme.ts             # Temas MD3 claro/escuro por loteria
