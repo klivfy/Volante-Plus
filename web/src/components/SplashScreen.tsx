@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Stack from '@mui/material/Stack';
@@ -10,6 +10,8 @@ import { useTheme } from '@mui/material/styles';
 const SPLASH_DURATION_MS = 300;
 const SPLASH_FADE_MS = 200;
 const SPLASH_SHOWN_KEY = 'volante_splash_shown';
+
+const noopSubscribe = () => () => {};
 
 export interface SplashScreenProps {
   onComplete?: () => void;
@@ -31,10 +33,16 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
   // +Milionária) porque o provider de tema é dinâmico — ver `LotteryThemeContext`.
   const theme = useTheme();
 
-  // Ajuste durante a renderização, não em efeito (mesmo padrão de `page.tsx`):
-  // decidir em efeito faria o splash aparecer por um frame antes de sumir em
-  // toda navegação subsequente da sessão. `typeof window` guarda o SSR.
-  if (!sessionChecked && typeof window !== 'undefined') {
+  // `false` no servidor e na hidratação, que precisam produzir o mesmo HTML
+  // (senão, ao recarregar, o React descarta a árvore: erro #418).
+  const isClient = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+
+  // Ajuste durante a renderização, não em efeito (mesmo padrão de `page.tsx`).
+  if (!sessionChecked && isClient) {
     setSessionChecked(true);
     // Sem splash quando a sessão já o mostrou ou quando o sistema pede menos
     // movimento: o app deve abrir na hora, não fazer o usuário esperar.

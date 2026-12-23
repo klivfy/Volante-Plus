@@ -1,0 +1,56 @@
+{
+  "name": "volante-plus-windows",
+  "productName": "Volante+",
+  "version": "2.4.0",
+  "private": true,
+  "description": "Volante+ para Windows: a versão web empacotada para rodar no computador",
+  "author": "Klivfy Tecnologia e Consultoria em TI LTDA",
+  "main": "main.js",
+  "scripts": {
+    "build:web": "node build-web.mjs",
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder --win nsis --publish never",
+    "smoke": "node smoke.mjs"
+  },
+  "build": {
+    "appId": "com.klivfy.volanteplus.web",
+    "productName": "Volante+",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "resolve.js"
+    ],
+    "extraResources": [
+      {
+        "from": "../web/out",
+        "to": "web"
+      }
+    ],
+    "win": {
+      "icon": "../desktop/src/main/resources/icon.ico"
+    },
+    "nsis": {
+      "artifactName": "VolantePlus-Web-${version}-setup.${ext}",
+      "shortcutName": "Volante+ (web)"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "klivfy",
+      "repo": "Volante-Plus"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "overrides": {
+    "semver": "^7.8.6"
+  }
+}

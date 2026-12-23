@@ -20,6 +20,7 @@ import {
   writeConsent,
 } from '@/services/consent';
 import { loadDiagnosticsNow } from '@/services/diagnostics';
+import { IS_DESKTOP } from '@/config/platform';
 
 /**
  * Contexto React do consentimento LGPD — única fonte da verdade para banner,
@@ -147,7 +148,8 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
       decided: ready && state !== null,
       // Vale também no servidor (snapshot `null`): o banner vai no HTML e pinta
       // junto com a página, em vez de esperar a hidratação (era o LCP da home).
-      bannerVisible: state === null,
+      // No programa instalado não há categoria opcional para consentir.
+      bannerVisible: !IS_DESKTOP && state === null,
       saveGrants,
       revokeAll,
       preferencesOpen,

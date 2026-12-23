@@ -26,6 +26,7 @@ import { useCallback, useEffect, useState } from 'react';
 import NextLink from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { PRIVACY_CONFIG } from '@/config/privacy';
+import { I18N_PLATFORM, IS_DESKTOP } from '@/config/platform';
 import { CONSENT_CATEGORIES, ConsentCategory } from '@/services/consent';
 import {
   buildLocalDataExport,
@@ -73,6 +74,9 @@ const DATA_ROWS: Array<{ category: string; purpose: string; base: string }> = [
     base: 'privacidade.dataPushBase',
   },
 ];
+
+// No programa instalado só existem os dados públicos e os locais.
+const VISIBLE_ROWS = IS_DESKTOP ? DATA_ROWS.slice(0, 2) : DATA_ROWS;
 
 const RIGHTS: Array<string> = [
   'privacidade.rightAccess',
@@ -156,13 +160,18 @@ export default function PrivacidadePage() {
             {t('privacidade.title')}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-            {t('privacidade.updatedAt', { date: PRIVACY_CONFIG.policyUpdatedAt })}
+            {t('privacidade.updatedAt', {
+              date: IS_DESKTOP
+              ? PRIVACY_CONFIG.desktopPolicyUpdatedAt
+              : PRIVACY_CONFIG.policyUpdatedAt,
+          })}
           </Typography>
         </Box>
 
         <Section title={t('privacidade.controllerTitle')}>
           <Typography variant="body2" color="text.secondary">
             {t('privacidade.controllerBody', {
+              ...I18N_PLATFORM,
               product: PRIVACY_CONFIG.productName,
               controller: PRIVACY_CONFIG.company.legalName,
               cnpj: PRIVACY_CONFIG.company.cnpj,
@@ -192,12 +201,12 @@ export default function PrivacidadePage() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {DATA_ROWS.map((row) => (
+                {VISIBLE_ROWS.map((row) => (
                   <TableRow key={row.category}>
                     <TableCell component="th" scope="row" sx={{ fontWeight: 600 }}>
                       {t(row.category)}
                     </TableCell>
-                    <TableCell>{t(row.purpose)}</TableCell>
+                    <TableCell>{t(row.purpose, I18N_PLATFORM)}</TableCell>
                     <TableCell>{t(row.base)}</TableCell>
                   </TableRow>
                 ))}
@@ -206,20 +215,22 @@ export default function PrivacidadePage() {
           </TableContainer>
         </Section>
 
-        <Section title={t('privacidade.thirdPartyTitle')}>
+        <Section title={t('privacidade.thirdPartyTitle', I18N_PLATFORM)}>
           <Typography variant="body2" color="text.secondary">
-            {t('privacidade.thirdPartyBody')}
+            {t('privacidade.thirdPartyBody', I18N_PLATFORM)}
           </Typography>
         </Section>
 
         <Section title={t('privacidade.retentionTitle')}>
           <Stack spacing={1}>
             <Typography variant="body2" color="text.secondary">
-              {t('privacidade.retentionBody1')}
+              {t('privacidade.retentionBody1', I18N_PLATFORM)}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t('privacidade.retentionBody2')}
-            </Typography>
+            {!IS_DESKTOP && (
+              <Typography variant="body2" color="text.secondary">
+                {t('privacidade.retentionBody2')}
+              </Typography>
+            )}
           </Stack>
         </Section>
 
@@ -228,10 +239,10 @@ export default function PrivacidadePage() {
             {t('privacidade.rightsIntro', { email: PRIVACY_CONFIG.dpoEmail })}
           </Typography>
           <List disablePadding dense>
-            {RIGHTS.map((right) => (
+            {RIGHTS.filter((right) => !IS_DESKTOP || right !== 'privacidade.rightRevoke').map((right) => (
               <ListItem key={right} disableGutters>
                 <ListItemText
-                  primary={t(right)}
+                  primary={t(right, I18N_PLATFORM)}
                   slotProps={{ primary: { variant: 'body2' } }}
                 />
               </ListItem>
@@ -239,41 +250,43 @@ export default function PrivacidadePage() {
           </List>
         </Section>
 
-        <Section title={t('privacidade.prefsTitle')}>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-            {t('privacidade.prefsBody')}
-          </Typography>
-          <Stack direction="row" spacing={1} useFlexGap sx={{ mb: 1.5, flexWrap: 'wrap' }}>
-            {state === null ? (
-              <Chip label={t('privacidade.prefsStateUndecided')} color="warning" size="small" />
-            ) : (
-              CONSENT_CATEGORIES.map((category: ConsentCategory) => (
+        {!IS_DESKTOP && (
+          <Section title={t('privacidade.prefsTitle')}>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+              {t('privacidade.prefsBody', I18N_PLATFORM)}
+            </Typography>
+            <Stack direction="row" spacing={1} useFlexGap sx={{ mb: 1.5, flexWrap: 'wrap' }}>
+              {state === null ? (
+                <Chip label={t('privacidade.prefsStateUndecided')} color="warning" size="small" />
+              ) : (
+                CONSENT_CATEGORIES.map((category: ConsentCategory) => (
+                  <Chip
+                    key={category}
+                    label={`${t(`consent.category.${category}`)}: ${
+                      state[category] ? t('privacidade.prefsStateOn') : t('privacidade.prefsStateOff')
+                    }`}
+                    color={state[category] ? 'success' : 'default'}
+                    size="small"
+                  />
+                ))
+              )}
+              {state !== null && (
                 <Chip
-                  key={category}
-                  label={`${t(`consent.category.${category}`)}: ${
-                    state[category] ? t('privacidade.prefsStateOn') : t('privacidade.prefsStateOff')
-                  }`}
-                  color={state[category] ? 'success' : 'default'}
+                  label={`${totalConsented}/${CONSENT_CATEGORIES.length}`}
+                  variant="outlined"
                   size="small"
                 />
-              ))
-            )}
-            {state !== null && (
-              <Chip
-                label={`${totalConsented}/${CONSENT_CATEGORIES.length}`}
-                variant="outlined"
-                size="small"
-              />
-            )}
-          </Stack>
-          <Button variant="outlined" onClick={openPreferences}>
-            {t('privacidade.prefsManage')}
-          </Button>
-        </Section>
+              )}
+            </Stack>
+            <Button variant="outlined" onClick={openPreferences}>
+              {t('privacidade.prefsManage')}
+            </Button>
+          </Section>
+        )}
 
-        <Section title={t('privacidade.localDataTitle')}>
+        <Section title={t('privacidade.localDataTitle', I18N_PLATFORM)}>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-            {t('privacidade.localDataIntro')}
+            {t('privacidade.localDataIntro', I18N_PLATFORM)}
           </Typography>
           <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
             <Typography variant="body2" component="p" color="text.secondary">
@@ -309,7 +322,7 @@ export default function PrivacidadePage() {
         </Section>
 
         <Typography variant="body2" color="text.secondary">
-          {t('sobre.privacyBody')}{' '}
+          {t('sobre.privacyBody', I18N_PLATFORM)}{' '}
           <Link component={NextLink} href="/sobre">
             {t('nav.sobre')}
           </Link>
@@ -326,7 +339,7 @@ export default function PrivacidadePage() {
           {t('privacidade.deleteConfirmTitle')}
         </DialogTitle>
         <DialogContent>
-          <DialogContentText>{t('privacidade.deleteConfirmBody')}</DialogContentText>
+          <DialogContentText>{t('privacidade.deleteConfirmBody', I18N_PLATFORM)}</DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setConfirmOpen(false)}>{t('privacidade.deleteConfirmCancel')}</Button>
