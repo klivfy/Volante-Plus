@@ -23,9 +23,10 @@ import kotlin.math.ceil
  * repõe: o lote pode sair menor que [count] quando o universo (ou o pool)
  * não comporta N jogos — a mesma política de `gameGenerator.ts` (D1 da
  * spec 004). Na +Milionária econômica usa o arranjo ótimo de duplas de
- * trevo (docs/estudos/cobertura/estudo.md). Os pesos históricos orientam a
+ * trevo (docs/estudos/cobertura/estudo.md). Os pesos recebidos orientam a
  * escolha das dezenas e dos trevos dentro do arranjo, e a estimativa de
- * popularidade desempata as dezenas.
+ * popularidade desempata as dezenas. Quem decide se eles podem vir do
+ * histórico é a trava em `domain/evidence/GenerationWeights.kt`.
  *
  * WHY (tiers recalculados aqui): o tier gravado em cada [NumberPerformance]
  * é relativo ao universo inteiro da loteria. No modo Fechamento o universo

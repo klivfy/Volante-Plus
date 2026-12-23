@@ -40,12 +40,25 @@ for artifact in kotlinx-serialization-core-jvm kotlinx-serialization-json-jvm; d
   fi
   [ -f "$toolchain/$jar" ] || die "não consegui obter $jar"
 done
+for path in org/jetbrains/kotlin/kotlin-test/2.2.0/kotlin-test-2.2.0.jar \
+  org/jetbrains/kotlin/kotlin-test-junit/2.2.0/kotlin-test-junit-2.2.0.jar \
+  junit/junit/4.13.2/junit-4.13.2.jar \
+  org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar; do
+  jar="$(basename "$path")"
+  if [ ! -f "$toolchain/$jar" ]; then
+    curl -sfL --retry 3 --retry-all-errors -o "$toolchain/$jar" "https://repo1.maven.org/maven2/$path" \
+      || die "não consegui obter $jar"
+  fi
+done
 
 # --- fontes ---
 shared="$repoRoot/shared/src/commonMain/kotlin/com/volanteplus/loterias"
 sources=(
   "$shared/domain/model/Lottery.kt"
+  "$shared/domain/model/Draw.kt"
   "$shared/domain/model/Generation.kt"
+  "$shared/domain/evidence/FrozenWeights.kt"
+  "$shared/domain/evidence/ProspectiveEvidence.kt"
   "$shared/domain/backtest/NumberPerformance.kt"
   "$shared/domain/backtest/PrizeRules.kt"
   "$shared/domain/backtest/SpecialFunctions.kt"

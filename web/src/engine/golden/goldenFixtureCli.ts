@@ -7,13 +7,14 @@ import {
   goldenLotteryKey,
   serializeGoldenFixture,
 } from './goldenFixture';
+import { serializeGoldenEvidence } from './goldenEvidence';
 
 /**
  * CLI do gerador das fixtures douradas (Fase 4, frente 1 — paridade
  * web–Kotlin). Executado pelo launcher `scripts/generate-golden-fixtures.mjs`
  * (esbuild) ou diretamente sob runner TypeScript.
  *
- * Grava um JSON por modalidade em
+ * Grava um JSON por modalidade, mais `evidence.json` (trava do gerador), em
  * `shared/src/commonTest/resources/golden/` — o diretório que o teste
  * dourado Kotlin lê como resource e o teste anti-deriva da web re-gera.
  * Determinístico: mesma árvore, mesmos bytes (o SHA-256 impresso serve de
@@ -57,9 +58,13 @@ export function generateFixtures(options: {
   checkOnly: boolean;
 }): GenerateResult[] {
   const results: GenerateResult[] = [];
-  for (const lottery of GOLDEN_LOTTERIES) {
-    const content = serializeGoldenFixture(buildGoldenFixture(lottery));
-    const file = path.join(options.outDir, `${goldenLotteryKey(lottery)}.json`);
+  const fixtures: Array<[string, string]> = GOLDEN_LOTTERIES.map((lottery) => [
+    goldenLotteryKey(lottery),
+    serializeGoldenFixture(buildGoldenFixture(lottery)),
+  ]);
+  fixtures.push(['evidence', serializeGoldenEvidence()]);
+  for (const [name, content] of fixtures) {
+    const file = path.join(options.outDir, `${name}.json`);
     const exists = fs.existsSync(file);
     const changed = !exists || fs.readFileSync(file, 'utf8') !== content;
     if (!options.checkOnly && changed) {

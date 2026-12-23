@@ -3,6 +3,7 @@ package com.volanteplus.loterias.ui.volante
 import com.volanteplus.loterias.domain.backtest.BacktestAnalyzer
 import com.volanteplus.loterias.domain.backtest.NumberPerformance
 import com.volanteplus.loterias.domain.backtest.PerformanceTier
+import com.volanteplus.loterias.domain.evidence.WeightSource
 import com.volanteplus.loterias.domain.generator.GameGenerator
 import com.volanteplus.loterias.domain.model.ContestOutlook
 import com.volanteplus.loterias.domain.model.Draw
@@ -184,6 +185,9 @@ class VolanteViewModelTest {
         assertFalse(vm.isAnalyzing.value)
         assertEquals(Lottery.MEGA_SENA.numberRange.count(), vm.performances.value.size)
         assertEquals(5, vm.performances.value.first { it.number == 7 }.hitCount)
+        // Trava desligada: a frequência medida não pesa na escolha das dezenas.
+        assertEquals(WeightSource.EQUAL, vm.weightSource.value)
+        assertEquals(1, vm.performances.value.map { it.weight }.distinct().size)
     }
 
     @Test
@@ -206,7 +210,7 @@ class VolanteViewModelTest {
         val batch = vm.uiState.value.generatedBatch!!
         assertEquals(3, batch.games.size)
         assertEquals(Lottery.MEGA_SENA, batch.lottery)
-        assertEquals(GameBatch.STRATEGY_LABEL, batch.strategyLabel)
+        assertEquals(WeightSource.EQUAL.title, batch.strategyLabel)
         assertTrue(batch.games.all { it.numbers.size == 6 && it.numbers == it.numbers.sorted() })
     }
 
@@ -333,6 +337,7 @@ class VolanteViewModelTest {
         advanceUntilIdle()
 
         assertEquals(cached, vm.performances.value)
+        assertEquals(WeightSource.MANUAL_BACKTEST, vm.weightSource.value)
         assertFalse(vm.isAnalyzing.value)
     }
 

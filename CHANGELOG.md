@@ -17,6 +17,7 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 - **Conferência com a Caixa**: os concursos do histórico que tinham uma só fonte foram conferidos com o portal da Caixa, em dezenas, trevos e datas. A verificação de procedência passa a acusar qualquer mudança posterior nas faixas conferidas.
 
 ### Changed
+- **Trava do gerador no Android e no Windows**: a frequência do histórico deixa de influenciar as dezenas e os trevos sugeridos. Como na web, os pesos históricos só entram com evidência 60 em concursos novos e dezenas conferidas na Caixa. A tela mostra a origem dos pesos, e continua possível usar os dados do próprio backtest.
 - **Análise Avançada em segundo plano (web)**: os testes de aleatoriedade, a comparação de estratégias e a simulação de banca rodam fora da thread da tela, que continua respondendo durante o cálculo. Antes, a tela da Quina podia travar por mais de dois minutos em um celular lento. Trocar de modalidade ou sair da tela cancela o cálculo. Os resultados são os mesmos para as mesmas sementes.
 - **Trava do gerador (web)**: os pesos históricos só entram na sugestão com evidência 60 em concursos posteriores ao registro do critério e com as dezenas conferidas na Caixa. A comparação de prêmios que decidia antes continua no backtesting, só como diagnóstico. Os pesos seguem desligados e os jogos gerados não mudam. Os cenários de sensibilidade passam a usar os pesos registrados.
 

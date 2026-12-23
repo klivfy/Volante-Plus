@@ -3,20 +3,26 @@ package com.volanteplus.loterias.golden
 import com.volanteplus.loterias.domain.backtest.Hypergeometric
 import com.volanteplus.loterias.domain.backtest.PrizeRules
 import com.volanteplus.loterias.domain.backtest.PrizeTable
+import com.volanteplus.loterias.domain.evidence.ProspectiveEvidence
 import com.volanteplus.loterias.domain.generator.ClosureDesigner
 import com.volanteplus.loterias.domain.generator.ClosureGuarantee
+import com.volanteplus.loterias.domain.model.Draw
 import com.volanteplus.loterias.domain.model.Lottery
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import java.math.BigInteger
+import java.time.LocalDate
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -373,4 +379,41 @@ class GoldenParityTest {
 
     @Test
     fun closureDesignsVerifyExhaustively() = GOLDEN_KEYS.forEach { checkClosureCases(loadFixture(it)) }
+
+    // ---- Trava do gerador: critério, pesos congelados e evidência ----
+
+    private fun JsonObject.doubles(key: String): List<Double> = arr(key).map { it.jsonPrimitive.double }
+    private fun JsonObject.ints(key: String): List<Int> = arr(key).map { it.jsonPrimitive.int }
+
+    @Test
+    fun evidenceMatchesWeb() {
+        val fixture = loadFixture("evidence")
+        assertEquals(fixture.doubleOf("threshold"), ProspectiveEvidence.THRESHOLD)
+        assertEquals(fixture.intOf("maxContests"), ProspectiveEvidence.MAX_CONTESTS)
+        for (entry in fixture.arr("lotteries").map { it.jsonObject }) {
+            val key = entry.str("lottery")
+            val lottery = lotteryOf(key)
+            val model = ProspectiveEvidence.modelOf(lottery)
+            assertEquals(entry.intOf("afterContest"), model.afterContest, "$key: início")
+            assertEquals(entry.getValue("afterDate").jsonPrimitive.contentOrNull, model.afterDate?.toString(), "$key: data")
+            assertEquals(entry.intOf("checkedThrough"), model.checkedThrough, "$key: conferência")
+            assertEquals(entry.obj("weights").doubles("numbers"), model.weights.numbers, "$key: pesos das dezenas")
+            assertEquals(entry.obj("weights").doubles("trevos"), model.weights.trevos, "$key: pesos dos trevos")
+            for (scenario in entry.arr("scenarios").map { it.jsonObject }) {
+                val label = "$key/${scenario.str("name")}"
+                val draws = scenario.arr("draws").map { it.jsonObject }.map {
+                    Draw(lottery, it.intOf("contestNumber"), LocalDate.parse(it.str("date")), it.ints("numbers"), it.ints("trevos"))
+                }
+                val expected = scenario.obj("expected")
+                val state = ProspectiveEvidence.evaluate(lottery, draws)
+                assertEquals(expected.str("status"), state.status.name.lowercase().replace('_', '-'), label)
+                assertEquals(expected.intOf("contests"), state.contests, label)
+                assertEquals(expected.getValue("lastContest").jsonPrimitive.intOrNull, state.lastContest, label)
+                for ((field, value) in listOf("evidence" to state.evidence, "maxEvidence" to state.maxEvidence)) {
+                    val reference = expected.doubleOf(field)
+                    assertTrue(abs(value - reference) <= FLOAT_TOLERANCE * reference, "$label: $field $value != $reference")
+                }
+            }
+        }
+    }
 }
