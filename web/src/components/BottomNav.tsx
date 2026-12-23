@@ -29,6 +29,8 @@ export default function BottomNav() {
 
   return (
     <Paper
+      component="nav"
+      aria-label={t('nav.label')}
       elevation={3}
       sx={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: (theme) => theme.zIndex.appBar }}
     >
@@ -40,11 +42,12 @@ export default function BottomNav() {
         resto) e a troca de rota re-renderiza com o novo índice.
       */}
       <BottomNavigation showLabels value={currentIndex === -1 ? 0 : currentIndex} sx={{ height: BOTTOM_NAV_HEIGHT }}>
-        {DESTINATIONS.map((destination) => (
+        {DESTINATIONS.map((destination, index) => (
           <BottomNavigationAction
             key={destination.href}
             component={Link}
             href={destination.href}
+            aria-current={index !== currentIndex ? undefined : destination.href === pathname ? 'page' : 'true'}
             // Sem prefetch: o Next baixava e executava o código das outras
             // telas durante a abertura desta.
             prefetch={false}

@@ -6,6 +6,7 @@ import { db, getDraws, markHistorySeeded } from '../db';
 import { DrawSource } from '../drawSources';
 import {
   getHistorySummary,
+  HISTORY_CHECKED_EVENT,
   HISTORY_UPDATED_EVENT,
   LATEST_CHECK_INTERVAL_MS,
   registerBackgroundSync,
@@ -106,6 +107,17 @@ describe('syncNow', () => {
     await syncNow({ sources: [fakeSource(MEGA_LAST + 1, MAIS_LAST)] });
 
     expect(listener).toHaveBeenCalledWith(HISTORY_UPDATED_EVENT);
+  });
+
+  it('sem concurso novo, avisa que consultou e não pede para refazer a análise', async () => {
+    await syncNow({ sources: [fakeSource(MEGA_LAST, MAIS_LAST)] });
+    const listener = vi.fn();
+    vi.stubGlobal('window', { dispatchEvent: (e: Event) => (listener(e.type), true) });
+
+    await syncNow({ sources: [fakeSource(MEGA_LAST, MAIS_LAST)] });
+
+    expect(listener).toHaveBeenCalledWith(HISTORY_CHECKED_EVENT);
+    expect(listener).not.toHaveBeenCalledWith(HISTORY_UPDATED_EVENT);
   });
 });
 

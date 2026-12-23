@@ -236,7 +236,7 @@ export function isBetterThanAverage(assessment: PayoutAssessment): boolean {
 export function payoutSummary(assessment: PayoutAssessment): string {
   const pct = assessment.conditionalGain * 100;
   const direction = pct >= 0 ? 'a mais' : 'a menos';
-  return `${Math.abs(pct).toFixed(1)}% ${direction} de prêmio se ganhar, pela mesma chance de ganhar.`;
+  return `${Math.abs(pct).toFixed(1).replace('.', ',')}% ${direction} de prêmio se ganhar, pela mesma chance de ganhar.`;
 }
 
 /**

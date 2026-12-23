@@ -194,6 +194,16 @@ const ERROR = {
 };
 
 /**
+ * Par `errorContainer`/`onErrorContainer` do M3 para os avisos de erro. Sem
+ * ele, o MUI clareia `error.light` (que já é um tom de container) e o aviso
+ * fica cinza, sem parecer erro.
+ */
+export const ERROR_ALERT = {
+  light: { errorStandardBg: '#F9DEDC', errorColor: '#410E0B', errorIconColor: '#B3261E' },
+  dark: { errorStandardBg: '#8C1D18', errorColor: '#F9DEDC', errorIconColor: '#F2B8B5' },
+} as const;
+
+/**
  * Google Sans Flex (variável, 100–900): definida em `layout.tsx` via
  * `next/font/local` e exposta como `--font-google-sans-flex`. A pilha do
  * sistema vem logo depois como fallback — sem ela, quem bloqueia fontes
@@ -350,6 +360,7 @@ const componentOverrides: ThemeOptions['components'] = {
         // como a NavigationBar do M3 e não escala com o texto.
         '& .MuiSvgIcon-root': {
           borderRadius: '9999px',
+          fontSize: '24px',
           padding: '4px 20px',
           boxSizing: 'content-box' as const,
         },
@@ -399,6 +410,7 @@ function buildLotteryTheme(lottery: Lottery) {
         primary: brand[mode],
         secondary: SECONDARY[mode],
         error: ERROR[mode],
+        Alert: ERROR_ALERT[mode],
         background: { default: neutral.surface, paper: neutral.surfaceContainer },
         text: { primary: neutral.onSurface, secondary: neutral.onSurfaceVariant },
         divider: neutral.outlineVariant,

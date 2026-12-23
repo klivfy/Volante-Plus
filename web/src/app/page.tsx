@@ -1,5 +1,9 @@
 'use client';
 
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import Accordion from '@mui/material/Accordion';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import AccordionSummary from '@mui/material/AccordionSummary';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -14,7 +18,7 @@ import MorphActionButton from '@/components/tactile-ui/MorphActionButton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import dynamic from 'next/dynamic';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BatchOddsPanel from '@/components/BatchOddsPanel';
 import GameCard from '@/components/GameCard';
@@ -44,6 +48,7 @@ import {
 } from '@/engine/exportFraming';
 import { getDraws } from '@/services/db';
 import { useNextDraw } from '@/hooks/useNextDraw';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { usePerformanceCache } from '@/hooks/usePerformanceCache';
 import { pageLottery, useLotteryTheme } from '@/context/LotteryThemeContext';
 import { GameBatch, GameMode, GeneratedGame, Lottery, MAX_GAMES, MIN_GAMES } from '@/types/domain';
@@ -223,6 +228,20 @@ export default function VolantePage() {
       ? null
       : { odds: disjointBatchOdds(lottery, previewCount), scope: 'model' };
   }, [generatedBatch, closureMode, lottery, batchCount, gamesAvailable]);
+
+  // Lote novo: a tela e o foco vão até os jogos, que ficam abaixo da dobra.
+  const resultsRef = useRef<HTMLHeadingElement>(null);
+  const reducedMotion = useReducedMotion();
+  const reducedMotionRef = useRef(reducedMotion);
+  useEffect(() => {
+    reducedMotionRef.current = reducedMotion;
+  }, [reducedMotion]);
+  useEffect(() => {
+    const heading = resultsRef.current;
+    if (!generated || !heading) return;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ behavior: reducedMotionRef.current ? 'auto' : 'smooth', block: 'start' });
+  }, [generated]);
 
   async function handleGenerate(): Promise<void> {
     setGenerating(true);
@@ -423,7 +442,7 @@ export default function VolantePage() {
               <Alert severity="info" sx={{ mt: 2 }} data-testid="batch-limited">
                 {t('volante.batchLimited', {
                   available: eligibleCount,
-                  max: gamesAvailable,
+                  count: gamesAvailable,
                 })}
               </Alert>
             )}
@@ -456,6 +475,75 @@ export default function VolantePage() {
           </CardContent>
         </Card>
 
+        {generatedBatch && (
+          <Stack component="section" spacing={2} aria-labelledby="jogos-gerados">
+            <Typography
+              ref={resultsRef}
+              id="jogos-gerados"
+              tabIndex={-1}
+              variant="h6"
+              component="h2"
+              sx={{ fontWeight: 700, scrollMarginTop: 16, outline: 'none' }}
+            >
+              {t('volante.generatedGamesList')}
+            </Typography>
+
+            {generatedBatch?.closure && (
+              <Alert severity="success">
+                <strong>{t('fechamento.closureResult', { t: generatedBatch.closure.guarantee })}</strong>
+                <br />
+                {t('fechamento.contract', {
+                  games: generatedBatch.games.length,
+                  cost: closureCost(generatedBatch.games.length, generatedBatch.lottery).toFixed(2).replace('.', ','),
+                  t: generatedBatch.closure.guarantee,
+                  pool: generatedBatch.closure.poolSize,
+                })}
+                <br />
+                {(() => {
+                  const p = guaranteeProbability(
+                    lottery,
+                    generatedBatch.closure.poolSize,
+                    generatedBatch.closure.guarantee,
+                  );
+                  return t('fechamento.odds', {
+                    percent: (p * 100).toFixed(2).replace('.', ','),
+                    oneIn: Math.round(1 / p).toLocaleString('pt-BR'),
+                    t: generatedBatch.closure.guarantee,
+                    pool: generatedBatch.closure.poolSize,
+                  });
+                })()}
+                <Typography variant="body2" sx={{ mt: 1 }} data-testid="closure-no-claim">
+                  {t('coverage.noClaim')}
+                </Typography>
+              </Alert>
+            )}
+
+            {generatedBatch && !generatedBatch.closure && generatedBatch.games.length < batchCount && (
+              <Alert severity="info" data-testid="batch-truncated">
+                {t('volante.batchTruncated', {
+                  delivered: generatedBatch.games.length,
+                  requested: batchCount,
+                })}
+              </Alert>
+            )}
+
+            <Grid container spacing={2} role="list" aria-label={t('volante.generatedGamesList')}>
+              {generatedBatch.games.map((game, index) => (
+                <Grid key={index} role="listitem" size={{ xs: 12, sm: 6, md: 4 }}>
+                  <GameCard
+                    lottery={lottery}
+                    game={game}
+                    index={index + 1}
+                    onCopy={handleCopy}
+                    onShare={handleShare}
+                    payout={payoutAssessment?.games[index]}
+                  />
+                </Grid>
+              ))}
+            </Grid>
+          </Stack>
+        )}
+
         {contest && tickets !== undefined && isMegaDaVirada(contest) && (
           <MegaViradaPanel
             estimatedPrize={contest.estimatedPrize}
@@ -464,35 +552,7 @@ export default function VolantePage() {
           />
         )}
 
-        {generatedBatch?.closure && (
-          <Alert severity="success">
-            <strong>{t('fechamento.closureResult', { t: generatedBatch.closure.guarantee })}</strong>
-            <br />
-            {t('fechamento.contract', {
-              games: generatedBatch.games.length,
-              cost: closureCost(generatedBatch.games.length, generatedBatch.lottery).toFixed(2).replace('.', ','),
-              t: generatedBatch.closure.guarantee,
-              pool: generatedBatch.closure.poolSize,
-            })}
-            <br />
-            {(() => {
-              const p = guaranteeProbability(
-                lottery,
-                generatedBatch.closure.poolSize,
-                generatedBatch.closure.guarantee,
-              );
-              return t('fechamento.odds', {
-                percent: (p * 100).toFixed(2).replace('.', ','),
-                oneIn: Math.round(1 / p).toLocaleString('pt-BR'),
-                t: generatedBatch.closure.guarantee,
-                pool: generatedBatch.closure.poolSize,
-              });
-            })()}
-            <Typography variant="body2" sx={{ mt: 1 }} data-testid="closure-no-claim">
-              {t('coverage.noClaim')}
-            </Typography>
-          </Alert>
-        )}
+        {payoutAssessment && <PayoutSharePanel assessment={payoutAssessment} />}
 
         {batchOddsView && (
           <BatchOddsPanel
@@ -512,56 +572,43 @@ export default function VolantePage() {
                   total: coverageCount.format(generated.coverage.totalResults),
                 })}
               </Typography>
-              <Typography variant="body2">
-                {t('coverage.range', {
-                  minimum: coveragePercent.format(generated.coverage.minimum),
-                  maximum: coveragePercent.format(generated.coverage.maximum),
-                })}
-              </Typography>
-              <Typography variant="body2">
-                {t('coverage.historyScenarios', {
-                  mild: coveragePercent.format(generated.coverage.mildHistoryProbability),
-                  full: coveragePercent.format(generated.coverage.fullHistoryProbability),
-                })}
-              </Typography>
-              <Typography variant="body2">
-                {t(generated.coverage.manualPreference ? 'coverage.historyManual' :
-                  generated.coverage.historyEnabled ? 'coverage.historyEnabled' : 'coverage.historyDisabled')}
-              </Typography>
               <Typography variant="body2" sx={{ mt: 0.5 }} data-testid="coverage-no-claim">
                 {t('coverage.noClaim')}
               </Typography>
             </Stack>
+            <Accordion
+              disableGutters
+              elevation={0}
+              square
+              slotProps={{ heading: { component: 'h3' } }}
+              sx={{ mt: 1, bgcolor: 'transparent', color: 'inherit', '&::before': { display: 'none' } }}
+            >
+              <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ px: 0 }}>
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>{t('coverage.details')}</Typography>
+              </AccordionSummary>
+              <AccordionDetails sx={{ px: 0, pt: 0 }}>
+                <Stack spacing={0.5}>
+                  <Typography variant="body2">
+                    {t('coverage.range', {
+                      minimum: coveragePercent.format(generated.coverage.minimum),
+                      maximum: coveragePercent.format(generated.coverage.maximum),
+                    })}
+                  </Typography>
+                  <Typography variant="body2">
+                    {t('coverage.historyScenarios', {
+                      mild: coveragePercent.format(generated.coverage.mildHistoryProbability),
+                      full: coveragePercent.format(generated.coverage.fullHistoryProbability),
+                    })}
+                  </Typography>
+                  <Typography variant="body2">
+                    {t(generated.coverage.manualPreference ? 'coverage.historyManual' :
+                      generated.coverage.historyEnabled ? 'coverage.historyEnabled' : 'coverage.historyDisabled')}
+                  </Typography>
+                </Stack>
+              </AccordionDetails>
+            </Accordion>
           </Alert>
         )}
-
-        {generatedBatch && !generatedBatch.closure && generatedBatch.games.length < batchCount && (
-          <Alert severity="info" data-testid="batch-truncated">
-            {t('volante.batchTruncated', {
-              delivered: generatedBatch.games.length,
-              requested: batchCount,
-            })}
-          </Alert>
-        )}
-
-        {generatedBatch && (
-          <Grid container spacing={2} role="list" aria-label={t('volante.generatedGamesList')}>
-            {generatedBatch.games.map((game, index) => (
-              <Grid key={index} role="listitem" size={{ xs: 12, sm: 6, md: 4 }}>
-                <GameCard
-                  lottery={lottery}
-                  game={game}
-                  index={index + 1}
-                  onCopy={handleCopy}
-                  onShare={handleShare}
-                  payout={payoutAssessment?.games[index]}
-                />
-              </Grid>
-            ))}
-          </Grid>
-        )}
-
-        {payoutAssessment && <PayoutSharePanel assessment={payoutAssessment} />}
 
         {evidence && (
           <EvidencePanel

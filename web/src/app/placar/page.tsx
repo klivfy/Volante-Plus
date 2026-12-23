@@ -9,7 +9,6 @@ import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
@@ -28,6 +27,8 @@ import { buildScoreboard, Scoreboard, ScoreboardRow } from '@/engine/evidence/sc
 import { useDerivedHistory } from '@/hooks/useDerivedHistory';
 import { trackLotterySelection } from '@/services/analytics';
 import { Lottery } from '@/types/domain';
+import { formatIsoDate as formatDate } from '@/lib/formatDate';
+import ScrollTableContainer from '@/components/ScrollTableContainer';
 
 const decimal = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const oneDecimal = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
@@ -36,7 +37,6 @@ const integer = new Intl.NumberFormat('pt-BR');
 
 const RECENT_ROWS = 10;
 
-const formatDate = (iso: string): string => iso.slice(0, 10).split('-').reverse().join('/');
 const pad = (label: number): string => String(label).padStart(2, '0');
 
 /**
@@ -215,7 +215,7 @@ function Contests({ board }: { board: Scoreboard }) {
           {t('scoreboard.empty', { date: formatDate(EVIDENCE_REGISTERED_ON) })}
         </Typography>
       ) : (
-        <TableContainer>
+        <ScrollTableContainer label={t('scoreboard.contests')}>
           <Table size="small" aria-labelledby="placar-concursos" sx={{ '& th, & td': { px: { xs: 0.75, sm: 2 } } }}>
             <TableHead>
               <TableRow>
@@ -255,7 +255,7 @@ function Contests({ board }: { board: Scoreboard }) {
               ))}
             </TableBody>
           </Table>
-        </TableContainer>
+        </ScrollTableContainer>
       )}
       {!showAll && rows.length > RECENT_ROWS && (
         <Button onClick={() => setShowAll(true)} sx={{ mt: 1 }}>

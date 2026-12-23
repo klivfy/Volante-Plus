@@ -118,7 +118,7 @@ describe('evaluatePayoutShare', () => {
     const good = evaluatePayoutShare(Lottery.MEGA_SENA, [30, 41, 46, 50, 52, 60], TICKETS);
     const bad = evaluatePayoutShare(Lottery.MEGA_SENA, [1, 5, 9, 12, 20, 31], TICKETS);
 
-    expect(payoutSummary(good)).toMatch(/a mais/);
+    expect(payoutSummary(good)).toMatch(/^\d+,\d% a mais/);
     expect(isBetterThanAverage(good)).toBe(good.relativePopularity < 1);
     expect(isBetterThanAverage(bad)).toBe(bad.relativePopularity < 1);
   });
