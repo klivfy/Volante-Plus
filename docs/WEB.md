@@ -14,6 +14,7 @@ web/
 │   │   ├── page.tsx        # Volante — geração de jogos
 │   │   ├── backtesting/    # Backtesting
 │   │   ├── analise-avancada/ # Poder, fairness, walk-forward, benchmark, wheeling, EV/Kelly
+│   │   ├── placar/          # Previsões registradas x resultados (engine/evidence/scoreboard.ts)
 │   │   └── sobre/          # Sobre
 │   ├── engine/              # Motor de análise/geração — TypeScript puro,
 │   │                        # sem import de UI/Node. Roda em navegador ou

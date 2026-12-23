@@ -4,6 +4,9 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 
 ## [Unreleased]
 
+### Added
+- **Placar de previsões (web)**: a tela `/placar`, aberta pela Análise Avançada, compara a previsão do modelo registrado com os resultados seguintes ao ajuste. Na Mega-Sena, avisa que os concursos 3.064 a 3.099 saíram antes do registro. Mostra as dezenas de maior peso, os acertos ao lado do esperado ao acaso, a faixa de 80% da soma e a evidência acumulada. Atualiza quando chega um concurso novo e não muda os jogos gerados.
+
 ### Changed
 - **Trava do gerador (web)**: os pesos históricos só entram na sugestão com evidência 60 em concursos posteriores ao registro do critério e com as dezenas conferidas na Caixa. A comparação de prêmios que decidia antes continua no backtesting, só como diagnóstico. Os pesos seguem desligados e os jogos gerados não mudam. Os cenários de sensibilidade passam a usar os pesos registrados.
 

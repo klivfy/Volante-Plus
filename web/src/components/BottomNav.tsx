@@ -19,10 +19,13 @@ const DESTINATIONS = [
   { labelKey: 'nav.sobre', href: '/sobre', icon: <InfoIcon /> },
 ] as const;
 
+/** Telas abertas a partir de um destino da barra, que continua marcado nelas. */
+const PARENT: Readonly<Record<string, string>> = { '/placar': '/analise-avancada' };
+
 export default function BottomNav() {
   const { t } = useTranslation();
   const pathname = usePathname();
-  const currentIndex = DESTINATIONS.findIndex((destination) => destination.href === pathname);
+  const currentIndex = DESTINATIONS.findIndex((destination) => destination.href === (PARENT[pathname] ?? pathname));
 
   return (
     <Paper

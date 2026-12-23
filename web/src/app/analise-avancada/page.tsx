@@ -19,6 +19,7 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import NextLink from 'next/link';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import GameCountControl from '@/components/GameCountControl';
@@ -87,6 +88,15 @@ export default function AnaliseAvancadaPage() {
         </Box>
 
         <LotterySelector value={lottery} onChange={handleLotteryChange} />
+
+        <Box>
+          <Typography variant="body2" color="text.secondary">
+            {t('scoreboard.entry')}
+          </Typography>
+          <Button component={NextLink} href="/placar" variant="outlined" sx={{ mt: 1 }}>
+            {t('scoreboard.open')}
+          </Button>
+        </Box>
 
         <PowerAnalysisSection lottery={lottery} />
         <FairnessSection lottery={lottery} />
