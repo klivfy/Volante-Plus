@@ -1,6 +1,7 @@
 'use client';
 
 import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import { useHistorySummary } from '@/hooks/useHistorySummary';
@@ -32,7 +33,8 @@ export default function HistoryStatus({
 }: HistoryStatusProps) {
   const { t } = useTranslation();
   const summary = useHistorySummary(lottery);
-  if (!summary || summary.lastContest === null) return null;
+  // Reserva as duas linhas do texto enquanto o histórico é lido.
+  if (!summary || summary.lastContest === null) return <Box sx={{ minHeight: 32 }} />;
 
   const today = new Date().toLocaleDateString('en-CA');
   const freshness = historyFreshnessNotices({

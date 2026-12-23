@@ -68,7 +68,7 @@ class VolanteDatabase extends Dexie {
 
 export const db = new VolanteDatabase();
 
-let seeding: Promise<void> | null = null;
+const seeding = new Map<Lottery, Promise<void>>();
 
 /** Marca o seed embutido como já aplicado — para testes que isolam o CRUD do seed. */
 export async function markHistorySeeded(): Promise<void> {
@@ -80,35 +80,39 @@ export async function markHistorySeeded(): Promise<void> {
  * "seed offline". Só apaga linhas idênticas à fixture (mesmo concurso, data e
  * dezenas): nunca toca em dado real sincronizado.
  */
-async function purgeSyntheticFixture(): Promise<void> {
+async function purgeSyntheticFixture(lottery: Lottery): Promise<void> {
   const { getSyntheticFixture } = await import('../data/syntheticFixture');
-  for (const lottery of ALL_LOTTERIES) {
-    for (const fake of getSyntheticFixture(lottery)) {
-      const row = await db.draws.get([lottery, fake.contestNumber]);
-      if (
-        row &&
-        row.date === fake.date &&
-        JSON.stringify(row.numbers) === JSON.stringify(fake.numbers)
-      ) {
-        await db.draws.delete([lottery, fake.contestNumber]);
-      }
+  for (const fake of getSyntheticFixture(lottery)) {
+    const row = await db.draws.get([lottery, fake.contestNumber]);
+    if (
+      row &&
+      row.date === fake.date &&
+      JSON.stringify(row.numbers) === JSON.stringify(fake.numbers)
+    ) {
+      await db.draws.delete([lottery, fake.contestNumber]);
     }
   }
 }
 
-async function applyHistorySeed(): Promise<void> {
-  const applied = await db.config.get(HISTORY_SEED_KEY);
-  if (applied?.value === historySeedVersion()) return;
+const seedKey = (lottery: Lottery): string => `${HISTORY_SEED_KEY}:${lottery}`;
 
-  await purgeSyntheticFixture();
-  for (const lottery of ALL_LOTTERIES) {
-    const have = new Set(
-      (await db.draws.where('lottery').equals(lottery).primaryKeys()).map(
-        (key) => (key as unknown as [Lottery, number])[1],
-      ),
-    );
-    const missing = (await loadHistorySeed(lottery)).filter((d) => !have.has(d.contestNumber));
-    if (missing.length === 0) continue;
+async function isSeeded(lottery: Lottery): Promise<boolean> {
+  const version = historySeedVersion();
+  const [all, one] = await db.config.bulkGet([HISTORY_SEED_KEY, seedKey(lottery)]);
+  return all?.value === version || one?.value === version;
+}
+
+async function applyHistorySeed(lottery: Lottery): Promise<void> {
+  if (await isSeeded(lottery)) return;
+
+  await purgeSyntheticFixture(lottery);
+  const have = new Set(
+    (await db.draws.where('lottery').equals(lottery).primaryKeys()).map(
+      (key) => (key as unknown as [Lottery, number])[1],
+    ),
+  );
+  const missing = (await loadHistorySeed(lottery)).filter((d) => !have.has(d.contestNumber));
+  if (missing.length > 0) {
     try {
       // `bulkAdd`, não `bulkPut`: o seed só PREENCHE o que falta e nunca
       // sobrescreve um concurso que a sincronização já trouxe.
@@ -118,20 +122,25 @@ async function applyHistorySeed(): Promise<void> {
       // Outra aba/sincronização inseriu alguns no meio do caminho: o resto entrou.
     }
   }
-  await markHistorySeeded();
+  await db.config.put({ key: seedKey(lottery), value: historySeedVersion() });
 }
 
 /**
  * Garante que o banco tenha o histórico embutido (`data/history`), completo do
  * concurso 1 ao último da geração do seed, sem sobrescrever o que já foi
- * sincronizado. Roda uma vez por versão do seed (flag `historySeedVersion`).
- * Também limpa a fixture sintética que versões antigas gravavam no banco.
+ * sincronizado. Roda uma vez por modalidade e versão do seed. Com `lottery`,
+ * carrega só o arquivo daquela modalidade: abrir a home na Mega-Sena não paga
+ * pelo histórico da Quina. Também limpa a fixture sintética de versões antigas.
  */
-export async function seedIfEmpty(): Promise<void> {
-  seeding ??= applyHistorySeed().finally(() => {
-    seeding = null;
-  });
-  await seeding;
+export async function seedIfEmpty(lottery?: Lottery): Promise<void> {
+  for (const each of lottery ? [lottery] : ALL_LOTTERIES) {
+    let pending = seeding.get(each);
+    if (!pending) {
+      pending = applyHistorySeed(each).finally(() => seeding.delete(each));
+      seeding.set(each, pending);
+    }
+    await pending;
+  }
 }
 
 /** Maior concurso salvo da loteria, ou `null` se não houver nenhum. */
@@ -156,7 +165,7 @@ export async function saveDraws(draws: Draw[]): Promise<void> {
 
 /** Histórico completo de uma loteria, ordenado por concurso crescente. */
 export async function getDraws(lottery: Lottery): Promise<Draw[]> {
-  await seedIfEmpty();
+  await seedIfEmpty(lottery);
   return db.draws.where('lottery').equals(lottery).sortBy('contestNumber');
 }
 
@@ -167,7 +176,7 @@ export async function getDraws(lottery: Lottery): Promise<Draw[]> {
  * `minDate` é o piso histórico absoluto por modalidade (ver `MIN_CUTOFF_DATES`).
  */
 export async function getDrawsUpTo(lottery: Lottery, cutoffDate: string): Promise<Draw[]> {
-  await seedIfEmpty();
+  await seedIfEmpty(lottery);
   const minDate = MIN_CUTOFF_DATES[lottery];
   return db.draws
     .where('[lottery+date]')
@@ -177,7 +186,7 @@ export async function getDrawsUpTo(lottery: Lottery, cutoffDate: string): Promis
 
 /** Concursos com `date > cutoffDate` — janela de validação do backtesting. */
 export async function getDrawsAfter(lottery: Lottery, cutoffDate: string): Promise<Draw[]> {
-  await seedIfEmpty();
+  await seedIfEmpty(lottery);
   return db.draws
     .where('[lottery+date]')
     .between([lottery, cutoffDate], [lottery, '￿'], false, true)

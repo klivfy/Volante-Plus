@@ -11,6 +11,8 @@ import {
   syncIfStale,
 } from '@/services/syncService';
 
+const FIRST_SYNC_PAUSE_MS = 8_000;
+
 /**
  * Cola de ciclo de vida do PWA — sem UI (retorna `null`), só efeitos ao montar:
  *
@@ -45,7 +47,7 @@ export default function PwaLifecycle() {
       );
     }
 
-    void syncIfStale();
+    void syncIfStale({ pauseAfterFirstMs: FIRST_SYNC_PAUSE_MS });
     void registerBackgroundSync();
 
     function onMessage(event: MessageEvent): void {

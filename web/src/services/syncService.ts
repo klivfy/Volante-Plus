@@ -36,6 +36,12 @@ const ALL_LOTTERIES = Object.values(Lottery);
 export interface SyncOptions {
   /** Fontes a tentar, em ordem; padrão `defaultSources()`. Injetável para testes. */
   sources?: DrawSource[];
+  /**
+   * Pausa depois da primeira modalidade (a que o app abre). Gravar o histórico
+   * das demais trava o aparelho por um instante; na abertura, isso espera a
+   * tela ficar utilizável.
+   */
+  pauseAfterFirstMs?: number;
 }
 
 async function getLastSyncAt(): Promise<number | null> {
@@ -100,7 +106,7 @@ export interface HistorySummary extends HistoryStatus {
 }
 
 export async function getHistorySummary(lottery: Lottery): Promise<HistorySummary> {
-  await seedIfEmpty();
+  await seedIfEmpty(lottery);
   const stored = await readSyncStatus(lottery);
   const contests = await getStoredContests(lottery);
   const status = analyzeHistory(lottery, contests, stored?.latestKnown ?? null);
@@ -131,13 +137,16 @@ function announceHistoryUpdate(): void {
  */
 export async function syncNow(options: SyncOptions = {}): Promise<SyncReport[]> {
   const sources = options.sources ?? defaultSources();
-  try {
-    await seedIfEmpty();
-  } catch {
-    // Sem seed (IndexedDB indisponível?) a sincronização ainda tenta preencher tudo.
-  }
   const reports: SyncReport[] = [];
   for (const lottery of ALL_LOTTERIES) {
+    if (lottery === ALL_LOTTERIES[1] && options.pauseAfterFirstMs) {
+      await new Promise((resolve) => setTimeout(resolve, options.pauseAfterFirstMs));
+    }
+    try {
+      await seedIfEmpty(lottery);
+    } catch {
+      // Sem seed (IndexedDB indisponível?) a sincronização ainda tenta preencher tudo.
+    }
     const report = await syncLottery(lottery, {
       sources,
       storedContests: getStoredContests,
