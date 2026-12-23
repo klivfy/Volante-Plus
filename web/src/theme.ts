@@ -377,7 +377,16 @@ const componentOverrides: ThemeOptions['components'] = {
  * resto é o esquema neutro M3. Claro e escuro convivem no mesmo tema,
  * escolhidos pelo navegador via CSS.
  */
+const themeCache = new Map<Lottery, ReturnType<typeof buildLotteryTheme>>();
+
+/** Tema da modalidade, montado uma vez: voltar a uma modalidade não o reconstrói. */
 export function createLotteryTheme(lottery: Lottery) {
+  let theme = themeCache.get(lottery);
+  if (!theme) themeCache.set(lottery, (theme = buildLotteryTheme(lottery)));
+  return theme;
+}
+
+function buildLotteryTheme(lottery: Lottery) {
   const brand = BRAND[lottery];
   const container = M3_BRAND_CONTAINER[lottery];
 

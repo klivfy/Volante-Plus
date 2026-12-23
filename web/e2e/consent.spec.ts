@@ -48,6 +48,26 @@ test.describe('banner de consentimento (opt-in)', () => {
     await expect(page.getByRole('complementary', { name: BANNER_LABEL })).toBeHidden();
   });
 
+  // Sem os scripts do app, só o HTML do servidor e o script de pré-pintura
+  // rodam: é o que o titular vê antes da hidratação.
+  test('antes da hidratação: banner no HTML na primeira visita, oculto para quem já decidiu', async ({ page }) => {
+    await page.route('**/_next/static/**/*.js', (route) => route.abort());
+    await page.goto('/');
+    const banner = page.locator('[data-consent-banner]');
+    await expect(banner).toBeVisible();
+    await expect(banner.getByRole('button', { name: 'Aceitar todos' })).toBeDisabled();
+
+    await page.evaluate(() => window.localStorage.setItem('volante_consent_v1', '{}'));
+    await page.reload();
+    await expect(banner).toBeHidden();
+  });
+
+  test('registro corrompido: a pergunta volta depois da hidratação', async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem('volante_consent_v1', 'lixo'));
+    await page.goto('/');
+    await expect(page.getByRole('complementary', { name: BANNER_LABEL })).toBeVisible();
+  });
+
   test('aceitar todos concede as três categorias', async ({ page }) => {
     await page.goto('/');
     const banner = page.getByRole('complementary', { name: BANNER_LABEL });

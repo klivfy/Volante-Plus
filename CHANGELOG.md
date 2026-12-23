@@ -4,6 +4,11 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 
 ## [Unreleased]
 
+### Desempenho
+
+- **Página inicial mais rápida na primeira visita**: o aviso de privacidade agora vem no HTML e pinta junto com a página, em vez de esperar o JavaScript (ele era o maior elemento medido pelo Lighthouse). Os botões do aviso só respondem depois da hidratação.
+- Trocar de modalidade não remonta mais um tema já montado nem redesenha quem só lê o contexto do tema.
+
 ### Added
 - **Painel de evidência por período (web)**: o painel da tela inicial compara 36 trechos do histórico e desconta a quantidade de comparações. Na Mega-Sena, o trecho 1.551 a 3.099 aparece como desvio, apresentado como hipótese em teste, com link para o placar. O método e o painel inteiro entram na calibração semanal. Os jogos gerados não mudam.
 - **Placar de previsões (web)**: a tela `/placar`, aberta pela Análise Avançada, compara a previsão do modelo registrado com os resultados seguintes ao ajuste. Na Mega-Sena, avisa que os concursos 3.064 a 3.099 saíram antes do registro. Mostra as dezenas de maior peso, os acertos ao lado do esperado ao acaso, a faixa de 80% da soma e a evidência acumulada. Atualiza quando chega um concurso novo e não muda os jogos gerados.
