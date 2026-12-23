@@ -19,6 +19,7 @@ Hilt/Koin). Este documento cobre o app Android — para web e desktop, ver
 - [Ligação entre backtesting e sugestão](estudos/backtest-sugestao/resultado.md)
 - [Previsibilidade, versão 2: 49 regras, anomalia da Mega-Sena e confirmação](estudos/previsibilidade-v2/resultado.md)
 - [Protocolo da trava do gerador por evidência acumulada](estudos/previsibilidade-v2/protocolo-trava.md)
+- [Lotofácil no laboratório: 49 regras, desvio por período e confirmação](estudos/previsibilidade-lotofacil/resultado.md)
 
 ## Gerador de Jogos
 

@@ -1,5 +1,6 @@
 import unittest
 import numpy as np
+import confirmar as c
 import lotofacil as l
 
 
@@ -25,6 +26,19 @@ class Lotofacil(unittest.TestCase):
         self.assertEqual((len(linhas), sorted(exc), falt), (400, [7, 401, 402], [401, 402]))
         with self.assertRaises(SystemExit):
             l.validar(bons[:50] + bons[60:])
+
+    def test_evidencia_e_razao_de_probabilidades_e_media_um_no_acaso(self):
+        w, _ = c.congelado()
+        g = c.bits(l.sortear(np.random.default_rng(3), 200000), w)
+        self.assertLess(abs(np.mean(2 ** g) - 1), 0.003)
+
+    def test_placar_recusa_lacuna_e_concurso_anterior_ao_registro(self):
+        w, _ = c.congelado()
+        d = list(range(1, 16))
+        self.assertEqual(c.placar([[3862, "2026-12-23", d], [3863, "2026-12-24", d]], w)["concursos"], 2)
+        for ruim in ([[3863, "2026-12-24", d]], [[3862, "2026-12-22", d]], [[3862, "2026-12-23", d[:14]]]):
+            with self.assertRaises(SystemExit):
+                c.placar(ruim, w)
 
 
 if __name__ == "__main__":

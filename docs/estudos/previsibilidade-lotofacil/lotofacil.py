@@ -13,7 +13,7 @@ import numpy as np
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI.parent / "previsibilidade-v2"))
 from anomalia import BLOCOS, contar, menor_p  # noqa: E402
-from avaliar import LIMIAR, agregados, avaliar_urna  # noqa: E402
+from avaliar import LIMIAR, agregados, avaliar_urna, esimetrico  # noqa: E402
 
 N, K, AQUECIMENTO = 25, 15, 100
 SIM_H3, ALFA_H3 = 4000, 1 / 30
