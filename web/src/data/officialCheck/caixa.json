@@ -1,6 +1,7 @@
 {
   "source": "https://servicebus2.caixa.gov.br/portaldeloterias/api",
   "ranges": [
+    { "lottery": "megasena", "from": 1532, "to": 2797, "checkedAt": "2026-12-23", "sha256": "c6cdee0a191097dc56a193acbcb128492e422b199f5f48432851d0ea920390f4" },
     { "lottery": "megasena", "from": 2798, "to": 3099, "checkedAt": "2026-12-23", "sha256": "2880b76897a8ff605cf048538c4aba99d13337aea24b45127528c365fc8d19e6" },
     { "lottery": "maismilionaria", "from": 1, "to": 417, "checkedAt": "2026-12-23", "sha256": "383bee4dd2bcdab202b1c67db3cf3940fc4f32707e2359e998538ae638d6e17f" },
     { "lottery": "quina", "from": 7150, "to": 7192, "checkedAt": "2026-12-23", "sha256": "1a42ae30a58fb1346d6b095261397ca55959d635867fdb952799bb3071cf906b" }

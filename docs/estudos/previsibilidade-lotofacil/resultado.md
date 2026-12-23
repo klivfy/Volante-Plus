@@ -42,6 +42,8 @@ H3 pergunta se houve desigualdade. H1 pergunta se as regras, com os pesos fixado
 
 Acaso, erro nos dados de terceiros e pequena diferença física entre bolas ou globos continuam possíveis. A probabilidade do acaso é baixa pelo critério registrado, mas o estudo não separa as outras duas. Na fonte, a ordem do sorteio e a lista ordenada coincidem nos 3.861 concursos. Não houve conferência com segunda fonte nem com a Caixa.
 
+**Atualização de 23/12/2026.** Os 2.413 concursos do trecho com desvio (967 a 3.379) foram conferidos depois com o portal da Caixa e são idênticos em dezenas e datas (SHA-256 `8ca09e2c3f64e69def2a874c6e392a8ccdc7822466f0fca5175e96e3a8e81e82`, no formato de `web/src/engine/provenance/officialCheckRecord.ts`). Erro de transcrição está descartado nesse trecho. Acaso e diferença física continuam possíveis, e a hipótese segue sem confirmação. Os demais concursos não foram conferidos.
+
 ## Confirmação
 
 O modelo foi congelado em [protocolo-confirmacao.md](protocolo-confirmacao.md) antes do concurso 3.862. A chance de confirmá-lo é de 58% em 2.000 concursos, se o desvio tiver o tamanho estimado. Até lá, a Lotofácil continua fora do aplicativo.
