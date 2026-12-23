@@ -9,8 +9,9 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import { BatchOdds, concursosForNoPrize } from '../engine/batchOdds';
+import { calculateEV } from '../engine/expectedValue';
 import { lotteryRules, prizeTiers } from '../engine/prizeRules';
-import { Lottery } from '../types/domain';
+import { Lottery, NextDrawInfo } from '../types/domain';
 
 export interface BatchOddsPanelProps {
   lottery: Lottery;
@@ -21,6 +22,10 @@ export interface BatchOddsPanelProps {
    * tela, medido jogo a jogo (inclusive fechamento, com sobreposição).
    */
   scope: 'model' | 'batch';
+  /** Próximo concurso com o prêmio principal estimado; ausente sem rede. */
+  nextDraw?: NextDrawInfo | null;
+  /** Apostas do concurso informadas pela pessoa; sem elas não há rateio. */
+  tickets?: number;
 }
 
 /** Padrão das outras telas: formatador em escopo de módulo, não por render. */
@@ -31,7 +36,13 @@ const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: '
  * Chance de ao menos um prêmio no lote. O cálculo exato de batchOdds.ts
  * considera as sobreposições entre jogos e as duplas de trevo.
  */
-export default function BatchOddsPanel({ lottery, odds, scope }: BatchOddsPanelProps) {
+export default function BatchOddsPanel({
+  lottery,
+  odds,
+  scope,
+  nextDraw,
+  tickets,
+}: BatchOddsPanelProps) {
   const { t } = useTranslation();
   const oneIn = Math.round(1 / odds.anyPrizeProbability).toLocaleString('pt-BR');
   // A faixa mais baixa é a última da lista (ordenada da mais alta para a mais baixa).
@@ -39,6 +50,16 @@ export default function BatchOddsPanel({ lottery, odds, scope }: BatchOddsPanelP
   const dedupGain = odds.anyPrizeProbabilityRepeatedDuplas
     ? (odds.anyPrizeProbability - odds.anyPrizeProbabilityRepeatedDuplas) * 100
     : null;
+  const { betPriceBrl } = lotteryRules(lottery);
+  const cost = odds.betsCount * betPriceBrl;
+  const contest = nextDraw && nextDraw.estimatedPrize > 0 ? nextDraw : null;
+  // Só a faixa principal: as menores são rateadas sobre a arrecadação, que o
+  // app não conhece.
+  const topPrizeReturn =
+    contest && tickets !== undefined
+      ? odds.betsCount *
+        calculateEV(lottery, [], betPriceBrl, contest.estimatedPrize, tickets).accumulatedContribution
+      : null;
 
   return (
     <Card variant="outlined" data-testid="batch-odds-panel">
@@ -73,7 +94,7 @@ export default function BatchOddsPanel({ lottery, odds, scope }: BatchOddsPanelP
               {t('batchOdds.costRow', { count: odds.betsCount })}
             </Typography>
             <Typography variant="body2" sx={{ fontWeight: 500 }}>
-              {currency.format(odds.betsCount * lotteryRules(lottery).betPriceBrl)}
+              {currency.format(cost)}
             </Typography>
           </Stack>
           <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
@@ -105,6 +126,25 @@ export default function BatchOddsPanel({ lottery, odds, scope }: BatchOddsPanelP
             </Stack>
           )}
         </Stack>
+
+        {contest && (
+          <Box sx={{ mt: 1.5 }} data-testid="contest-return">
+            <Typography variant="body2" color="text.secondary">
+              {topPrizeReturn === null
+                ? t('batchOdds.returnNeedsTickets', { contest: contest.contestNumber })
+                : t('batchOdds.returnValue', {
+                    contest: contest.contestNumber,
+                    value: currency.format(topPrizeReturn),
+                    cost: currency.format(cost),
+                  })}
+            </Typography>
+            {topPrizeReturn !== null && (
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+                {t('batchOdds.returnNote')}
+              </Typography>
+            )}
+          </Box>
+        )}
 
         <Divider sx={{ my: 1.5 }} />
 

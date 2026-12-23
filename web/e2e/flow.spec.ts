@@ -59,3 +59,27 @@ test('rateio do prêmio só aparece quando o número de apostas é informado', a
   await expect(page.getByText('Rateio do prêmio', { exact: true })).toBeVisible();
   await expect(page.getByText(/Este número não é chance de ganhar/)).toBeVisible();
 });
+
+test.describe('retorno do concurso', () => {
+  // O service worker buscaria a API por fora da interceptação.
+  test.use({ serviceWorkers: 'block' });
+
+  test('aparece no painel do lote só com o número de apostas', async ({ page }) => {
+    await page.route('https://loteriascaixa-api.herokuapp.com/**', (route) =>
+      route.fulfill({
+        json: {
+          concurso: 3099,
+          proximoConcurso: 3100,
+          dataProximoConcurso: '01/01/2027',
+          valorEstimadoProximoConcurso: 100000000,
+        },
+      }),
+    );
+    await page.goto('/');
+    const block = page.getByTestId('contest-return');
+    await expect(block).toContainText('informe as apostas', { timeout: 15_000 });
+    await page.getByLabel('Apostas no concurso (opcional)').fill('10000000');
+    await expect(block).toContainText('Prêmio principal do concurso 3100');
+    await expect(block).toContainText('quase sempre o retorno da faixa principal é zero');
+  });
+});

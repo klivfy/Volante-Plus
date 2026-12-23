@@ -484,6 +484,8 @@ export default function VolantePage() {
             lottery={lottery}
             odds={batchOddsView.odds}
             scope={batchOddsView.scope}
+            nextDraw={nextDraw.data?.lottery === lottery ? nextDraw.data : null}
+            tickets={tickets}
           />
         )}
 
