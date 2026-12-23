@@ -9,8 +9,8 @@ import frozen from './frozenWeights.json';
  * +Milionária. Na Mega-Sena repete o protocolo de confirmação já publicado em
  * `docs/estudos/previsibilidade-v2/protocolo-confirmacao.md`.
  *
- * Este módulo só registra o critério: nada no gerador o consulta ainda. O
- * texto completo está em `docs/estudos/previsibilidade-v2/protocolo-trava.md`.
+ * Este módulo só registra o critério. O cálculo está em
+ * `prospectiveEvidence.ts`, e o texto completo, em `docs/estudos/previsibilidade-v2/protocolo-trava.md`.
  *
  * Nenhum valor daqui, nem os pesos do JSON, muda depois de ver resultados.
  * Qualquer mudança vira versão nova, com contagem reiniciada em concursos

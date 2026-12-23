@@ -4,6 +4,9 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 
 ## [Unreleased]
 
+### Changed
+- **Trava do gerador (web)**: os pesos históricos só entram na sugestão com evidência 60 em concursos posteriores ao registro do critério e com as dezenas conferidas na Caixa. A comparação de prêmios que decidia antes continua no backtesting, só como diagnóstico. Os pesos seguem desligados e os jogos gerados não mudam. Os cenários de sensibilidade passam a usar os pesos registrados.
+
 ## [2.4.0] - 2026-12-22
 
 Web e extensões 2.4.0, Android 2.2.0 (versionCode 3), Windows 1.2.0.

@@ -438,7 +438,6 @@ async function main() {
       },
       productionSuggestionOnFullHistory: {
         historyEnabled: fullSuggestion.coverage.historyEnabled,
-        validation: fullSuggestion.validation,
       },
     });
   }
@@ -460,7 +459,6 @@ async function main() {
     summary: lotteries.map((row) => ({
       lottery: row.lottery,
       validation: row.validation,
-      historyEnabled: row.coverageValidation.historyEnabled,
       pairedP: row.coverageValidation.pairedPValue,
       logGain: row.coverageValidation.meanLogGain,
       backtestMeanHits: row.productionBacktest.meanHits,

@@ -33,7 +33,6 @@ function report(requestId: number | null, lottery: Lottery = Lottery.MEGA_SENA):
         uniformOnly: 0,
         pairedPValue: 1,
         meanLogGain: 0,
-        historyEnabled: false,
       },
       generationStrategy: 'BACKTEST_TIERS',
     },

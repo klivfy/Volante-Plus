@@ -88,10 +88,9 @@ describe('validação temporal pareada', () => {
       Lottery.MAIS_MILIONARIA, 2, [...training].reverse(), [future], TrevoStrategy.COBERTURA_TOTAL,
     ));
     expect(report.contests).toBe(1);
-    expect(report.historyEnabled).toBe(false);
   });
 
-  it('ativa o peso histórico quando uma distorção artificial persiste fora do treino', () => {
+  it('mostra a distorção artificial no diagnóstico, sem ligar os pesos no gerador', () => {
     const random = createSeededRandom(12_345);
     const biased: Draw[] = Array.from({ length: 600 }, (_, index) => {
       const picked = new Set<number>();
@@ -103,11 +102,12 @@ describe('validação temporal pareada', () => {
         numbers: [...picked],
       };
     });
+    const report = validateCoverageHistory(Lottery.QUINA, 4, biased.slice(0, 450), biased.slice(450));
+    expect(report.contests).toBe(150);
+    expect(report.historicalPrizes).toBeGreaterThan(report.uniformPrizes);
+    expect(report.pairedPValue).toBeLessThan(0.05);
+    expect(report.meanLogGain).toBeGreaterThan(0);
     const suggested = suggestCoveredBatch(Lottery.QUINA, 4, biased, { random: createSeededRandom(7) });
-    expect(suggested.validation.contests).toBe(150);
-    expect(suggested.validation.historicalPrizes).toBeGreaterThan(suggested.validation.uniformPrizes);
-    expect(suggested.validation.pairedPValue).toBeLessThan(0.05);
-    expect(suggested.validation.meanLogGain).toBeGreaterThan(0);
-    expect(suggested.coverage.historyEnabled).toBe(true);
+    expect(suggested.coverage.historyEnabled).toBe(false);
   });
 });

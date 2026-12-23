@@ -44,8 +44,8 @@
     "range": "Nos cenários simulados, a chance varia de {{minimum}} a {{maximum}}. O teste inclui alteração de ±2% no peso de uma dezena ou de um trevo por vez.",
     "historyScenarios": "Com pesos históricos simulados, a chance é {{mild}} com meia intensidade e {{full}} com intensidade integral.",
     "historyManual": "A escolha manual orientou as dezenas. A seleção por cobertura usou o modelo uniforme e os vieses simulados.",
-    "historyEnabled": "A comparação temporal atingiu o critério para incluir os pesos históricos na seleção.",
-    "historyDisabled": "A seleção usou a cobertura uniforme e os vieses simulados. Os dados disponíveis ficaram abaixo do critério para adoção dos pesos históricos.",
+    "historyEnabled": "A evidência em concursos novos atingiu o critério registrado, e a seleção incluiu os pesos históricos.",
+    "historyDisabled": "A seleção usou a cobertura uniforme e os vieses simulados. Os pesos históricos seguem desligados: falta evidência suficiente em concursos novos e conferidos.",
     "noClaim": "Sem alegação preditiva: nenhuma estratégia aprovada pelo Módulo B superou o sorteio uniforme de forma significativa e replicada. Copiar ou compartilhar inclui este aviso no texto.",
     "validationTitle": "Validação temporal de cobertura",
     "validationContests": "{{count}} concursos avaliados",
@@ -53,7 +53,7 @@
     "validationComparisonValue": "Histórico {{historical}} · uniforme {{uniform}}",
     "validationEvidence": "Evidência pareada e ganho logarítmico médio",
     "validationEvidenceValue": "p = {{p}} · ganho {{gain}}",
-    "validationNote": "Os dois métodos usam o mesmo número de apostas. Um ganho logarítmico positivo favorece o modelo histórico ao pontuar os resultados completos. A análise desta janela é exploratória."
+    "validationNote": "Os dois métodos usam o mesmo número de apostas. Um ganho logarítmico positivo favorece o modelo histórico ao pontuar os resultados completos. A análise desta janela é exploratória e não liga os pesos históricos no gerador."
   },
   "backtesting": {
     "title": "Backtesting",
