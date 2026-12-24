@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Volante+ (aplicativo)",
+  "short_name": "Volante+",
+  "version": "0.0.0",
+  "description": "O Volante+ completo, em janela própria, com os arquivos dentro do Chrome.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": { "default_title": "Abrir o Volante+" },
+  "background": { "service_worker": "background.js" },
+  "minimum_chrome_version": "116",
+  "host_permissions": [
+    "https://loteriascaixa-api.herokuapp.com/*",
+    "https://api.guidi.dev.br/*",
+    "https://servicebus2.caixa.gov.br/*"
+  ]
+}

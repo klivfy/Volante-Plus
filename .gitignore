@@ -65,3 +65,7 @@ keystore.properties
 # Pacote temporário que o @netlify/mcp gera na raiz do repo ao empacotar um
 # deploy (não é um artefato do projeto, some sozinho ao final do deploy)
 /deploy-*.zip
+
+# Aplicativo do Chrome (gerado por chrome-app/build.mjs)
+chrome-app/dist/
+chrome-app/*.zip

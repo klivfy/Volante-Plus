@@ -17,6 +17,7 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 - Trocar de modalidade não remonta mais um tema já montado nem redesenha quem só lê o contexto do tema.
 
 ### Added
+- **Volante+ no Chrome em modo desenvolvedor** (`chrome-app/`): o app web completo como extensão que abre em janela própria, sem servidor.
 - **Jogos menos disputados (web, Android e Windows)**: na Mega-Sena e na Quina, o gerador prefere as dezenas menos apostadas no Brasil, medidas nos ganhadores de cada concurso (`docs/estudos/popularidade-brasil/`). Quem acerta divide o prêmio com menos gente. A chance de acertar é a mesma. A +Milionária ainda não foi medida e segue com a aproximação anterior.
 - **Mega da Virada (web)**: painel com o prêmio médio de quem acertar, já dividido entre os ganhadores, ao lado da perda esperada por aposta.
 - **Apostas do concurso preenchidas (web)**: o rateio usa a arrecadação do concurso anterior. Na Mega da Virada, usa as apostas da Virada passada. Ainda é possível digitar outro número.
