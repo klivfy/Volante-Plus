@@ -82,7 +82,7 @@ test.describe('número de apostas do concurso', () => {
       acumulou: false,
     });
     await page.goto('/');
-    await expect(page.getByText('Concurso 3102')).toBeVisible();
+    await expect(page.getByText('Concurso 3102', { exact: true })).toBeVisible();
     await expect(page.getByText('ACUMULADA!')).toHaveCount(0);
     await expect(page.getByText(/6\.000\.000 apostas, pela arrecadação do concurso anterior/)).toBeVisible();
     await expect(page.getByTestId('virada-panel')).toHaveCount(0);
@@ -110,5 +110,31 @@ test.describe('número de apostas do concurso', () => {
     await page.getByRole('button', { name: /gerar jogos/i }).click();
     await expect(page.getByTestId('virada-prize')).toContainText(/de R\$ 1\d\d milhões a R\$ 1\d\d milhões/);
     await expect(page.getByTestId('virada-loss')).toContainText('A perda esperada é de R$');
+    // Um só número de retorno na Virada: o do painel dela, que conta a descida do prêmio.
+    await expect(page.getByTestId('contest-return')).toHaveCount(0);
+  });
+});
+
+test.describe('retorno do concurso', () => {
+  // O service worker buscaria a API por fora da interceptação.
+  test.use({ serviceWorkers: 'block' });
+
+  test('aparece no painel do lote só com o número de apostas', async ({ page }) => {
+    await page.route('https://loteriascaixa-api.herokuapp.com/**', (route) =>
+      route.fulfill({
+        json: {
+          concurso: 3099,
+          proximoConcurso: 3100,
+          dataProximoConcurso: '01/01/2027',
+          valorEstimadoProximoConcurso: 100000000,
+        },
+      }),
+    );
+    await page.goto('/');
+    const block = page.getByTestId('contest-return');
+    await expect(block).toContainText('informe as apostas', { timeout: 15_000 });
+    await page.getByLabel('Apostas no concurso (opcional)').fill('10000000');
+    await expect(block).toContainText('Prêmio principal do concurso 3100');
+    await expect(block).toContainText('quase sempre o retorno da faixa principal é zero');
   });
 });

@@ -50,11 +50,11 @@ git push origin v2.1.0
 
 ## Build automatizado de releases
 
-Quando você cria uma tag `v*` (ex.: `v2.1.0`):
+Quando você cria uma tag `vX.Y.Z` (ex.: `v2.4.0`; tags com sufixo ficam de fora):
 
 1. **GitHub Actions** (`[.github/workflows/extension-release.yml]`) é acionado
 2. Ambiente de build:
-   - Node.js instalado
+   - Node.js 22
    - Dependências instaladas (`npm ci` em `extension/`)
    - Build dos 3 alvos: Chrome, Edge, Firefox
 3. Artefatos gerados:

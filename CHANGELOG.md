@@ -4,6 +4,11 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 
 ## [Unreleased]
 
+### Adicionado (retorno do concurso)
+
+- Web: o painel do lote mostra quanto o prêmio principal do concurso devolve em
+  média, com o número de apostas informado ou estimado pela arrecadação.
+
 ### Desempenho
 
 - **As outras telas não são mais baixadas na abertura**: a barra inferior e o link de privacidade deixaram de fazer prefetch. Na primeira visita, a tela escolhida é carregada no clique; depois o service worker a serve do cache.

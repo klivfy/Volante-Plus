@@ -288,7 +288,10 @@
     "dedupGainRow": "Ganho sobre duplas de trevo sorteadas de forma independente",
     "dedupGainValue": "+{{gain}} p.p.",
     "minimumNote": "Prêmio mínimo contabilizado: {{label}}.",
-    "disclaimer": "A distribuição das dezenas e dos trevos entre os jogos determina quantos resultados premiam o lote. O cálculo considera todos os resultados igualmente prováveis e concursos independentes."
+    "disclaimer": "A distribuição das dezenas e dos trevos entre os jogos determina quantos resultados premiam o lote. O cálculo considera todos os resultados igualmente prováveis e concursos independentes.",
+    "returnNeedsTickets": "Para ver quanto o prêmio principal do concurso {{contest}} devolve em média, informe as apostas no concurso.",
+    "returnValue": "Prêmio principal do concurso {{contest}}: em média, este lote recebe de volta {{value}} de {{cost}}.",
+    "returnNote": "Média de muitas repetições, não o que se espera receber neste sorteio: quase sempre o retorno da faixa principal é zero. Usa o prêmio estimado divulgado, rateado com o número de apostas do concurso (informado por você ou estimado pela arrecadação), supondo que os demais escolhem ao acaso. Não inclui as faixas menores nem muda a chance de acertar."
   },
   "fechamento": {
     "pickLabel": "Marque suas dezenas ({{count}}/{{max}})",

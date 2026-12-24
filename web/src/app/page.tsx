@@ -559,6 +559,8 @@ export default function VolantePage() {
             lottery={lottery}
             odds={batchOddsView.odds}
             scope={batchOddsView.scope}
+            nextDraw={contest && !isMegaDaVirada(contest) ? contest : null}
+            tickets={tickets}
           />
         )}
 
