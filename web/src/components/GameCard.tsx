@@ -2,8 +2,8 @@
 
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import ShareIcon from '@mui/icons-material/Share';
+import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
-import CardActions from '@mui/material/CardActions';
 import CardContent from '@mui/material/CardContent';
 import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
@@ -40,11 +40,19 @@ function GameCard({ lottery, game, index, onCopy, onShare, payout }: GameCardPro
 
   return (
     <Card variant="outlined" sx={{ height: '100%' }}>
-      <CardContent>
-        <Typography variant="caption" color="text.secondary">
-          {t('volante.gameLabel', { number: String(index).padStart(2, '0') })}
-        </Typography>
-        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mt: 1 }}>
+      <CardContent sx={{ '&:last-child': { pb: 2 } }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', mt: -1, mr: -1 }}>
+          <Typography variant="caption" color="text.secondary" sx={{ flex: 1 }}>
+            {t('volante.gameLabel', { number: String(index).padStart(2, '0') })}
+          </Typography>
+          <IconButton aria-label={t('volante.copyGame')} onClick={() => onCopy(game)}>
+            <ContentCopyIcon fontSize="small" />
+          </IconButton>
+          <IconButton aria-label={t('volante.shareGame')} onClick={() => onShare(game)}>
+            <ShareIcon fontSize="small" />
+          </IconButton>
+        </Box>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mt: 0.5 }}>
           {game.numbers.map((number) => (
             <NumberBall key={number} number={number} />
           ))}
@@ -71,14 +79,6 @@ function GameCard({ lottery, game, index, onCopy, onShare, payout }: GameCardPro
           </Typography>
         )}
       </CardContent>
-      <CardActions>
-        <IconButton aria-label={t('volante.copyGame')} onClick={() => onCopy(game)}>
-          <ContentCopyIcon fontSize="small" />
-        </IconButton>
-        <IconButton aria-label={t('volante.shareGame')} onClick={() => onShare(game)}>
-          <ShareIcon fontSize="small" />
-        </IconButton>
-      </CardActions>
     </Card>
   );
 }

@@ -19,7 +19,7 @@ import { Lottery, MIN_GAMES } from '@/types/domain';
 import { useAdvancedWorker } from '@/hooks/useAdvancedWorker';
 import ScrollTableContainer from '@/components/ScrollTableContainer';
 import { MIN_HISTORY, decimal, percent } from './format';
-import SectionAccordion from './SectionAccordion';
+import SectionAccordion from '@/components/SectionAccordion';
 
 /** Benchmark de estratégias com correção de múltiplas comparações. */
 export default function BenchmarkSection({ lottery }: { lottery: Lottery }) {

@@ -9,7 +9,7 @@ import { Lottery } from './types/domain';
  * forma do M3 (m3.material.io). Diferenças visíveis em relação ao tema
  * anterior (que seguia o baseline do MD2):
  *
- * - **Superfícies M3**: `surface` #FEF7FF (claro) / #141218 (escuro) e a
+ * - **Superfícies M3**: `surface` #F9F9F9 (claro) / #131313 (escuro) e a
  *   família `surfaceContainer*` substituem os antigos `#FFFBFE`/`#1C1B1F`.
  *   Cartões e a barra de navegação usam `surfaceContainer`; diálogos usam
  *   `surfaceContainerHigh` — hierarquia por tono, não só por sombra.
@@ -18,8 +18,8 @@ import { Lottery } from './types/domain';
  * - **Tipografia**: escala M3 — display/headline em peso 400, títulos em
  *   500, rótulos em 500 com tracking próprio da escala (valores em `em`
  *   para escalar com o tamanho de fonte do usuário).
- * - **Indicador de navegação**: pílula `secondaryContainer` em volta do
- *   ícone ativo (padrão NavigationBar do M3).
+ * - **Indicador de navegação**: pílula `primaryContainer` em volta do ícone
+ *   ativo (forma da NavigationBar do M3, na cor da modalidade).
  *
  * ## Google Sans Flex
  * Fonte da marca do Google para Android/Material 3, sob OFL-1.1
@@ -94,41 +94,43 @@ declare module '@mui/material/styles' {
 const rem = (px: number): string => `${px / 16}rem`;
 
 // ---------------------------------------------------------------------------
-// Papéis M3 do esquema neutro (baseline do Material Design 3). As cores de
-// marca por modalidade entram em `primary`; o restante dos papéis é comum.
+// Papéis M3 do esquema neutro. As cores de marca por modalidade entram em
+// `primary`; o restante dos papéis é comum.
+// Cinzas sem matiz, com a mesma luminância do baseline do M3: o baseline é
+// lilás, que é a cor da Quina, e tingia as telas das outras modalidades.
 // ---------------------------------------------------------------------------
 export const M3_NEUTRAL = {
   light: {
-    surface: '#FEF7FF',
-    surfaceDim: '#DED8E1',
+    surface: '#F9F9F9',
+    surfaceDim: '#DADADA',
     surfaceContainerLowest: '#FFFFFF',
-    surfaceContainerLow: '#F7F2FA',
-    surfaceContainer: '#F3EDF7',
-    surfaceContainerHigh: '#ECE6F0',
-    surfaceContainerHighest: '#E6E0E9',
-    onSurface: '#1D1B20',
-    surfaceVariant: '#E7E0EC',
-    onSurfaceVariant: '#49454F',
-    outline: '#79747E',
-    outlineVariant: '#CAC4D0',
-    secondaryContainer: '#E8DEF8',
-    onSecondaryContainer: '#1D192B',
+    surfaceContainerLow: '#F4F4F4',
+    surfaceContainer: '#EFEFEF',
+    surfaceContainerHigh: '#E8E8E8',
+    surfaceContainerHighest: '#E2E2E2',
+    onSurface: '#1C1C1C',
+    surfaceVariant: '#E2E2E2',
+    onSurfaceVariant: '#474747',
+    outline: '#767676',
+    outlineVariant: '#C6C6C6',
+    secondaryContainer: '#E2E2E2',
+    onSecondaryContainer: '#1C1C1C',
   },
   dark: {
-    surface: '#141218',
-    surfaceDim: '#141218',
-    surfaceContainerLowest: '#0F0D13',
-    surfaceContainerLow: '#1D1B20',
-    surfaceContainer: '#211F26',
-    surfaceContainerHigh: '#2B2930',
-    surfaceContainerHighest: '#36343B',
-    onSurface: '#E6E0E9',
-    surfaceVariant: '#49454F',
-    onSurfaceVariant: '#CAC4D0',
-    outline: '#938F99',
-    outlineVariant: '#49454F',
-    secondaryContainer: '#4A4458',
-    onSecondaryContainer: '#E8DEF8',
+    surface: '#131313',
+    surfaceDim: '#131313',
+    surfaceContainerLowest: '#0E0E0E',
+    surfaceContainerLow: '#1C1C1C',
+    surfaceContainer: '#202020',
+    surfaceContainerHigh: '#2A2A2A',
+    surfaceContainerHighest: '#353535',
+    onSurface: '#E2E2E2',
+    surfaceVariant: '#474747',
+    onSurfaceVariant: '#C6C6C6',
+    outline: '#919191',
+    outlineVariant: '#474747',
+    secondaryContainer: '#474747',
+    onSecondaryContainer: '#E2E2E2',
   },
 } as const;
 
@@ -184,8 +186,8 @@ const BRAND: Record<Lottery, { light: BrandColors; dark: BrandColors }> = {
 };
 
 const SECONDARY = {
-  light: { main: '#625B71', light: '#E8DEF8', dark: '#4A4458', contrastText: '#FFFFFF' },
-  dark: { main: '#CCC7D8', light: '#E8DEF8', dark: '#625B71', contrastText: '#4A4458' },
+  light: { main: '#5E5E5E', light: '#E2E2E2', dark: '#474747', contrastText: '#FFFFFF' },
+  dark: { main: '#C9C9C9', light: '#E2E2E2', dark: '#5E5E5E', contrastText: '#474747' },
 };
 
 const ERROR = {
@@ -237,6 +239,9 @@ const typographyOptions: ThemeOptions['typography'] = {
 /** Área de toque mínima recomendada: 44 × 44 pt. */
 const TOUCH_TARGET = 44;
 
+/** `ch` é a largura do zero, maior que a média das letras: 56ch dá até cerca de 75 caracteres. */
+const READING_WIDTH = '56ch';
+
 const componentOverrides: ThemeOptions['components'] = {
   // Indicador de foco do teclado: contorno de 2 px, visível em qualquer controle
   // (antes só o fundo mudava 8%, sem contorno).
@@ -250,9 +255,20 @@ const componentOverrides: ThemeOptions['components'] = {
       }),
     },
   },
+  // Medida de leitura: até cerca de 75 caracteres por linha em tela larga.
+  MuiTypography: {
+    styleOverrides: {
+      body1: { maxWidth: READING_WIDTH },
+      body2: { maxWidth: READING_WIDTH },
+      caption: { maxWidth: READING_WIDTH },
+    },
+  },
+  MuiAlert: { styleOverrides: { message: { maxWidth: READING_WIDTH } } },
   // M3: botão em pílula completa ("corner full"), rótulo label-large (500).
   MuiButton: {
     styleOverrides: {
+      // Ocupa a linha no celular; em tela larga não vira uma faixa.
+      fullWidth: { maxWidth: rem(400) },
       root: {
         borderRadius: '9999px',
         textTransform: 'none' as const,
@@ -346,14 +362,14 @@ const componentOverrides: ThemeOptions['components'] = {
       }),
     },
   },
-  // NavigationBar do M3: pílula `secondaryContainer` em volta do ícone
-  // ativo (indicador do M3) e rótulo ativo em `onSecondaryContainer`.
+  // NavigationBar do M3: pílula em volta do ícone ativo, na cor da modalidade
+  // (`primaryContainer`), e rótulo ativo em `text.primary`.
   // O fundo vem de `background.paper` = `surfaceContainer`.
   MuiBottomNavigationAction: {
     styleOverrides: {
       root: ({ theme }) => ({
         '&.Mui-selected': {
-          color: theme.vars?.palette.onSecondaryContainer ?? theme.palette.onSecondaryContainer,
+          color: theme.vars?.palette.text.primary ?? theme.palette.text.primary,
         },
         // A pílula envolve o ícone (o MUI não expõe slot próprio; o ícone
         // é filho direto do action). Padding fixo: a pílula tem 32×64 px
@@ -365,8 +381,9 @@ const componentOverrides: ThemeOptions['components'] = {
           boxSizing: 'content-box' as const,
         },
         '&.Mui-selected .MuiSvgIcon-root': {
+          color: theme.vars?.palette.onPrimaryContainer ?? theme.palette.onPrimaryContainer,
           backgroundColor:
-            theme.vars?.palette.secondaryContainer ?? theme.palette.secondaryContainer,
+            theme.vars?.palette.primaryContainer ?? theme.palette.primaryContainer,
         },
       }),
       // Rótulos da barra inferior com tamanho FIXO (px de propósito). Quem aumenta o

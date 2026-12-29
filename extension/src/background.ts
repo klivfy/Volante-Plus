@@ -9,7 +9,7 @@ import { SYNC_PERIOD_MINUTES, syncAndCountNew } from './sync';
  */
 
 const ALARM_NAME = 'volante-plus-sync';
-const BADGE_COLOR = '#6750A4';
+const BADGE_COLOR = '#216A00';
 
 async function runSyncAndBadge(): Promise<void> {
   try {

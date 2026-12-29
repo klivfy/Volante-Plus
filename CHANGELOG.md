@@ -16,6 +16,11 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 - **Página inicial mais rápida na primeira visita**: o aviso de privacidade agora vem no HTML e pinta junto com a página, em vez de esperar o JavaScript (ele era o maior elemento medido pelo Lighthouse). Os botões do aviso só respondem depois da hidratação.
 - Trocar de modalidade não remonta mais um tema já montado nem redesenha quem só lê o contexto do tema.
 
+### Changed
+- **Tela inicial mais curta (web)**: concurso, escolhas, chance, custo e jogos ficam à vista. O detalhe da chance, a cobertura, o rateio e os testes no histórico abrem em "Entenda a conta", onde também fica o campo de apostas do concurso. A ressalva continua ao lado da chance.
+- **Tela para computador (web)**: a partir de 900 px, o menu fica à esquerda e os jogos aparecem ao lado das escolhas. Botões e linhas de texto têm largura limitada. Com o texto ampliado, as colunas se empilham.
+- **Cores neutras (web e extensão)**: fundo, cartões e menu deixam de ser lilases, a cor da Quina, e passam a cinzas de mesma luminosidade. O item ativo do menu usa a cor da modalidade.
+
 ### Added
 - **Meus jogos (web)**: a tela `/meus-jogos`, aberta pela tela inicial, guarda os lotes que a pessoa escolher, com data, concurso em aberto e custo. Dá para copiar ou excluir cada lote, e desfazer a exclusão. Tudo fica no aparelho e entra na exportação e na eliminação dos dados locais.
 - **Copiar o lote inteiro (web)**: um botão copia todos os jogos em um texto só, com a ressalva uma única vez.

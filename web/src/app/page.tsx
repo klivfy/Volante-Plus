@@ -1,10 +1,6 @@
 'use client';
 
 import BookmarksIcon from '@mui/icons-material/Bookmarks';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import Accordion from '@mui/material/Accordion';
-import AccordionDetails from '@mui/material/AccordionDetails';
-import AccordionSummary from '@mui/material/AccordionSummary';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -22,6 +18,7 @@ import Typography from '@mui/material/Typography';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import BatchOddsDetails from '@/components/BatchOddsDetails';
 import BatchOddsPanel from '@/components/BatchOddsPanel';
 import BatchGames from '@/components/BatchGames';
 import BatchMeta from '@/components/BatchMeta';
@@ -32,6 +29,7 @@ import HistoryStatus from '@/components/HistoryStatus';
 import LotterySelector from '@/components/LotterySelector';
 import NextDrawCard from '@/components/NextDrawCard';
 import NumberPicker from '@/components/NumberPicker';
+import SectionAccordion from '@/components/SectionAccordion';
 import SegmentedControl from '@/components/SegmentedControl';
 import NotificationOptIn from '@/components/NotificationOptIn';
 import { trackGameGeneration, trackLotterySelection, trackBacktestDataUsage } from '@/services/analytics';
@@ -58,11 +56,9 @@ import { usePerformanceCache } from '@/hooks/usePerformanceCache';
 import { pageLottery, useLotteryTheme } from '@/context/LotteryThemeContext';
 import { GameBatch, GameMode, Lottery, MAX_GAMES, MIN_GAMES } from '@/types/domain';
 
-// PERF (docs/PROPOSTAS-PERF-A11Y.md, P2): os dois painéis pesam na carga
-// inicial e ficam abaixo da dobra — o PayoutSharePanel só existe após gerar
-// um lote e informar apostas, e o EvidencePanel fica depois da grade de
-// jogos. `ssr: false` não muda o HTML (os dados só existem no cliente — o
-// SSR destes painéis já renderizava vazio), só adia o JS deles.
+// PERF (docs/PROPOSTAS-PERF-A11Y.md, P2): estes painéis só aparecem depois de
+// gerar, na Virada ou com "Entenda a conta" aberto. `ssr: false` não muda o
+// HTML (os dados só existem no cliente), só adia o JS deles.
 const EvidencePanel = dynamic(() => import('@/components/EvidencePanel'), { ssr: false });
 const MegaViradaPanel = dynamic(() => import('@/components/MegaViradaPanel'), { ssr: false });
 const PayoutSharePanel = dynamic(() => import('@/components/PayoutSharePanel'), { ssr: false });
@@ -71,7 +67,7 @@ const coveragePercent = new Intl.NumberFormat('pt-BR', {
   minimumFractionDigits: 5,
   maximumFractionDigits: 5,
 });
-const coverageCount = new Intl.NumberFormat('pt-BR');
+const integer = new Intl.NumberFormat('pt-BR');
 
 /**
  * `idle`: performances prontas, nenhum lote gerado ainda.
@@ -197,6 +193,8 @@ export default function VolantePage() {
   // O lote continua em tela depois do sorteio dele. As contas de rateio e de
   // retorno usam as apostas do próximo concurso, então não valem para ele.
   const alreadyDrawn = Boolean(generated?.contest && contest && generated.contest < contest.contestNumber);
+  // Na Virada, o retorno sai do painel dela, que conta a descida do prêmio.
+  const returnContest = contest && !alreadyDrawn && !isMegaDaVirada(contest) ? contest : null;
   // Memoizado: sem isso, `evaluatePayoutBatch` recria o objeto a cada render
   // e quebraria o React.memo de <GameCard>/<PayoutSharePanel> a cada tecla
   // digitada no campo de apostas.
@@ -249,6 +247,9 @@ export default function VolantePage() {
     if (!generated || !heading || !revealRef.current) return;
     revealRef.current = false;
     heading.focus({ preventScroll: true });
+    // No computador os jogos já saem ao lado do botão: rolar esconderia a chance e o custo.
+    const { top } = heading.getBoundingClientRect();
+    if (top >= 0 && top < window.innerHeight / 2) return;
     heading.scrollIntoView({ behavior: reducedMotionRef.current ? 'auto' : 'smooth', block: 'start' });
   }, [generated]);
 
@@ -326,281 +327,290 @@ export default function VolantePage() {
           </Stack>
         </Box>
 
-        <LotterySelector value={lottery} onChange={handleLotteryChange} disabled={isBusy} />
+        {/*
+          Escolhas à esquerda, jogos e contas à direita. As colunas dependem da
+          largura e do tamanho do texto: sem espaço (celular ou texto ampliado),
+          a segunda desce, na mesma ordem.
+        */}
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 3 }}>
+          <Stack spacing={3} sx={{ flex: '1 1 min(100%, 20rem)', minWidth: 0 }}>
+            <LotterySelector value={lottery} onChange={handleLotteryChange} disabled={isBusy} />
 
-        <HistoryStatus
-          lottery={lottery}
-          manualCache={source === 'manual'}
-          manualLastContest={cacheLastContest}
-          manualExpiresAt={cacheExpiresAt}
-          onClearManual={handleClearManual}
-        />
-
-        <NextDrawCard nextDraw={nextDraw.data} loading={nextDraw.loading} />
-
-        {status === 'error' && <Alert severity="error">{t('volante.performanceError')}</Alert>}
-
-        <Card variant="outlined">
-          <CardContent>
-            <SegmentedControl
-              value={mode}
-              onChange={setMode}
-              disabled={isBusy}
-              ariaLabel={t('volante.modeLabel')}
-              options={[
-                { value: GameMode.JOGOS_AVULSOS, label: t('volante.modeAvulsos') },
-                { value: GameMode.FECHAMENTO, label: t('volante.modeFechamento') },
-              ]}
+            <HistoryStatus
+              lottery={lottery}
+              manualCache={source === 'manual'}
+              manualLastContest={cacheLastContest}
+              manualExpiresAt={cacheExpiresAt}
+              onClearManual={handleClearManual}
             />
-            <Box sx={{ mb: 2 }} />
-            {closureMode ? (
-              <>
-                <NumberPicker
-                  universe={rules.numberUniverse}
-                  selected={pool}
-                  max={rules.maxSelection}
-                  onChange={setPool}
+
+            <NextDrawCard nextDraw={nextDraw.data} loading={nextDraw.loading} />
+
+            {status === 'error' && <Alert severity="error">{t('volante.performanceError')}</Alert>}
+
+            <Card variant="outlined">
+              <CardContent>
+                <SegmentedControl
+                  value={mode}
+                  onChange={setMode}
                   disabled={isBusy}
+                  ariaLabel={t('volante.modeLabel')}
+                  options={[
+                    { value: GameMode.JOGOS_AVULSOS, label: t('volante.modeAvulsos') },
+                    { value: GameMode.FECHAMENTO, label: t('volante.modeFechamento') },
+                  ]}
                 />
-                {guarantees.length > 1 && (
-                  <Box sx={{ mt: 2 }}>
-                    <SegmentedControl
-                      value={guarantee}
-                      onChange={setGuarantee}
+                <Box sx={{ mb: 2 }} />
+                {closureMode ? (
+                  <>
+                    <NumberPicker
+                      universe={rules.numberUniverse}
+                      selected={pool}
+                      max={rules.maxSelection}
+                      onChange={setPool}
                       disabled={isBusy}
-                      ariaLabel={t('fechamento.guaranteeLabel')}
-                      options={guarantees.map((g) => ({
-                        value: g,
-                        label: t('fechamento.guaranteeOption', { t: g }),
-                      }))}
                     />
-                  </Box>
+                    {guarantees.length > 1 && (
+                      <Box sx={{ mt: 2 }}>
+                        <SegmentedControl
+                          value={guarantee}
+                          onChange={setGuarantee}
+                          disabled={isBusy}
+                          ariaLabel={t('fechamento.guaranteeLabel')}
+                          options={guarantees.map((g) => ({
+                            value: g,
+                            label: t('fechamento.guaranteeOption', { t: g }),
+                          }))}
+                        />
+                      </Box>
+                    )}
+                    <FormControlLabel
+                      control={<Checkbox checked={limitClosure} disabled={isBusy} onChange={(_, checked) => setLimitClosure(checked)} />}
+                      label={t('fechamento.limitGames', { max: MAX_GAMES })}
+                    />
+                  </>
+                ) : (
+                  <GameCountControl value={batchCount} onChange={setBatchCount} disabled={isBusy} />
                 )}
-                <FormControlLabel
-                  control={<Checkbox checked={limitClosure} disabled={isBusy} onChange={(_, checked) => setLimitClosure(checked)} />}
-                  label={t('fechamento.limitGames', { max: MAX_GAMES })}
+                {!closureMode && batchLimited && (
+                  <Alert severity="info" sx={{ mt: 2 }} data-testid="batch-limited">
+                    {t('volante.batchLimited', {
+                      available: eligibleCount,
+                      count: gamesAvailable,
+                    })}
+                  </Alert>
+                )}
+                {closureMode && (
+                  <ClosureSummary
+                    lottery={lottery}
+                    preview={closurePreview}
+                    missing={Math.max(0, minPool - pool.length)}
+                    minPool={minPool}
+                    overLimit={overLimit}
+                    betPrice={rules.betPriceBrl}
+                  />
+                )}
+                <MorphActionButton
+                  fullWidth
+                  variant="contained"
+                  size="large"
+                  onClick={handleGenerate}
+                  disabled={!canGenerate}
+                  busy={isBusy}
+                  idleLabel={closureMode ? t('fechamento.generate') : t('volante.generate')}
+                  busyLabel={status === 'analyzing' ? t('volante.analyzing') : t('volante.generating')}
+                  sx={{ mt: 2 }}
                 />
-              </>
-            ) : (
-              <>
-                <GameCountControl value={batchCount} onChange={setBatchCount} disabled={isBusy} />
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-                  {t('volante.strategyNote')}
-                </Typography>
-                <Typography
-                  variant="caption"
-                  sx={{ display: 'block', mt: 0.5 }}
-                  data-testid="data-source-indicator"
-                >
-                  {source === 'manual'
-                    ? t('volante.dataSourceManual')
-                    : t('volante.dataSourceAuto')}
-                </Typography>
-              </>
-            )}
-            {!closureMode && batchLimited && (
-              <Alert severity="info" sx={{ mt: 2 }} data-testid="batch-limited">
-                {t('volante.batchLimited', {
-                  available: eligibleCount,
-                  count: gamesAvailable,
-                })}
-              </Alert>
-            )}
-            <TextField
-              label={t('payoutShare.ticketsInput')}
-              helperText={ticketEstimate
-                ? t(ticketEstimate.basis === 'virada'
-                  ? 'payoutShare.ticketsVirada'
-                  : 'payoutShare.ticketsLastContest', { tickets: coverageCount.format(ticketEstimate.tickets) })
-                : t('payoutShare.ticketsInputHelp')}
-              type="number"
-              size="small"
-              fullWidth
-              value={ticketsInput}
-              onChange={(event) => setTicketsInput(event.target.value)}
-              disabled={isBusy}
-              sx={{ mt: 2 }}
-            />
-            {closureMode && (
-              <ClosureSummary
+              </CardContent>
+            </Card>
+
+          </Stack>
+
+          <Stack spacing={3} sx={{ flex: '4 1 min(100%, 26rem)', minWidth: 0 }}>
+            {batchOddsView && (
+              <BatchOddsPanel
                 lottery={lottery}
-                preview={closurePreview}
-                missing={Math.max(0, minPool - pool.length)}
-                minPool={minPool}
-                overLimit={overLimit}
-                betPrice={rules.betPriceBrl}
+                odds={batchOddsView.odds}
+                scope={batchOddsView.scope}
+                nextDraw={returnContest}
+                tickets={tickets}
               />
             )}
-            <MorphActionButton
-              fullWidth
-              variant="contained"
-              size="large"
-              onClick={handleGenerate}
-              disabled={!canGenerate}
-              busy={isBusy}
-              idleLabel={closureMode ? t('fechamento.generate') : t('volante.generate')}
-              busyLabel={status === 'analyzing' ? t('volante.analyzing') : t('volante.generating')}
-              sx={{ mt: 2 }}
-            />
-          </CardContent>
-        </Card>
 
-        {generated && generatedBatch && (
-          <Stack component="section" spacing={2} aria-labelledby="jogos-gerados">
-            <Typography
-              ref={resultsRef}
-              id="jogos-gerados"
-              tabIndex={-1}
-              variant="h6"
-              component="h2"
-              sx={{ fontWeight: 700, scrollMarginTop: 16, outline: 'none' }}
-            >
-              {t('volante.generatedGamesList')}
-            </Typography>
-            <BatchMeta stored={generated} drawn={alreadyDrawn} />
-            <BatchToolbar
-              stored={generated}
-              onCopy={() => void copyBatch()}
-              onUndo={replaced ? undo : undefined}
-              notify={setToast}
-            />
-
-            {generatedBatch?.closure && (
-              <Alert severity="success">
-                <strong>{t('fechamento.closureResult', { t: generatedBatch.closure.guarantee })}</strong>
-                <br />
-                {t('fechamento.contract', {
-                  games: generatedBatch.games.length,
-                  cost: formatBrl(generatedBatch.closure.cost),
-                  t: generatedBatch.closure.guarantee,
-                  pool: generatedBatch.closure.poolSize,
-                })}
-                <br />
-                {(() => {
-                  const p = guaranteeProbability(
-                    lottery,
-                    generatedBatch.closure.poolSize,
-                    generatedBatch.closure.guarantee,
-                  );
-                  return t('fechamento.odds', {
-                    percent: (p * 100).toFixed(2).replace('.', ','),
-                    oneIn: Math.round(1 / p).toLocaleString('pt-BR'),
-                    t: generatedBatch.closure.guarantee,
-                    pool: generatedBatch.closure.poolSize,
-                  });
-                })()}
-                <Typography variant="body2" sx={{ mt: 1 }} data-testid="closure-no-claim">
-                  {t('coverage.noClaim')}
+            {generated && generatedBatch && (
+              <Stack component="section" spacing={2} aria-labelledby="jogos-gerados">
+                <Typography
+                  ref={resultsRef}
+                  id="jogos-gerados"
+                  tabIndex={-1}
+                  variant="h6"
+                  component="h2"
+                  sx={{ fontWeight: 700, scrollMarginTop: 16, outline: 'none' }}
+                >
+                  {t('volante.generatedGamesList')}
                 </Typography>
-              </Alert>
+                <BatchMeta stored={generated} drawn={alreadyDrawn} />
+                <BatchToolbar
+                  stored={generated}
+                  onCopy={() => void copyBatch()}
+                  onUndo={replaced ? undo : undefined}
+                  notify={setToast}
+                />
+
+                {generatedBatch?.closure && (
+                  <Alert severity="success">
+                    <strong>{t('fechamento.closureResult', { t: generatedBatch.closure.guarantee })}</strong>
+                    <br />
+                    {t('fechamento.contract', {
+                      games: generatedBatch.games.length,
+                      cost: formatBrl(generatedBatch.closure.cost),
+                      t: generatedBatch.closure.guarantee,
+                      pool: generatedBatch.closure.poolSize,
+                    })}
+                    <br />
+                    {(() => {
+                      const p = guaranteeProbability(
+                        lottery,
+                        generatedBatch.closure.poolSize,
+                        generatedBatch.closure.guarantee,
+                      );
+                      return t('fechamento.odds', {
+                        percent: (p * 100).toFixed(2).replace('.', ','),
+                        oneIn: Math.round(1 / p).toLocaleString('pt-BR'),
+                        t: generatedBatch.closure.guarantee,
+                        pool: generatedBatch.closure.poolSize,
+                      });
+                    })()}
+                    <Typography variant="body2" sx={{ mt: 1 }} data-testid="closure-no-claim">
+                      {t('coverage.noClaim')}
+                    </Typography>
+                  </Alert>
+                )}
+
+                {generatedBatch && !generatedBatch.closure && generatedBatch.games.length < generated.requestedGames && (
+                  <Alert severity="info" data-testid="batch-truncated">
+                    {t('volante.batchTruncated', {
+                      delivered: generatedBatch.games.length,
+                      requested: generated.requestedGames,
+                    })}
+                  </Alert>
+                )}
+
+                <BatchGames
+                  key={generated.id}
+                  batch={generatedBatch}
+                  label={t('volante.generatedGamesList')}
+                  onCopy={copyGame}
+                  onShare={shareGame}
+                  payouts={payoutAssessment?.games}
+                />
+              </Stack>
             )}
 
-            {generatedBatch && !generatedBatch.closure && generatedBatch.games.length < generated.requestedGames && (
-              <Alert severity="info" data-testid="batch-truncated">
-                {t('volante.batchTruncated', {
-                  delivered: generatedBatch.games.length,
-                  requested: generated.requestedGames,
-                })}
-              </Alert>
+            {contest && tickets !== undefined && isMegaDaVirada(contest) && (
+              <MegaViradaPanel
+                estimatedPrize={contest.estimatedPrize}
+                tickets={tickets}
+                batch={alreadyDrawn ? null : generatedBatch}
+              />
             )}
 
-            <BatchGames
-              key={generated.id}
-              batch={generatedBatch}
-              label={t('volante.generatedGamesList')}
-              onCopy={copyGame}
-              onShare={shareGame}
-              payouts={payoutAssessment?.games}
-            />
-          </Stack>
-        )}
-
-        {contest && tickets !== undefined && isMegaDaVirada(contest) && (
-          <MegaViradaPanel
-            estimatedPrize={contest.estimatedPrize}
-            tickets={tickets}
-            batch={alreadyDrawn ? null : generatedBatch}
-          />
-        )}
-
-        {payoutAssessment && <PayoutSharePanel assessment={payoutAssessment} />}
-
-        {batchOddsView && (
-          <BatchOddsPanel
-            lottery={lottery}
-            odds={batchOddsView.odds}
-            scope={batchOddsView.scope}
-            nextDraw={contest && !alreadyDrawn && !isMegaDaVirada(contest) ? contest : null}
-            tickets={alreadyDrawn ? undefined : tickets}
-          />
-        )}
-
-        {generated?.coverage && (
-          <Alert severity="info" icon={false}>
-            <Stack spacing={0.5}>
-              <Typography variant="subtitle2" component="h2">{t('coverage.title')}</Typography>
-              <Typography variant="body2">
-                {t('coverage.count', {
-                  covered: coverageCount.format(generated.coverage.favorableResults),
-                  total: coverageCount.format(generated.coverage.totalResults),
-                })}
+            <Stack component="section" spacing={1} aria-labelledby="entenda-a-conta">
+              <Typography id="entenda-a-conta" variant="h6" component="h2" sx={{ fontWeight: 700 }}>
+                {t('understand.title')}
               </Typography>
-              <Typography variant="body2" sx={{ mt: 0.5 }} data-testid="coverage-no-claim">
-                {t('coverage.noClaim')}
-              </Typography>
-            </Stack>
-            <Accordion
-              disableGutters
-              elevation={0}
-              square
-              slotProps={{ heading: { component: 'h3' } }}
-              sx={{ mt: 1, bgcolor: 'transparent', color: 'inherit', '&::before': { display: 'none' } }}
-            >
-              <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ px: 0 }}>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>{t('coverage.details')}</Typography>
-              </AccordionSummary>
-              <AccordionDetails sx={{ px: 0, pt: 0 }}>
-                <Stack spacing={0.5}>
-                  <Typography variant="body2">
-                    {t('coverage.range', {
-                      minimum: coveragePercent.format(generated.coverage.minimum),
-                      maximum: coveragePercent.format(generated.coverage.maximum),
-                    })}
+
+              {batchOddsView && (
+                <SectionAccordion headingLevel="h3" title={t('understand.odds')} subtitle={t('understand.oddsHint')}>
+                  <BatchOddsDetails
+                    lottery={lottery}
+                    odds={batchOddsView.odds}
+                    showsReturn={returnContest !== null && tickets !== undefined}
+                  />
+                </SectionAccordion>
+              )}
+
+              <SectionAccordion headingLevel="h3" title={t('understand.choice')} subtitle={t('understand.choiceHint')}>
+                <Stack spacing={1}>
+                  <Typography variant="body2">{t('volante.strategyNote')}</Typography>
+                  <Typography variant="body2" data-testid="data-source-indicator">
+                    {t(source === 'manual' ? 'volante.dataSourceManual' : 'volante.dataSourceAuto')}
                   </Typography>
-                  <Typography variant="body2">
-                    {t('coverage.historyScenarios', {
-                      mild: coveragePercent.format(generated.coverage.mildHistoryProbability),
-                      full: coveragePercent.format(generated.coverage.fullHistoryProbability),
-                    })}
-                  </Typography>
-                  <Typography variant="body2">
-                    {t(generated.coverage.manualPreference ? 'coverage.historyManual' :
-                      generated.coverage.historyEnabled ? 'coverage.historyEnabled' : 'coverage.historyDisabled')}
-                  </Typography>
+                  {generated?.coverage && (
+                    <>
+                      <Typography variant="subtitle2" component="h4" sx={{ pt: 1 }}>{t('coverage.title')}</Typography>
+                      <Typography variant="body2">
+                        {t('coverage.count', {
+                          covered: integer.format(generated.coverage.favorableResults),
+                          total: integer.format(generated.coverage.totalResults),
+                        })}
+                      </Typography>
+                      <Typography variant="body2">
+                        {t('coverage.range', {
+                          minimum: coveragePercent.format(generated.coverage.minimum),
+                          maximum: coveragePercent.format(generated.coverage.maximum),
+                        })}
+                      </Typography>
+                      <Typography variant="body2">
+                        {t('coverage.historyScenarios', {
+                          mild: coveragePercent.format(generated.coverage.mildHistoryProbability),
+                          full: coveragePercent.format(generated.coverage.fullHistoryProbability),
+                        })}
+                      </Typography>
+                      <Typography variant="body2">
+                        {t(generated.coverage.manualPreference ? 'coverage.historyManual' :
+                          generated.coverage.historyEnabled ? 'coverage.historyEnabled' : 'coverage.historyDisabled')}
+                      </Typography>
+                      <Typography variant="body2" data-testid="coverage-no-claim">{t('coverage.noClaim')}</Typography>
+                    </>
+                  )}
                 </Stack>
-              </AccordionDetails>
-            </Accordion>
-          </Alert>
-        )}
+              </SectionAccordion>
 
-        {evidence && (
-          <EvidencePanel
-            lottery={lottery}
-            summary={evidence}
-            bayes={bayes}
-            expectedShare={rules.numbersDrawn / rules.numberUniverse}
-          />
-        )}
+              <SectionAccordion headingLevel="h3" title={t('payoutShare.title')} subtitle={t('understand.payoutHint')}>
+                <Stack spacing={2}>
+                  {payoutAssessment && <PayoutSharePanel assessment={payoutAssessment} />}
+                  <TextField
+                    label={t('payoutShare.ticketsInput')}
+                    helperText={ticketEstimate
+                      ? t(ticketEstimate.basis === 'virada'
+                        ? 'payoutShare.ticketsVirada'
+                        : 'payoutShare.ticketsLastContest', { tickets: integer.format(ticketEstimate.tickets) })
+                      : t('payoutShare.ticketsInputHelp')}
+                    type="number"
+                    size="small"
+                    fullWidth
+                    value={ticketsInput}
+                    onChange={(event) => setTicketsInput(event.target.value)}
+                    disabled={isBusy}
+                  />
+                </Stack>
+              </SectionAccordion>
 
-        {trevoEvidence && (
-          <EvidencePanel
-            lottery={lottery}
-            summary={trevoEvidence}
-            bayes={trevoBayes}
-            expectedShare={rules.trevosDrawn / rules.trevoUniverse}
-            space="trevos"
-          />
-        )}
+              {evidence && (
+                <SectionAccordion headingLevel="h3" title={t('understand.history')} subtitle={t('understand.historyHint')}>
+                  <Stack spacing={3}>
+                    <EvidencePanel
+                      lottery={lottery}
+                      summary={evidence}
+                      bayes={bayes}
+                      expectedShare={rules.numbersDrawn / rules.numberUniverse}
+                    />
+                    {trevoEvidence && (
+                      <EvidencePanel
+                        lottery={lottery}
+                        summary={trevoEvidence}
+                        bayes={trevoBayes}
+                        expectedShare={rules.trevosDrawn / rules.trevoUniverse}
+                        space="trevos"
+                      />
+                    )}
+                  </Stack>
+                </SectionAccordion>
+              )}
+            </Stack>
+          </Stack>
+        </Box>
       </Stack>
 
       <AppToast message={toast} onClose={() => setToast(null)} />

@@ -10,7 +10,7 @@ import NextLink from 'next/link';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useConsent } from './ConsentContext';
-import { BOTTOM_NAV_HEIGHT } from '@/components/navigation';
+import { NAV_BOTTOM_SPACE, NAV_SIDE_SPACE } from '@/components/navigation';
 
 /**
  * Banner de consentimento LGPD — aparece SOMENTE quando o titular ainda não
@@ -64,9 +64,9 @@ export default function ConsentBanner() {
       square
       sx={{
         position: 'fixed',
-        // Acima do BottomNav fixo (zIndex.appBar); + safe-area para iOS.
-        bottom: `calc(${BOTTOM_NAV_HEIGHT}px + env(safe-area-inset-bottom))`,
-        left: 0,
+        // Ao lado ou acima da navegação fixa (zIndex.appBar).
+        bottom: NAV_BOTTOM_SPACE,
+        left: NAV_SIDE_SPACE,
         right: 0,
         zIndex: (theme) => theme.zIndex.appBar + 10,
         borderTop: 1,

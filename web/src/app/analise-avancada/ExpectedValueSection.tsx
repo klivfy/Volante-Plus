@@ -15,7 +15,7 @@ import { prizeProbabilities } from '@/engine/hypergeometric';
 import { MAIS_MILIONARIA_FIXED_PRIZES, lotteryRules } from '@/engine/prizeRules';
 import { useAdvancedWorker } from '@/hooks/useAdvancedWorker';
 import { MIN_HISTORY, currency, decimal, percent } from './format';
-import SectionAccordion from './SectionAccordion';
+import SectionAccordion from '@/components/SectionAccordion';
 
 /** Valor esperado e Kelly Criterion, com entrada manual de prêmios médios. */
 export default function ExpectedValueSection({ lottery }: { lottery: Lottery }) {

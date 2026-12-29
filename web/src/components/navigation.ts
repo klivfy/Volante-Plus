@@ -8,3 +8,11 @@
  * gerada no servidor diverge da do cliente na hidratação.
  */
 export const BOTTOM_NAV_HEIGHT = 56;
+
+/**
+ * Espaço que a navegação ocupa na tela, definido em `globals.css`: embaixo no
+ * celular, à esquerda a partir de 900 px. Quem é fixo ou precisa desviar dela
+ * usa estas variáveis, não a altura.
+ */
+export const NAV_BOTTOM_SPACE = 'var(--nav-bottom)';
+export const NAV_SIDE_SPACE = 'var(--nav-side)';

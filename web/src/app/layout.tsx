@@ -10,7 +10,7 @@ import SiteFooter from "@/components/SiteFooter";
 import MotionBoot from "@/components/tactile-ui/MotionBoot";
 import { CONSENT_STORAGE_KEY } from "@/services/consent";
 import PlausibleScript from "@/components/PlausibleScript";
-import { BOTTOM_NAV_HEIGHT } from "@/components/navigation";
+import { NAV_BOTTOM_SPACE, NAV_SIDE_SPACE } from "@/components/navigation";
 
 /**
  * Google Sans Flex (OFL-1.1, ver `src/fonts/OFL.txt`): variável 100–900,
@@ -62,8 +62,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FEF7FF" },
-    { media: "(prefers-color-scheme: dark)", color: "#141218" },
+    { media: "(prefers-color-scheme: light)", color: "#F9F9F9" },
+    { media: "(prefers-color-scheme: dark)", color: "#131313" },
   ],
 };
 
@@ -90,20 +90,23 @@ export default function RootLayout({
           <MotionBoot />
           <SkipLink />
           <SplashScreen />
+          {/* Antes do conteúdo: no computador o menu fica à esquerda, e a ordem do
+              Tab segue a da tela. O SkipLink pula os quatro itens. */}
+          <BottomNav />
           {/* `id="conteudo"` + tabIndex={-1}: destino do skip link — o foco
               vai direto ao conteúdo, sem passar pelo BottomNav. */}
           <div
             id="conteudo"
             tabIndex={-1}
             style={{
-              paddingBottom: `calc(${BOTTOM_NAV_HEIGHT}px + env(safe-area-inset-bottom))`,
+              paddingBottom: NAV_BOTTOM_SPACE,
+              paddingLeft: NAV_SIDE_SPACE,
               minHeight: '100dvh',
             }}
           >
             {children}
             <SiteFooter />
           </div>
-          <BottomNav />
         </ThemeProvider>
       </body>
     </html>
