@@ -37,6 +37,13 @@ describe.each(LOTTERIES)('tema MD3 — containers de marca (%s)', (lottery) => {
 });
 
 describe('tema MD3 — papéis do esquema neutro (iguais para toda modalidade)', () => {
+  // O neutro lilás do baseline do M3 tingia todas as modalidades com a cor da Quina.
+  it.each(SCHEMES)('esquema %s: neutros sem matiz', (scheme) => {
+    for (const [role, hex] of Object.entries(M3_NEUTRAL[scheme])) {
+      expect(new Set([hex.slice(1, 3), hex.slice(3, 5), hex.slice(5, 7)]).size, role).toBe(1);
+    }
+  });
+
   it.each(SCHEMES)('esquema %s: onSurface sobre surface ≥ 4,5:1', (scheme) => {
     expect(contrast(M3_NEUTRAL[scheme].onSurface, M3_NEUTRAL[scheme].surface)).toBeGreaterThanOrEqual(4.5);
   });
@@ -116,6 +123,11 @@ describe('tema MD3 — tema compilado', () => {
   it.each(SCHEMES)('esquema %s: cor principal segue ≥ 4,5:1 sobre a superfície M3', (scheme) => {
     const primary = schemes[scheme].palette.primary as { main: string };
     expect(contrast(primary.main, M3_NEUTRAL[scheme].surface)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(SCHEMES)('esquema %s: rótulo sobre a cor secundária ≥ 4,5:1', (scheme) => {
+    const { main, contrastText } = schemes[scheme].palette.secondary as { main: string; contrastText: string };
+    expect(contrast(contrastText, main)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('a fonte da marca é o Google Sans Flex auto-hospedado, com fallback do sistema', () => {

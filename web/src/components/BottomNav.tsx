@@ -10,7 +10,7 @@ import Paper from '@mui/material/Paper';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { BOTTOM_NAV_HEIGHT } from './navigation';
+import { BOTTOM_NAV_HEIGHT, NAV_SIDE_SPACE } from './navigation';
 
 const DESTINATIONS = [
   { labelKey: 'nav.volante', href: '/', icon: <CasinoIcon /> },
@@ -25,6 +25,7 @@ const PARENT: Readonly<Record<string, string>> = {
   '/meus-jogos': '/',
 };
 
+/** Navegação principal: barra embaixo no celular, menu à esquerda a partir de 900 px (só CSS). */
 export default function BottomNav() {
   const { t } = useTranslation();
   const pathname = usePathname();
@@ -35,7 +36,18 @@ export default function BottomNav() {
       component="nav"
       aria-label={t('nav.label')}
       elevation={3}
-      sx={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: (theme) => theme.zIndex.appBar }}
+      square
+      sx={{
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        right: { xs: 0, md: 'auto' },
+        top: { md: 0 },
+        width: { md: NAV_SIDE_SPACE },
+        pl: { md: 'env(safe-area-inset-left)' },
+        overflowY: { md: 'auto' },
+        zIndex: (theme) => theme.zIndex.appBar,
+      }}
     >
       {/*
         Links reais (`component={Link}`) em vez de `onChange` + `router.push`:
@@ -44,7 +56,16 @@ export default function BottomNav() {
         fonte da verdade; sem `onChange`, o click só navega (o Next cuida do
         resto) e a troca de rota re-renderiza com o novo índice.
       */}
-      <BottomNavigation showLabels value={currentIndex === -1 ? 0 : currentIndex} sx={{ height: BOTTOM_NAV_HEIGHT }}>
+      <BottomNavigation showLabels value={currentIndex === -1 ? 0 : currentIndex} sx={{
+          height: { xs: BOTTOM_NAV_HEIGHT, md: 'auto' },
+          flexDirection: { md: 'column' },
+          gap: { md: 1 },
+          pt: { md: 3 },
+          // A cor vem do Paper: no menu lateral, os itens não ocupam a altura toda.
+          bgcolor: 'transparent',
+          '& .MuiBottomNavigationAction-root': { flex: { md: '0 0 auto' }, minHeight: { md: 64 } },
+        }}
+      >
         {DESTINATIONS.map((destination, index) => (
           <BottomNavigationAction
             key={destination.href}

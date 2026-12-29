@@ -8,7 +8,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import { applyWheel, WHEEL_10_6_4 } from '@/engine/wheelingSystems';
-import SectionAccordion from './SectionAccordion';
+import SectionAccordion from '@/components/SectionAccordion';
 
 /** Wheeling system fixo C(10,6,4) aplicado às dezenas informadas pelo usuário. */
 export default function WheelingSection() {

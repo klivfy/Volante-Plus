@@ -9,13 +9,13 @@
   --tactile-on-primary: var(--mui-palette-primary-contrastText, #ffffff);
   --tactile-primary-container: var(--mui-palette-primaryContainer, #b4f1a1);
   --tactile-on-primary-container: var(--mui-palette-onPrimaryContainer, #0a2900);
-  --tactile-surface: var(--mui-palette-background-paper, #f3edf7);
-  --tactile-surface-high: var(--mui-palette-surfaceContainerHigh, #ece6f0);
-  --tactile-on-surface: var(--mui-palette-text-primary, #1d1b20);
-  --tactile-muted: var(--mui-palette-text-secondary, #49454f);
-  --tactile-outline: var(--mui-palette-outlineVariant, #cac4d0);
-  --tactile-switch-off: var(--mui-palette-outline, #79747e);
-  --tactile-switch-off-track: var(--mui-palette-surfaceContainerHighest, #e6e0e9);
+  --tactile-surface: var(--mui-palette-background-paper, #efefef);
+  --tactile-surface-high: var(--mui-palette-surfaceContainerHigh, #e8e8e8);
+  --tactile-on-surface: var(--mui-palette-text-primary, #1c1c1c);
+  --tactile-muted: var(--mui-palette-text-secondary, #474747);
+  --tactile-outline: var(--mui-palette-outlineVariant, #c6c6c6);
+  --tactile-switch-off: var(--mui-palette-outline, #767676);
+  --tactile-switch-off-track: var(--mui-palette-surfaceContainerHighest, #e2e2e2);
   --tactile-error: var(--mui-palette-error-main, #b3261e);
   --tactile-error-container: var(--mui-palette-error-light, #f9dedc);
   --tactile-radius-full: 9999px;
@@ -490,7 +490,7 @@
 .tactile-toast-stack {
   position: fixed;
   right: 16px;
-  bottom: 80px;
+  bottom: calc(var(--nav-bottom) + 24px);
   z-index: 1500;
   width: min(320px, calc(100vw - 32px));
   pointer-events: none;

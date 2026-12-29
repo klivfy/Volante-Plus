@@ -26,9 +26,26 @@
   }
 }
 
-/* A barra inferior é fixa (56 px, `BOTTOM_NAV_HEIGHT`): rolar até um foco para acima dela (WCAG 2.4.11). */
+/*
+ * Espaço da navegação (`BottomNav`): barra de 56 px embaixo (`BOTTOM_NAV_HEIGHT`)
+ * ou menu de 96 px à esquerda a partir de 900 px (`md` do tema). Fica em CSS para
+ * o HTML do servidor já sair no lugar certo, sem salto na hidratação.
+ */
+:root {
+  --nav-bottom: calc(56px + env(safe-area-inset-bottom));
+  --nav-side: 0px;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --nav-bottom: 0px;
+    --nav-side: calc(96px + env(safe-area-inset-left));
+  }
+}
+
+/* A navegação é fixa: rolar até um foco para acima dela (WCAG 2.4.11). */
 html {
-  scroll-padding-bottom: calc(56px + env(safe-area-inset-bottom) + 8px);
+  scroll-padding-bottom: calc(var(--nav-bottom) + 8px);
 }
 
 /* Decisão de privacidade já salva: esconde o banner do HTML até a hidratação. */

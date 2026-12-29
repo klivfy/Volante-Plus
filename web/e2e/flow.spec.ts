@@ -1,5 +1,10 @@
 import { expect, Page, test } from '@playwright/test';
 
+/** As contas de apoio da tela inicial ficam em "Entenda a conta", fechadas. */
+async function openDetails(page: Page, name: string): Promise<void> {
+  await page.getByRole('region', { name: 'Entenda a conta' }).getByRole('button', { name }).click();
+}
+
 test('fluxo completo: abrir página → selecionar loteria → gerar jogos → ver resultados', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Volante+' })).toBeVisible();
@@ -23,6 +28,9 @@ test('fluxo completo: abrir página → selecionar loteria → gerar jogos → v
   await expect(page.getByText('Jogo 08')).toBeVisible();
   await expect(batchOdds.getByText(/Lote em tela/)).toBeVisible();
   await expect(batchOdds.getByText('59,73%', { exact: true })).toBeVisible();
+  await expect(batchOdds.getByText('R$ 48,00', { exact: true })).toBeVisible();
+  await expect(batchOdds.getByText(/Nenhuma estratégia testada pelo app superou o acaso/)).toBeVisible();
+  await openDetails(page, 'Como os jogos são escolhidos');
   await expect(page.getByRole('heading', { name: 'Cobertura e análise de sensibilidade' })).toBeVisible();
   await expect(page.getByText(/142\.383\.640 de 238\.360\.500 resultados possíveis/)).toBeVisible();
 });
@@ -63,12 +71,13 @@ test.describe('número de apostas do concurso', () => {
 
     // Sem apostas informadas: o rateio depende de quantas pessoas concorrem, e
     // sem esse número exibir um ganho seria inventá-lo — o painel não aparece.
-    await expect(page.getByText('Rateio do prêmio', { exact: true })).toHaveCount(0);
+    await openDetails(page, 'Rateio do prêmio');
+    await expect(page.getByText(/Este número não é chance de ganhar/)).toHaveCount(0);
 
     await page.getByLabel('Apostas no concurso (opcional)').fill('10000000');
 
     // O painel aparece com a ressalva obrigatória — nunca o número sem ela.
-    await expect(page.getByText('Rateio do prêmio', { exact: true })).toBeVisible();
+    await expect(page.getByText(/a mais de prêmio se ganhar|a menos de prêmio se ganhar/).last()).toBeVisible();
     await expect(page.getByText(/Este número não é chance de ganhar/)).toBeVisible();
   });
 
@@ -84,11 +93,11 @@ test.describe('número de apostas do concurso', () => {
     await page.goto('/');
     await expect(page.getByText('Concurso 3102', { exact: true })).toBeVisible();
     await expect(page.getByText('ACUMULADA!')).toHaveCount(0);
+    await openDetails(page, 'Rateio do prêmio');
     await expect(page.getByText(/6\.000\.000 apostas, pela arrecadação do concurso anterior/)).toBeVisible();
     await expect(page.getByTestId('virada-panel')).toHaveCount(0);
 
     await page.getByRole('button', { name: /gerar jogos/i }).click();
-    await expect(page.getByText('Rateio do prêmio', { exact: true })).toBeVisible();
     await expect(page.getByText(/Este número não é chance de ganhar/)).toBeVisible();
   });
 
@@ -132,7 +141,9 @@ test.describe('retorno do concurso', () => {
     );
     await page.goto('/');
     const block = page.getByTestId('contest-return');
-    await expect(block).toContainText('informe as apostas', { timeout: 15_000 });
+    await expect(page.getByText('Concurso 3100', { exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(block).toHaveCount(0);
+    await openDetails(page, 'Rateio do prêmio');
     await page.getByLabel('Apostas no concurso (opcional)').fill('10000000');
     await expect(block).toContainText('Prêmio principal do concurso 3100');
     await expect(block).toContainText('quase sempre o retorno da faixa principal é zero');
@@ -164,6 +175,7 @@ test('backtesting repete o resultado e os dados usados podem ser desligados', as
   await page.getByRole('button', { name: 'Voltar ao gerador padrão' }).click();
   await expect(notice).toBeHidden();
   await page.reload();
+  await openDetails(page, 'Como os jogos são escolhidos');
   await expect(page.getByTestId('data-source-indicator')).toContainText('O histórico não influencia');
   await expect(notice).toBeHidden();
 });

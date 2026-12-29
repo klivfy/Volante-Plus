@@ -49,7 +49,7 @@ export default function PeriodEvidenceSection({ lottery, space }: { lottery: Lot
 
   return (
     <Box component="section" data-testid="period-evidence" sx={{ mt: 2 }}>
-      <Typography variant="subtitle2" component="h3" gutterBottom>
+      <Typography variant="subtitle2" component="h5" gutterBottom>
         {t('evidence.periods.title')}
       </Typography>
       {significant ? (
@@ -77,7 +77,7 @@ export default function PeriodEvidenceSection({ lottery, space }: { lottery: Lot
         elevation={0}
         square
         sx={{ bgcolor: 'transparent', '&::before': { display: 'none' } }}
-        slotProps={{ heading: { component: 'h4' } }}
+        slotProps={{ heading: { component: 'h6' } }}
       >
         <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ px: 0 }}>
           <Typography variant="body2" sx={{ fontWeight: 600 }}>

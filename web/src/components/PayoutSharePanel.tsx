@@ -1,8 +1,6 @@
 'use client';
 
-import GroupsIcon from '@mui/icons-material/Groups';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
+import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -21,7 +19,7 @@ export interface PayoutSharePanelProps {
 }
 
 /**
- * O único número desta página que a escolha de dezenas realmente move.
+ * O único número da tela inicial que a escolha de dezenas realmente move.
  *
  * A chance de ganhar é idêntica para qualquer combinação e nenhum algoritmo a
  * altera — o app inteiro parte disso. O que varia é com quantas pessoas o
@@ -43,65 +41,56 @@ export default function PayoutSharePanel({ assessment }: PayoutSharePanelProps) 
   const games = assessment.games.length;
 
   return (
-    <Card variant="outlined">
-      <CardContent>
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-          <GroupsIcon fontSize="small" color="primary" />
-          <Typography variant="subtitle2" component="h2" sx={{ fontWeight: 700 }}>
-            {t('payoutShare.title')}
+    <Box>
+      <Typography
+        variant="h4"
+        component="p"
+        sx={{ fontWeight: 700 }}
+        color={positive ? 'primary.main' : 'error.main'}
+      >
+        {gainPercent >= 0 ? '+' : ''}
+        {gainPercent.toFixed(1).replace('.', ',')}%
+      </Typography>
+      <Typography variant="body2" color="text.secondary">
+        {positive ? t('payoutShare.moreOnWin') : t('payoutShare.lessOnWin')}
+      </Typography>
+
+      <Stack spacing={0.75} sx={{ mt: 1.5 }}>
+        <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
+          <Typography variant="body2" color="text.secondary">
+            {t('payoutShare.betterThanAverage')}
+          </Typography>
+          <Typography variant="body2" sx={{ fontWeight: 500 }}>
+            {t('payoutShare.betterThanAverageValue', {
+              count: betterThanAverageCount(assessment),
+              total: games,
+            })}
           </Typography>
         </Stack>
-
-        <Typography
-          variant="h4"
-          component="p"
-          sx={{ fontWeight: 700, mt: 1 }}
-          color={positive ? 'primary.main' : 'error.main'}
-        >
-          {gainPercent >= 0 ? '+' : ''}
-          {gainPercent.toFixed(1).replace('.', ',')}%
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          {positive ? t('payoutShare.moreOnWin') : t('payoutShare.lessOnWin')}
-        </Typography>
-
-        <Stack spacing={0.75} sx={{ mt: 1.5 }}>
-          <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-            <Typography variant="body2" color="text.secondary">
-              {t('payoutShare.betterThanAverage')}
-            </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 500 }}>
-              {t('payoutShare.betterThanAverageValue', {
-                count: betterThanAverageCount(assessment),
-                total: games,
-              })}
-            </Typography>
-          </Stack>
-          <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-            <Typography variant="body2" color="text.secondary">
-              {t('payoutShare.relativePopularity')}
-            </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 500 }}>
-              {averageRelativePopularity(assessment).toFixed(2).replace('.', ',')}×
-            </Typography>
-          </Stack>
-          <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-            <Typography variant="body2" color="text.secondary">
-              {t('payoutShare.tickets')}
-            </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 500 }}>
-              {numberFormat.format(assessment.tickets)}
-            </Typography>
-          </Stack>
+        <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
+          <Typography variant="body2" color="text.secondary">
+            {t('payoutShare.relativePopularity')}
+          </Typography>
+          <Typography variant="body2" sx={{ fontWeight: 500 }}>
+            {averageRelativePopularity(assessment).toFixed(2).replace('.', ',')}×
+          </Typography>
         </Stack>
+        <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
+          <Typography variant="body2" color="text.secondary">
+            {t('payoutShare.tickets')}
+          </Typography>
+          <Typography variant="body2" sx={{ fontWeight: 500 }}>
+            {numberFormat.format(assessment.tickets)}
+          </Typography>
+        </Stack>
+      </Stack>
 
-        <Divider sx={{ my: 1.5 }} />
+      <Divider sx={{ my: 1.5 }} />
 
-        <Typography variant="caption" color="text.secondary">
-          {PAYOUT_DISCLAIMER}{' '}
-          {t(POPULARITY_MODELS[assessment.lottery] ? 'payoutShare.measured' : 'payoutShare.heuristic')}
-        </Typography>
-      </CardContent>
-    </Card>
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+        {PAYOUT_DISCLAIMER}{' '}
+        {t(POPULARITY_MODELS[assessment.lottery] ? 'payoutShare.measured' : 'payoutShare.heuristic')}
+      </Typography>
+    </Box>
   );
 }

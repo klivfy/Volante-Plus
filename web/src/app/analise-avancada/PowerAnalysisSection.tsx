@@ -13,7 +13,7 @@ import { Lottery } from '@/types/domain';
 import { expectedHitsFor, powerTable } from '@/engine/powerAnalysis';
 import ScrollTableContainer from '@/components/ScrollTableContainer';
 import { decimal, percent } from './format';
-import SectionAccordion from './SectionAccordion';
+import SectionAccordion from '@/components/SectionAccordion';
 
 /** Poder estatístico: quanto de vantagem sobre o acaso o app conseguiria detectar. */
 export default function PowerAnalysisSection({ lottery }: { lottery: Lottery }) {

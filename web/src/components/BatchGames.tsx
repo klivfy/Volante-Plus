@@ -2,7 +2,6 @@
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Grid from '@mui/material/Grid';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PayoutAssessment } from '@/engine/payoutShare';
@@ -35,12 +34,16 @@ export default function BatchGames({ batch, label, onCopy, onShare, payouts }: B
 
   return (
     <Box>
-      <Grid container spacing={2} role="list" aria-label={label}>
+      {/* Colunas pela largura disponível, não pela da janela: a lista ocupa só parte da tela no computador. */}
+      <Box
+        role="list"
+        aria-label={label}
+        sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr))' }}
+      >
         {games.map((game, index) => (
-          <Grid
+          <Box
             key={index}
             role="listitem"
-            size={{ xs: 12, sm: 6, md: 4 }}
             {...(index === COLLAPSED_GAMES ? { ref: firstHiddenRef, tabIndex: -1 } : {})}
           >
             <GameCard
@@ -51,9 +54,9 @@ export default function BatchGames({ batch, label, onCopy, onShare, payouts }: B
               onShare={onShare}
               payout={payouts?.[index]}
             />
-          </Grid>
+          </Box>
         ))}
-      </Grid>
+      </Box>
       {collapsible && (
         <Button
           fullWidth

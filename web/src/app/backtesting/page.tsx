@@ -274,6 +274,7 @@ export default function BacktestingPage() {
               )}
 
               <MorphActionButton
+                fullWidth
                 variant="contained"
                 size="large"
                 onClick={handleRun}

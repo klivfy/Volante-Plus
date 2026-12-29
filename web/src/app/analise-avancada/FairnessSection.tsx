@@ -16,7 +16,7 @@ import { Lottery } from '@/types/domain';
 import { useAdvancedWorker } from '@/hooks/useAdvancedWorker';
 import ScrollTableContainer from '@/components/ScrollTableContainer';
 import { decimal, percent } from './format';
-import SectionAccordion from './SectionAccordion';
+import SectionAccordion from '@/components/SectionAccordion';
 import RunningHint from './RunningHint';
 
 /** Testes de aleatoriedade do próprio sorteio + walk-forward multi-corte. */

@@ -55,8 +55,7 @@
     "validationComparisonValue": "Histórico {{historical}} · uniforme {{uniform}}",
     "validationEvidence": "Evidência pareada e ganho logarítmico médio",
     "validationEvidenceValue": "p = {{p}} · ganho {{gain}}",
-    "validationNote": "Os dois métodos usam o mesmo número de apostas. Um ganho logarítmico positivo favorece o modelo histórico ao pontuar os resultados completos. A análise desta janela é exploratória e não muda o gerador padrão. Os dados deste backtest só entram nos seus jogos se você usar o botão abaixo, e valem por 24 horas.",
-    "details": "Entenda a conta"
+    "validationNote": "Os dois métodos usam o mesmo número de apostas. Um ganho logarítmico positivo favorece o modelo histórico ao pontuar os resultados completos. A análise desta janela é exploratória e não muda o gerador padrão. Os dados deste backtest só entram nos seus jogos se você usar o botão abaixo, e valem por 24 horas."
   },
   "backtesting": {
     "title": "Backtesting",
@@ -281,22 +280,35 @@
     "note": "A chance de acertar a sena é de 1 em 50.063.860 para qualquer jogo, e quase sempre a aposta não recebe nada. A conta usa o prêmio estimado divulgado e {{tickets}} de apostas. São estimativas, não promessa de prêmio."
   },
   "batchOdds": {
-    "title": "Chance real do lote",
-    "scopeModel": "Prévia em tempo real do lote-modelo: {{games}} jogos sem dezenas repetidas.",
-    "scopeBatch": "Lote em tela: {{games}} jogos, medidos um a um.",
-    "anyPrizeLabel": "Pelo menos um prêmio no próximo sorteio",
-    "oneIn": "1 em {{oneIn}} concursos",
+    "title": "Chance e custo",
+    "scopeModel_one": "Prévia para {{count}} jogo.",
+    "scopeModel_other": "Prévia para {{count}} jogos sem dezenas repetidas.",
+    "scopeBatch_one": "Lote em tela: {{count}} jogo.",
+    "scopeBatch_other": "Lote em tela: {{count}} jogos, medidos um a um.",
+    "anyPrizeLabel": "de chance de pelo menos um prêmio",
+    "oneIn": "ou 1 em {{oneIn}} concursos",
     "expectedRow": "Apostas premiadas esperadas por concurso",
-    "costRow_one": "Custo estimado de {{count}} aposta",
-    "costRow_other": "Custo estimado de {{count}} apostas",
+    "costRow_one": "por {{count}} aposta",
+    "costRow_other": "por {{count}} apostas",
     "concursosRow": "Concursos para 50% de chance acumulada",
     "dedupGainRow": "Ganho sobre duplas de trevo sorteadas de forma independente",
     "dedupGainValue": "+{{gain}} p.p.",
     "minimumNote": "Prêmio mínimo contabilizado: {{label}}.",
     "disclaimer": "A distribuição das dezenas e dos trevos entre os jogos determina quantos resultados premiam o lote. O cálculo considera todos os resultados igualmente prováveis e concursos independentes.",
-    "returnNeedsTickets": "Para ver quanto o prêmio principal do concurso {{contest}} devolve em média, informe as apostas no concurso.",
     "returnValue": "Prêmio principal do concurso {{contest}}: em média, este lote recebe de volta {{value}} de {{cost}}.",
-    "returnNote": "Média de muitas repetições, não o que se espera receber neste sorteio: quase sempre o retorno da faixa principal é zero. Usa o prêmio estimado divulgado, rateado com o número de apostas do concurso (informado por você ou estimado pela arrecadação), supondo que os demais escolhem ao acaso. Não inclui as faixas menores nem muda a chance de acertar."
+    "returnNote": "Média de muitas repetições, não o que se espera receber neste sorteio: quase sempre o retorno da faixa principal é zero. Usa o prêmio estimado divulgado, rateado com o número de apostas do concurso (informado por você ou estimado pela arrecadação), supondo que os demais escolhem ao acaso. Não inclui as faixas menores nem muda a chance de acertar.",
+    "returnShort": "É a média de muitas repetições: quase sempre o retorno da faixa principal é zero.",
+    "noClaim": "Toda combinação tem a mesma chance de sair. Nenhuma estratégia testada pelo app superou o acaso de forma replicada."
+  },
+  "understand": {
+    "title": "Entenda a conta",
+    "odds": "Chance e retorno em detalhe",
+    "oddsHint": "O que entra no cálculo e quantos concursos até um prêmio",
+    "choice": "Como os jogos são escolhidos",
+    "choiceHint": "Cobertura, dezenas menos apostadas e uso do histórico",
+    "payoutHint": "Com quantas pessoas o prêmio seria dividido",
+    "history": "Testes no histórico",
+    "historyHint": "Alguma dezena sai mais que o esperado ao acaso?"
   },
   "batch": {
     "savedTitle": "Meus jogos",
