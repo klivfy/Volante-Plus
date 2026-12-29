@@ -34,6 +34,12 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 - **Gerador medido no Backtesting (web)**: a tela o chamava de gerador do app. O texto agora diz que ele usa os dados do backtest e que o gerador padrão não usa.
 - **Alerta de histórico parado (web e extensão)**: aparecia junto de "Em dia" quando a loteria ficava mais de 10 dias sem sorteio, como na semana da Virada. "Em dia" passa a exigir uma consulta à fonte nas últimas 24 horas.
 - **Dados do Backtesting nos jogos (web)**: o botão informa a validade de 24 horas. A tela inicial mostra até qual concurso os dados vão, quando vencem e um botão para voltar ao gerador padrão.
+- **Foco do teclado (web)**: podia ficar escondido atrás da barra inferior.
+- **Seletor de modalidade (web)**: antes de a página terminar de carregar, o rótulo escolhido ficava quase invisível.
+- **Popup da extensão**: cores de cada loteria, tema escuro, botões de 44 px e aviso quando a cópia falha.
+- **Tema escuro (Android e Windows)**: o texto de erro passa a usar o par escuro do Material 3.
+- **Ícones (extensão e Windows)**: o roxo deu lugar ao dado verde da marca.
+- **Texto e forma (web)**: títulos sem travessão, plural certo no texto copiado do fechamento e painéis da Análise Avançada com cantos arredondados.
 - **Lote perdido ao navegar (web)**: os jogos gerados sumiam ao trocar de tela, recarregar ou mudar a quantidade. Agora ficam até a próxima geração, que pode ser desfeita. Depois do sorteio do concurso, a tela deixa de estimar o prêmio desse lote.
 - **Lista longa do fechamento (web)**: abre com 10 jogos e o botão "Mostrar todos".
 - **Chaves de consentimento (web)**: apareciam encolhidas no celular, com a bolinha fora do trilho e pouco contraste quando desligadas.

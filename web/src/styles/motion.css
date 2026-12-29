@@ -670,6 +670,12 @@
   color: var(--tactile-on-primary);
 }
 
+/* Antes de o JavaScript medir a pílula, o próprio botão leva o fundo: sem isso o
+   rótulo claro ficava sobre o cinza do controle. */
+.tactile-segmented:not([data-painted]) .MuiToggleButton-root.Mui-selected {
+  background-color: var(--tactile-primary);
+}
+
 .tactile-app-toast {
   position: relative;
 }

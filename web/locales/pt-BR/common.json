@@ -449,7 +449,7 @@
   },
   "consent": {
     "bannerLabel": "Aviso de privacidade e consentimento",
-    "bannerBody": "Usamos armazenamento essencial no seu dispositivo para o app funcionar. Métricas de acesso e diagnóstico de erros só rodam com o seu consentimento — e você pode mudar de ideia quando quiser.",
+    "bannerBody": "Usamos armazenamento essencial no seu dispositivo para o app funcionar. Métricas de acesso e diagnóstico de erros só rodam com o seu consentimento, e você pode mudar de ideia quando quiser.",
     "policyLink": "Política de Privacidade",
     "acceptAll": "Aceitar todos",
     "rejectNonEssential": "Rejeitar não essenciais",
@@ -470,7 +470,7 @@
   "footer": {
     "privacyLink": "Privacidade e dados pessoais",
     "dpoContact": "Encarregado (DPO): {{email}}",
-    "controllerNote": "{{product}} — análise estatística de loterias. Dados locais no seu dispositivo; sem cadastro, sem CPF, sem venda de dados.",
+    "controllerNote": "{{product}}: análise estatística de loterias. Dados locais no seu dispositivo; sem cadastro, sem CPF, sem venda de dados.",
     "companyNote": "Desenvolvido e mantido por {{legalName}} · CNPJ {{cnpj}} · {{address}}"
   },
   "privacidade": {

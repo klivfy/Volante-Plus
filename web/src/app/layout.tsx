@@ -27,7 +27,7 @@ const googleSansFlex = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Volante+ — Análise de Loterias",
+  title: "Volante+: análise de loterias",
   description:
     "Aplicação web para análise e geração de jogos de loterias usando backtesting e desempenho histórico",
   manifest: "/manifest.json",

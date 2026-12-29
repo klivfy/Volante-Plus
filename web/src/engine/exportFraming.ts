@@ -78,7 +78,7 @@ export function formatExportFooter(framing: ExportFraming): string {
   const lines: string[] = [EXPORT_NO_CLAIM_LINE];
   if (framing.mode === 'fechamento') {
     lines.push(
-      `Fechamento: ${framing.gamesCount} jogo(s); garantia condicional de ${framing.guarantee} acerto(s) se o sorteio trouxer pelo menos ${framing.guarantee} das ${framing.poolSize} dezenas marcadas. Não aumenta a chance de essas dezenas saírem.`,
+      `Fechamento: ${framing.gamesCount} ${framing.gamesCount === 1 ? 'jogo' : 'jogos'}; garantia condicional de ${framing.guarantee} ${framing.guarantee === 1 ? 'acerto' : 'acertos'} se o sorteio trouxer pelo menos ${framing.guarantee} das ${framing.poolSize} dezenas marcadas. Não aumenta a chance de essas dezenas saírem.`,
     );
     return lines.join('\n');
   }

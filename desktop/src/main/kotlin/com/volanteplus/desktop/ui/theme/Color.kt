@@ -26,6 +26,12 @@ val OnErrorRed = Color(0xFFFFFFFF)
 val ErrorContainerRed = Color(0xFFFFDAD6)
 val OnErrorContainerRed = Color(0xFF410002)
 
+// Par escuro do Material 3: o vermelho do tema claro dava 2,86:1 sobre o fundo escuro.
+val ErrorRedDark = Color(0xFFFFB4AB)
+val OnErrorRedDark = Color(0xFF690005)
+val ErrorContainerRedDark = Color(0xFF93000A)
+val OnErrorContainerRedDark = Color(0xFFFFDAD6)
+
 val SurfaceLight = Color(0xFFF6FBF2)
 val OnSurfaceLight = Color(0xFF181D18)
 val SurfaceVariantLight = Color(0xFFDDE5DA)

@@ -26,6 +26,11 @@
   }
 }
 
+/* A barra inferior é fixa (56 px, `BOTTOM_NAV_HEIGHT`): rolar até um foco para acima dela (WCAG 2.4.11). */
+html {
+  scroll-padding-bottom: calc(56px + env(safe-area-inset-bottom) + 8px);
+}
+
 /* Decisão de privacidade já salva: esconde o banner do HTML até a hidratação. */
 html[data-consent="decided"] [data-consent-banner] {
   display: none;
