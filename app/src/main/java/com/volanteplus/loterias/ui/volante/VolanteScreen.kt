@@ -87,13 +87,18 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VolanteScreen(viewModel: VolanteViewModel = viewModel(factory = VolanteViewModel.Factory)) {
+fun VolanteScreen(
+    viewModel: VolanteViewModel = viewModel(factory = VolanteViewModel.Factory),
+    onLotteryChange: (Lottery) -> Unit = {},
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val nextDrawInfo by viewModel.nextDrawInfo.collectAsStateWithLifecycle()
     val isAnalyzing by viewModel.isAnalyzing.collectAsStateWithLifecycle()
     val weightSource by viewModel.weightSource.collectAsStateWithLifecycle()
     val payoutAssessment by viewModel.payoutAssessment.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(state.lottery) { onLotteryChange(state.lottery) }
 
     LaunchedEffect(state.message) {
         state.message?.let {
