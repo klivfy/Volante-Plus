@@ -6,6 +6,7 @@ import GridOnIcon from '@mui/icons-material/GridOn';
 import ListIcon from '@mui/icons-material/List';
 import PrintIcon from '@mui/icons-material/PrintOutlined';
 import ReceiptIcon from '@mui/icons-material/ReceiptLongOutlined';
+import ShareIcon from '@mui/icons-material/Share';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
@@ -54,7 +55,7 @@ export default function SavedBatchCard({ stored, drawn, draw, resultMissing, onB
   const [editingBet, setEditingBet] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const betButtonRef = useRef<HTMLButtonElement>(null);
-  const { copyBatch } = useBatchClipboard(stored, notify);
+  const { copyBatch, shareBatch } = useBatchClipboard(stored, notify);
   const { batch, bet } = stored;
   const date = formatDateTime(stored.createdAt);
   const check = useMemo(() => (draw ? checkBatch(batch, draw) : null), [batch, draw]);
@@ -207,6 +208,9 @@ export default function SavedBatchCard({ stored, drawn, draw, resultMissing, onB
         )}
         <Button startIcon={<ContentCopyIcon />} aria-label={t('batch.copyLabel', { date })} onClick={() => void copyBatch()}>
           {t('batch.copy')}
+        </Button>
+        <Button startIcon={<ShareIcon />} aria-label={t('batch.shareLabel', { date })} onClick={() => void shareBatch()}>
+          {t('batch.share')}
         </Button>
         <Button color="error" startIcon={<DeleteOutlineIcon />} aria-label={t('batch.deleteLabel', { date })} onClick={onDelete}>
           {t('batch.delete')}

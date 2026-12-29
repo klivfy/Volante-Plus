@@ -4,6 +4,12 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 
 ## [Unreleased]
 
+### Adicionado (fechamento e lote)
+
+- Web: "Compartilhar lote" manda o lote inteiro, com a ressalva, no cartão dos jogos gerados e em "Meus jogos". Onde o navegador não compartilha, o texto é copiado.
+- Web: botão "Limpar" no volante do fechamento.
+- Web: dezenas marcadas, jogos e custo ficam presos ao pé da tela enquanto o volante rola.
+
 ### Adicionado (retorno do concurso)
 
 - Web: o painel do lote mostra quanto o prêmio principal do concurso devolve em

@@ -104,3 +104,34 @@ test('o fechamento mostra jogos e custo antes de gerar, e a lista longa abre res
   await expect(generated(page).getByRole('listitem')).toHaveCount(134);
   await expect(generated(page).getByRole('listitem').nth(10)).toBeFocused();
 });
+
+test('limpar as dezenas, ver o resumo sem rolar e compartilhar o lote', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.share = async (data) => {
+      (window as unknown as { shared?: ShareData }).shared = data;
+    };
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Gerar jogos' })).toBeEnabled({ timeout: 15_000 });
+  await page.getByRole('button', { name: 'Fechamento' }).click();
+
+  const clear = page.getByRole('button', { name: 'Limpar' });
+  const summary = page.getByTestId('closure-summary');
+  await expect(clear).toBeDisabled();
+  for (let n = 1; n <= 7; n++) await page.getByRole('button', { name: String(n), exact: true }).click();
+  await clear.click();
+  await expect(summary).toContainText('Nenhuma dezena marcada');
+  await expect(page.getByRole('button', { name: '1', exact: true })).toBeFocused();
+
+  for (let n = 1; n <= 8; n++) await page.getByRole('button', { name: String(n), exact: true }).click();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(summary).toBeInViewport({ ratio: 1 });
+  await expect(summary).toContainText('8 dezenas marcadas');
+
+  await page.getByRole('button', { name: 'Gerar fechamento' }).click();
+  await page.getByRole('button', { name: 'Compartilhar lote' }).click();
+  const shared = await page.evaluate(() => (window as unknown as { shared?: ShareData }).shared);
+  expect(shared?.title).toMatch(/Volante\+, Mega-Sena: \d+ jogos?/);
+  expect(shared?.text).toContain('Jogo 01:');
+});

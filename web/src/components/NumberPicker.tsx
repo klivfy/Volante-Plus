@@ -1,8 +1,10 @@
 'use client';
 
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import ToggleButton from '@mui/material/ToggleButton';
 import Typography from '@mui/material/Typography';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export interface NumberPickerProps {
@@ -30,6 +32,13 @@ export default function NumberPicker({
 }: NumberPickerProps) {
   const { t } = useTranslation();
   const chosen = new Set(selected);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  function clear(): void {
+    onChange([]);
+    // O botão se desliga em seguida; o foco vai para a primeira dezena.
+    gridRef.current?.querySelector('button')?.focus();
+  }
 
   function toggle(n: number): void {
     if (chosen.has(n)) {
@@ -43,10 +52,16 @@ export default function NumberPicker({
     <Box>
       {/* Rótulo de controle, não título: `subtitle2` sozinho renderiza <h6>
           e quebrava a ordem de headings (audit heading-order). */}
-      <Typography variant="subtitle2" component="p" gutterBottom>
-        {t('fechamento.pickLabel', { count: selected.length, max })}
-      </Typography>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1 }}>
+        <Typography variant="subtitle2" component="p">
+          {t('fechamento.pickLabel', { count: selected.length, max })}
+        </Typography>
+        <Button variant="text" onClick={clear} disabled={disabled || selected.length === 0} sx={{ minHeight: 44 }}>
+          {t('fechamento.clear')}
+        </Button>
+      </Box>
       <Box
+        ref={gridRef}
         role="group"
         aria-label={t('fechamento.pickAria')}
         sx={{
