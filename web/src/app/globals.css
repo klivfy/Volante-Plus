@@ -52,3 +52,28 @@ html {
 html[data-consent="decided"] [data-consent-banner] {
   display: none;
 }
+
+/*
+ * Impressão: só o conteúdo. Ao imprimir um lote de "Meus jogos", os outros
+ * lotes e o restante da página ficam de fora (`data-printing` no cartão).
+ */
+@media print {
+  nav,
+  footer,
+  .no-print,
+  .tactile-toast-stack {
+    display: none !important;
+  }
+  :root {
+    --nav-bottom: 0px;
+    --nav-side: 0px;
+  }
+  main:has([data-printing]) article:not([data-printing]),
+  [data-printing] ~ * {
+    display: none !important;
+  }
+  /* Papel branco também para quem usa o tema escuro. A dezena marcada mantém o par dela. */
+  main *:not([data-marked]) {
+    color: #000 !important;
+  }
+}

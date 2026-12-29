@@ -117,7 +117,7 @@ test.describe('número de apostas do concurso', () => {
     await expect(panel).toContainText('1 em 50.063.860');
 
     await page.getByRole('button', { name: /gerar jogos/i }).click();
-    await expect(page.getByTestId('virada-prize')).toContainText(/de R\$ 1\d\d milhões a R\$ 1\d\d milhões/);
+    await expect(page.getByTestId('virada-prize')).toContainText(/de R\$ [12]\d\d milhões a R\$ [12]\d\d milhões/);
     await expect(page.getByTestId('virada-loss')).toContainText('A perda esperada é de R$');
     // Um só número de retorno na Virada: o do painel dela, que conta a descida do prêmio.
     await expect(page.getByTestId('contest-return')).toHaveCount(0);

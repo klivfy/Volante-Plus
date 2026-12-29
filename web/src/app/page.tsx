@@ -32,6 +32,7 @@ import NumberPicker from '@/components/NumberPicker';
 import SectionAccordion from '@/components/SectionAccordion';
 import SegmentedControl from '@/components/SegmentedControl';
 import NotificationOptIn from '@/components/NotificationOptIn';
+import SavedNoticesBanner from '@/components/SavedNoticesBanner';
 import { trackGameGeneration, trackLotterySelection, trackBacktestDataUsage } from '@/services/analytics';
 import { reportUserError, addBreadcrumb } from '@/services/errorReporter';
 import { generateClosure, offeredGuarantees } from '@/engine/closureDesigner';
@@ -326,6 +327,8 @@ export default function VolantePage() {
             <NotificationOptIn />
           </Stack>
         </Box>
+
+        <SavedNoticesBanner />
 
         {/*
           Escolhas à esquerda, jogos e contas à direita. As colunas dependem da

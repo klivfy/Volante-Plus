@@ -14,6 +14,8 @@ import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import EvidenceChart from '@/components/EvidenceChart';
+import HitNumbers from '@/components/HitNumbers';
 import LotterySelector from '@/components/LotterySelector';
 import NumberBall from '@/components/NumberBall';
 import { pageLottery, useLotteryTheme } from '@/context/LotteryThemeContext';
@@ -36,8 +38,6 @@ const percent = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFracti
 const integer = new Intl.NumberFormat('pt-BR');
 
 const RECENT_ROWS = 10;
-
-const pad = (label: number): string => String(label).padStart(2, '0');
 
 /**
  * Placar de previsões: o modelo registrado, o que saiu depois do ajuste dele e o
@@ -96,6 +96,8 @@ function Board({ lottery, board }: { lottery: Lottery; board: Scoreboard }) {
   const contests = rows.length;
   const total = (value: (row: ScoreboardRow) => number): number =>
     rows.reduce((sum, row) => sum + value(row), 0);
+  // Na Mega-Sena, parte dos concursos contados saiu antes do registro do modelo.
+  const alreadyDrawn = rows.filter((row) => row.date <= EVIDENCE_REGISTERED_ON);
   const inside = rows.filter((row) => row.sumInRange).length;
   const last = state.lastContest;
   const statusKey =
@@ -135,6 +137,17 @@ function Board({ lottery, board }: { lottery: Lottery; board: Scoreboard }) {
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
           {t('scoreboard.evidenceHelp', { threshold: EVIDENCE_THRESHOLD })}
         </Typography>
+        {/* Um concurso só é um ponto, não uma evolução. */}
+        {rows.length > 1 && <EvidenceChart rows={rows} threshold={EVIDENCE_THRESHOLD} />}
+        {alreadyDrawn.length > 0 && (
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            {t('scoreboard.alreadyDrawn', {
+              first: alreadyDrawn[0].contestNumber,
+              last: alreadyDrawn[alreadyDrawn.length - 1].contestNumber,
+              date: formatDate(EVIDENCE_REGISTERED_ON),
+            })}
+          </Typography>
+        )}
       </Box>
 
       <Box component="section">
@@ -192,8 +205,6 @@ function Contests({ board }: { board: Scoreboard }) {
   const [showAll, setShowAll] = useState(false);
   const { rows, ticket } = board;
   const newestFirst = [...rows].reverse();
-  // Na Mega-Sena, parte dos concursos contados saiu antes do registro do modelo.
-  const alreadyDrawn = rows.filter((row) => row.date <= EVIDENCE_REGISTERED_ON);
   const visible = showAll ? newestFirst : newestFirst.slice(0, RECENT_ROWS);
 
   return (
@@ -201,15 +212,6 @@ function Contests({ board }: { board: Scoreboard }) {
       <Typography variant="subtitle1" component="h2" id="placar-concursos" sx={{ fontWeight: 600 }} gutterBottom>
         {t('scoreboard.contests')}
       </Typography>
-      {alreadyDrawn.length > 0 && (
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-          {t('scoreboard.alreadyDrawn', {
-            first: alreadyDrawn[0].contestNumber,
-            last: alreadyDrawn[alreadyDrawn.length - 1].contestNumber,
-            date: formatDate(EVIDENCE_REGISTERED_ON),
-          })}
-        </Typography>
-      )}
       {rows.length === 0 ? (
         <Typography variant="body2" color="text.secondary">
           {t('scoreboard.empty', { date: formatDate(EVIDENCE_REGISTERED_ON) })}
@@ -232,10 +234,10 @@ function Contests({ board }: { board: Scoreboard }) {
                     <Typography variant="caption" color="text.secondary" component="p">
                       {row.contestNumber} · {formatDate(row.date)}
                     </Typography>
-                    <Labels labels={row.numbers} predicted={ticket.numbers} />
+                    <HitNumbers labels={row.numbers} hits={ticket.numbers} />
                     {row.trevos.length > 0 && (
                       <Typography variant="body2" component="p">
-                        {t('scoreboard.trevos')}: <Labels labels={row.trevos} predicted={ticket.trevos} />
+                        {t('scoreboard.trevos')}: <HitNumbers labels={row.trevos} hits={ticket.trevos} />
                       </Typography>
                     )}
                   </TableCell>
@@ -261,30 +263,6 @@ function Contests({ board }: { board: Scoreboard }) {
         <Button onClick={() => setShowAll(true)} sx={{ mt: 1 }}>
           {t('scoreboard.showAll', { count: rows.length })}
         </Button>
-      )}
-    </Box>
-  );
-}
-
-/** Dezenas do resultado; as que estavam na previsão saem destacadas e anunciadas. */
-function Labels({ labels, predicted }: { labels: number[]; predicted: number[] }) {
-  const { t } = useTranslation();
-  return (
-    <Box component="span" sx={{ display: 'inline-flex', flexWrap: 'wrap', columnGap: 1 }}>
-      {labels.map((label) =>
-        predicted.includes(label) ? (
-          <Box
-            key={label}
-            component="strong"
-            role="img"
-            aria-label={t('scoreboard.hitLabel', { number: pad(label) })}
-            sx={{ textDecoration: 'underline', textDecorationThickness: 2, textUnderlineOffset: 3 }}
-          >
-            {pad(label)}
-          </Box>
-        ) : (
-          <span key={label}>{pad(label)}</span>
-        ),
       )}
     </Box>
   );
