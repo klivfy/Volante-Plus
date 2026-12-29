@@ -9,6 +9,8 @@ import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
+import { betDeadline, deadlineProximity } from '../engine/betDeadline';
+import { formatIsoDate } from '../lib/formatDate';
 import { NextDrawInfo } from '../types/domain';
 import { formatDrawMoment } from './drawMoment';
 
@@ -55,6 +57,7 @@ export default function NextDrawCard({ nextDraw, loading }: NextDrawCardProps) {
   }
 
   const { date, time } = formatDrawMoment(nextDraw.drawDate);
+  const deadline = deadlineProximity(nextDraw);
 
   return (
     <Card variant="outlined">
@@ -81,6 +84,11 @@ export default function NextDrawCard({ nextDraw, loading }: NextDrawCardProps) {
             <Typography variant="body2" color="text.secondary">
               {time ? t('nextDraw.at', { date, time }) : date}
             </Typography>
+            {deadline && (
+              <Typography variant="body2" data-testid="bet-deadline">
+                {t(`nextDraw.deadline.${deadline}`, { date: formatIsoDate(betDeadline(nextDraw)) })}
+              </Typography>
+            )}
             {/* Valor, não título: `component="p"` evita o salto h1→h6 que
                 reprovava o audit `heading-order` do Lighthouse. */}
             <Typography variant="h6" component="p" color="primary" sx={{ mt: 0.5 }}>

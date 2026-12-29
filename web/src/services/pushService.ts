@@ -157,13 +157,17 @@ export async function isSubscribed(): Promise<boolean> {
 export async function showLocalNotification(title: string, body: string): Promise<void> {
   if (getPermission() !== 'granted') return;
   if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-    const registration = await navigator.serviceWorker.ready;
-    await registration.showNotification(title, {
-      body,
-      icon: '/icon-192x192.png',
-      badge: '/icon-192x192.png',
-    });
-    return;
+    // `getRegistration`, não `ready`: sem service worker (app no computador),
+    // `ready` nunca resolve e a notificação se perderia em silêncio.
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (registration?.active) {
+      await registration.showNotification(title, {
+        body,
+        icon: '/icon-192x192.png',
+        badge: '/icon-192x192.png',
+      });
+      return;
+    }
   }
   new Notification(title, { body, icon: '/icon-192x192.png' });
 }

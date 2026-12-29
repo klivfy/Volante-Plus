@@ -22,6 +22,11 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 - **Cores neutras (web e extensão)**: fundo, cartões e menu deixam de ser lilases, a cor da Quina, e passam a cinzas de mesma luminosidade. O item ativo do menu usa a cor da modalidade.
 
 ### Added
+- **Conferência dos jogos guardados (web)**: quando sai o resultado, cada lote de Meus jogos mostra os acertos e as faixas premiadas, com os jogos premiados primeiro. Não informa o valor do prêmio.
+- **Aposta registrada e gasto (web)**: a pessoa informa o que apostou e recebeu em cada lote. Meus jogos soma o mês e o total, com um limite mensal opcional que só avisa. Tudo fica no aparelho.
+- **Jogo no volante (web)**: em Meus jogos, as dezenas aparecem marcadas na grade, e o lote inteiro pode ser impresso.
+- **Avisos dos lotes guardados (web)**: a tela inicial avisa quando há resultado para conferir e, na véspera e no último dia, quando há lote sem aposta registrada. As notificações são opcionais e só chegam com o app aberto. O cartão do próximo concurso também mostra o último dia para apostar.
+- **Gráfico do placar (web)**: mostra a evidência depois de cada concurso, com o limite de 60 marcado.
 - **Meus jogos (web)**: a tela `/meus-jogos`, aberta pela tela inicial, guarda os lotes que a pessoa escolher, com data, concurso em aberto e custo. Dá para copiar ou excluir cada lote, e desfazer a exclusão. Tudo fica no aparelho e entra na exportação e na eliminação dos dados locais.
 - **Copiar o lote inteiro (web)**: um botão copia todos os jogos em um texto só, com a ressalva uma única vez.
 - **Custo do fechamento antes de gerar (web)**: ao marcar as dezenas, a tela mostra quantos jogos o fechamento terá e quanto custa. Se passar do limite de 8 jogos, avisa antes.

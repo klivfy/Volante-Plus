@@ -46,6 +46,21 @@ export interface StoredBatch {
   createdAt: string;
   /** ISO 8601; só nos lotes guardados. */
   savedAt?: string;
+  /** Aposta registrada pela pessoa. Ausente: o lote foi guardado, mas o app não sabe se foi apostado. */
+  bet?: BatchBet;
+  /** Concurso cujo resultado a pessoa já viu na conferência deste lote. */
+  resultSeen?: number;
+}
+
+export interface BatchBet {
+  /** Concurso apostado; pode não ser o que estava em aberto na geração. */
+  contest: number;
+  /** Dia da aposta, `aaaa-mm-dd`. */
+  date: string;
+  /** Total pago, em reais. */
+  paid: number;
+  /** Total recebido, em reais. Ausente enquanto a pessoa não informa. */
+  received?: number;
 }
 
 /** Par chave/valor genérico — hoje só guarda a flag de seed já aplicado. */

@@ -120,7 +120,11 @@
     "contest": "Concurso {{number}}",
     "at": "{{date}} às {{time}}",
     "estimatedPrize": "prêmio estimado",
-    "accumulated": "ACUMULADA!"
+    "accumulated": "ACUMULADA!",
+    "deadline": {
+      "today": "Último dia para apostar: hoje, {{date}}. Confira o horário na Caixa.",
+      "tomorrow": "Último dia para apostar: amanhã, {{date}}. Confira o horário na Caixa."
+    }
   },
   "sobre": {
     "title": "Sobre o Volante+",
@@ -251,7 +255,11 @@
     "trevos": "Trevos",
     "hitLabel": "{{number}}, acerto",
     "outside": "fora",
-    "showAll": "Mostrar os {{count}} concursos"
+    "showAll": "Mostrar os {{count}} concursos",
+    "chartTitle": "Evidência por concurso, {{first}} a {{last}}",
+    "chartReadout": "Concurso {{contest}}, {{date}}: {{evidence}}",
+    "chartLabel": "Gráfico da evidência por concurso. O limite é {{threshold}}. Use as setas para percorrer.",
+    "chartThreshold": "Limite: {{threshold}}"
   },
   "payoutShare": {
     "title": "Rateio do prêmio",
@@ -350,6 +358,105 @@
     "retry": "Tentar novamente",
     "localOnly": "Os lotes ficam só neste aparelho. Limpar os dados do navegador apaga todos.",
     "localOnly_desktop": "Os lotes ficam só neste computador. Apagar os dados do programa apaga todos."
+  },
+  "check": {
+    "title": "Conferência com o concurso {{contest}}",
+    "result": "Resultado do concurso {{contest}}, {{date}}:",
+    "tier_one": "{{count}} aposta premiada: {{tier}}",
+    "tier_other": "{{count}} apostas premiadas: {{tier}}",
+    "none": "Nenhum jogo premiado. Maior acerto: {{hits}}.",
+    "hits_zero": "nenhuma dezena",
+    "hits_one": "{{count}} dezena",
+    "hits_other": "{{count}} dezenas",
+    "score_zero": "nenhum acerto",
+    "score_one": "{{count}} acerto",
+    "score_other": "{{count}} acertos",
+    "trevoHits_zero": "nenhum trevo",
+    "trevoHits_one": "{{count}} trevo",
+    "trevoHits_other": "{{count}} trevos",
+    "withTrevos": "{{hits}} e {{trevos}}",
+    "prized": "Premiado: {{tiers}}",
+    "confirm": "O valor do prêmio não aparece aqui. Confira o bilhete na Caixa.",
+    "noContest": "O concurso não foi identificado. Use \"Registrar aposta\" para informar qual conferir.",
+    "missing": "O resultado ainda não está neste aparelho. Ele aparece quando o histórico for atualizado."
+  },
+  "slip": {
+    "label": "Dezenas marcadas na grade: {{numbers}}",
+    "show": "Ver no volante",
+    "showLabel": "Ver no volante o lote de {{date}}",
+    "hide": "Ver em lista",
+    "hideLabel": "Ver em lista o lote de {{date}}",
+    "print": "Imprimir",
+    "printLabel": "Imprimir o lote de {{date}}",
+    "note": "Grade de apoio para marcar o volante. A lotérica não aceita esta folha como aposta."
+  },
+  "bet": {
+    "register": "Registrar aposta",
+    "registerLabel": "Registrar aposta do lote de {{date}}",
+    "edit": "Editar aposta",
+    "editLabel": "Editar aposta do lote de {{date}}",
+    "title": "Aposta deste lote",
+    "help": "Preencha o que foi apostado de fato. O app não faz apostas.",
+    "contest": "Concurso",
+    "date": "Dia da aposta",
+    "paid": "Pago (R$)",
+    "received": "Recebido (R$)",
+    "contestError": "Digite o número do concurso.",
+    "dateError": "Escolha um dia até hoje.",
+    "moneyError": "Digite um valor, como 12,00.",
+    "save": "Salvar aposta",
+    "cancel": "Cancelar",
+    "remove": "Remover aposta",
+    "saved": "Aposta registrada.",
+    "removed": "Aposta removida.",
+    "saveError": "Não foi possível salvar. Tente novamente.",
+    "registered": "Aposta registrada: {{paid}} no concurso {{contest}}, em {{date}}.",
+    "receivedValue": "Recebido: {{received}}.",
+    "receivedMissing": "Falta informar o valor recebido."
+  },
+  "spending": {
+    "title": "Gasto com apostas",
+    "empty": "Use \"Registrar aposta\" em um lote para somar aqui o que você gastou e recebeu.",
+    "month": "Em {{month}}",
+    "all": "Desde o início",
+    "paid": "Apostado",
+    "received": "Recebido",
+    "balance": "Saldo",
+    "note": "Soma as apostas registradas em todas as modalidades. Excluir um lote tira a aposta dele da soma.",
+    "setLimit": "Definir limite mensal",
+    "changeLimit": "Alterar limite mensal",
+    "limitLabel": "Limite mensal (R$)",
+    "limitHelp": "Só avisa. Não bloqueia nada.",
+    "saveLimit": "Salvar limite",
+    "removeLimit": "Remover limite",
+    "limitSaved": "Limite mensal salvo.",
+    "limitRemoved": "Limite mensal removido.",
+    "limitUse": "{{paid}} de {{limit}} do limite mensal",
+    "limitOver": "Você passou {{excess}} do limite mensal de {{limit}}."
+  },
+  "alerts": {
+    "enable": "Ativar avisos dos lotes",
+    "disable": "Desativar avisos dos lotes",
+    "enabled": "Avisos ativados.",
+    "error": "Não foi possível mudar os avisos. Tente novamente.",
+    "help": "Avisa quando sai um resultado e quando o prazo de um lote sem aposta está acabando. Só funciona com o app aberto, mesmo em segundo plano.",
+    "denied": "As notificações estão bloqueadas para este site. Libere nas configurações do navegador para receber avisos.",
+    "resultTitle": "Saiu o resultado da {{lottery}}",
+    "resultBody_one": "Confira {{count}} lote guardado em Meus jogos.",
+    "resultBody_other": "Confira {{count}} lotes guardados em Meus jogos.",
+    "deadlineTitle": "Prazo da {{lottery}} acabando"
+  },
+  "notice": {
+    "result_one": "{{lottery}}: saiu o resultado de {{count}} lote guardado.",
+    "result_other": "{{lottery}}: saiu o resultado de {{count}} lotes guardados.",
+    "check": "Conferir",
+    "view": "Ver lotes",
+    "deadline": {
+      "today": "{{lottery}}, concurso {{contest}}: último dia para apostar é hoje, {{date}}. Confira o horário na Caixa.",
+      "tomorrow": "{{lottery}}, concurso {{contest}}: último dia para apostar é amanhã, {{date}}."
+    },
+    "unbet_one": "Você tem {{count}} lote guardado sem aposta registrada.",
+    "unbet_other": "Você tem {{count}} lotes guardados sem aposta registrada."
   },
   "fechamento": {
     "pickLabel": "Marque suas dezenas ({{count}}/{{max}})",
