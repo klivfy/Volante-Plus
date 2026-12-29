@@ -57,3 +57,18 @@ export function validateCutoffDate(
   if (input > todayUtc) return { ok: false, reason: 'future' };
   return { ok: true, value: input };
 }
+
+/** Atalhos do campo "data de corte": quantos meses antes de hoje. */
+export const CUTOFF_SHORTCUT_MONTHS = [6, 12, 24] as const;
+
+/**
+ * Data `months` meses antes de `todayUtc`, nunca antes do primeiro sorteio. Em
+ * mês mais curto fica no último dia dele (31/03 menos 1 mês é 28 ou 29/02).
+ */
+export function cutoffMonthsAgo(lottery: Lottery, todayUtc: string, months: number): string {
+  const [year, month, day] = todayUtc.split('-').map(Number);
+  const lastDay = new Date(Date.UTC(year, month - months, 0)).getUTCDate();
+  const date = new Date(Date.UTC(year, month - 1 - months, Math.min(day, lastDay))).toISOString().slice(0, 10);
+  const { min } = cutoffBounds(lottery, todayUtc);
+  return date < min ? min : date;
+}

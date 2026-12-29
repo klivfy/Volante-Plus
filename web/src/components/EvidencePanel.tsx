@@ -33,7 +33,8 @@ function formatBayes(log10: number): string {
 
 const SEVERITY = {
   COMPATIVEL_COM_ACASO: 'success',
-  DESVIO_SIGNIFICATIVO: 'warning',
+  // Resultado estatístico não é problema do app: nada de amarelo.
+  DESVIO_SIGNIFICATIVO: 'info',
   AMOSTRA_INSUFICIENTE: 'info',
 } as const;
 

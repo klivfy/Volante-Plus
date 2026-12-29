@@ -4,7 +4,6 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
-import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import Table from '@mui/material/Table';
@@ -52,20 +51,18 @@ export default function PeriodEvidenceSection({ lottery, space }: { lottery: Lot
       <Typography variant="subtitle2" component="h5" gutterBottom>
         {t('evidence.periods.title')}
       </Typography>
-      {significant ? (
-        <Alert severity="warning">
-          {t(k('flagged'), {
-            first: strongest.firstContest,
-            last: strongest.lastContest,
-            years: years(strongest),
-            spans: PERIOD_SPANS,
-            // Para cima: o texto diz "no máximo".
-            chance: percent.format(Math.ceil(evidence.correctedPValue * 1000) / 1000),
-          })}
-        </Alert>
-      ) : (
-        <Typography variant="body2">{t('evidence.periods.compatible', { spans: PERIOD_SPANS })}</Typography>
-      )}
+      <Typography variant="body2">
+        {significant
+          ? t(k('flagged'), {
+              first: strongest.firstContest,
+              last: strongest.lastContest,
+              years: years(strongest),
+              spans: PERIOD_SPANS,
+              // Para cima: o texto diz "no máximo".
+              chance: percent.format(Math.ceil(evidence.correctedPValue * 1000) / 1000),
+            })
+          : t('evidence.periods.compatible', { spans: PERIOD_SPANS })}
+      </Typography>
       {lottery === Lottery.MEGA_SENA && (
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
           {t('evidence.periods.lead')}{' '}

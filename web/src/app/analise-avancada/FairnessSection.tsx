@@ -41,13 +41,13 @@ export default function FairnessSection({ lottery }: { lottery: Lottery }) {
 
         {result && (
           <>
-            <Alert severity={result.frequency.isFair ? 'success' : 'warning'}>
+            <Alert severity={result.frequency.isFair ? 'success' : 'info'}>
               {t('advanced.fairness.frequencyResult', {
                 verdict: result.frequency.isFair ? t('advanced.fairness.fair') : t('advanced.fairness.unfair'),
                 pValue: decimal.format(result.frequency.pValue),
               })}
             </Alert>
-            <Alert severity={result.serial.isRandom ? 'success' : 'warning'}>
+            <Alert severity={result.serial.isRandom ? 'success' : 'info'}>
               {t('advanced.fairness.serialResult', {
                 verdict: result.serial.isRandom ? t('advanced.fairness.random') : t('advanced.fairness.notRandom'),
                 r: decimal.format(result.serial.lag1Correlation),

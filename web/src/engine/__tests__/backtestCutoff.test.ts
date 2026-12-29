@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cutoffBounds, todayUtcIso, validateCutoffDate } from '../backtestCutoff';
+import { cutoffBounds, cutoffMonthsAgo, todayUtcIso, validateCutoffDate } from '../backtestCutoff';
+import { MIN_CUTOFF_DATES } from '../backtestEngine';
 import { Lottery } from '../../types/domain';
 
 const TODAY = '2026-10-28';
@@ -77,5 +78,17 @@ describe('validateCutoffDate', () => {
       ok: false,
       reason: 'invalid-format',
     });
+  });
+});
+
+describe('cutoffMonthsAgo', () => {
+  it('volta os meses e respeita o fim do mês', () => {
+    expect(cutoffMonthsAgo(Lottery.MEGA_SENA, '2026-12-29', 12)).toBe('2025-12-29');
+    expect(cutoffMonthsAgo(Lottery.MEGA_SENA, '2026-08-31', 6)).toBe('2026-02-28');
+    expect(cutoffMonthsAgo(Lottery.MEGA_SENA, '2026-03-15', 6)).toBe('2025-09-15');
+  });
+
+  it('não passa do primeiro sorteio', () => {
+    expect(cutoffMonthsAgo(Lottery.MAIS_MILIONARIA, '2023-01-10', 24)).toBe(MIN_CUTOFF_DATES[Lottery.MAIS_MILIONARIA]);
   });
 });

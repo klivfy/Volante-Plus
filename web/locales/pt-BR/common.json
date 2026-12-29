@@ -77,6 +77,13 @@
     "noTrainingDraws": "Sem concursos até {{date}} no histórico local — nada a treinar.",
     "noValidationDraws": "Sem concursos após {{date}} no histórico local — nada a validar.",
     "runError": "Falha ao executar o backtest.",
+    "shortcutsLabel": "Atalhos de período",
+    "shortcut": {
+      "6": "Há 6 meses",
+      "12": "Há 1 ano",
+      "24": "Há 2 anos"
+    },
+    "details": "Ver detalhes",
     "contests": "Concursos",
     "contestsValue": "treino {{training}} · validação {{validation}}",
     "gamesBets": "Jogos / apostas",
