@@ -484,6 +484,23 @@
     "overLimit": "Passa do limite de {{max}} jogos. Marque menos dezenas, escolha outra garantia ou desligue o limite.",
     "odds": "Chance de a garantia valer: {{percent}}% por concurso (1 em {{oneIn}}) — o sorteio precisa trazer {{t}} ou mais das suas {{pool}} dezenas."
   },
+  "simulator": {
+    "title": "Comparar tamanhos e garantias",
+    "intro": "Veja quantos jogos e quanto custa cada fechamento antes de marcar as dezenas.",
+    "caption": "Jogos, custo e chance de a garantia valer, por quantidade de dezenas",
+    "guarantee": "{{t}} acertos garantidos",
+    "pool_one": "{{count}} dezena",
+    "pool_other": "{{count}} dezenas",
+    "poolCurrent_one": "{{count}} dezena (marcada)",
+    "poolCurrent_other": "{{count}} dezenas (marcadas)",
+    "games_one": "{{count}} jogo",
+    "games_other": "{{count}} jogos",
+    "gamesAbout_one": "cerca de {{count}} jogo",
+    "gamesAbout_other": "cerca de {{count}} jogos",
+    "oneIn": "1 em {{oneIn}}",
+    "note": "\"1 em…\" é a chance, por concurso, de o sorteio trazer dezenas suas suficientes para a garantia valer. Mais dezenas aumentam essa chance e também o custo.",
+    "approximate": "Na Quina, o total muda um pouco conforme as dezenas. O número exato da garantia escolhida aparece quando você as marca."
+  },
   "evidence": {
     "title": "O histórico favorece alguma dezena?",
     "verdict": {
