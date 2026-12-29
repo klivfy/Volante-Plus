@@ -7,7 +7,6 @@ import BottomNav from "@/components/BottomNav";
 import SkipLink from "@/components/SkipLink";
 import SplashScreen from "@/components/SplashScreen";
 import SiteFooter from "@/components/SiteFooter";
-import MotionBoot from "@/components/tactile-ui/MotionBoot";
 import { CONSENT_STORAGE_KEY } from "@/services/consent";
 import PlausibleScript from "@/components/PlausibleScript";
 import { NAV_BOTTOM_SPACE, NAV_SIDE_SPACE } from "@/components/navigation";
@@ -87,7 +86,6 @@ export default function RootLayout({
             `analiticos`, via componente cliente (ver PlausibleScript). */}
         <PlausibleScript />
         <ThemeProvider>
-          <MotionBoot />
           <SkipLink />
           <SplashScreen />
           {/* Antes do conteúdo: no computador o menu fica à esquerda, e a ordem do
