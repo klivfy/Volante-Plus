@@ -1,25 +1,22 @@
 import { useCallback, useEffect, useState } from 'react';
 import browser from 'webextension-polyfill';
-import {
-  DEFAULT_SIMULATIONS_PER_NUMBER,
-  analyzeBacktest,
-  analyzeTrevoBacktest,
-} from '../../../../web/src/engine/backtestAnalyzer';
-import { generateGames, maxDistinctGames } from '../../../../web/src/engine/gameGenerator';
 import { corroborateExportedBatch } from '../../../../web/src/engine/exportCorroboration';
 import { formatGameExport } from '../../../../web/src/engine/exportFraming';
+import { suggestCoveredBatch } from '../../../../web/src/engine/suggestionModel';
 import { hasTrevos } from '../../../../web/src/engine/prizeRules';
-import { HISTORY_SEED_META, loadHistorySeed } from '../../../../web/src/data/history';
-import { historyFreshnessNotices } from '../../../../web/src/engine/historyFreshness';
+import { loadHistorySeed } from '../../../../web/src/data/history';
+import { historyFreshnessNotices, sourceConfirmation } from '../../../../web/src/engine/historyFreshness';
+import { formatIsoDate } from '../../../../web/src/lib/formatDate';
 import {
-  GameBatch,
+  Draw,
   GeneratedGame,
   Lottery,
   MAX_GAMES,
   MIN_GAMES,
-  NumberPerformance,
 } from '../../../../web/src/types/domain';
-import { getDraws, getPerformances, savePerformances } from '../../../src/storage';
+import { getDraws, getSyncStatus } from '../../../src/storage';
+
+type Suggestion = ReturnType<typeof suggestCoveredBatch>;
 
 type Status = 'loading' | 'ready' | 'generating' | 'error';
 
@@ -31,20 +28,21 @@ const LOTTERY_LABEL: Record<Lottery, string> = {
 
 const LOTTERY_OPTIONS = [Lottery.MEGA_SENA, Lottery.MAIS_MILIONARIA, Lottery.QUINA];
 
-/** Extensão não roda suggestCoveredBatch: rodapé mínimo (sem alegação). */
+/** Mesmo rodapé da web: o texto declara os pesos que o gerador de fato usou. */
 function copyText(
   lottery: Lottery,
   game: GeneratedGame,
-  games: readonly GeneratedGame[],
+  { batch, coverage }: Suggestion,
   requestedGames: number,
-  deliveredGames: number,
 ): string {
-  const confirmed = corroborateExportedBatch(lottery, games).corroborated;
+  const confirmed = corroborateExportedBatch(lottery, batch.games).corroborated;
   return formatGameExport(lottery, game, {
     mode: 'avulsos',
-    history: 'disabled',
+    favorableResults: confirmed ? coverage.favorableResults : undefined,
+    totalResults: confirmed ? coverage.totalResults : undefined,
+    history: coverage.historyEnabled ? 'enabled' : 'disabled',
     requestedGames,
-    deliveredGames,
+    deliveredGames: batch.games.length,
     corroboration: confirmed ? 'confirmed' : 'failed',
   });
 }
@@ -58,10 +56,9 @@ function copyText(
 export default function PopupContent() {
   const [lottery, setLottery] = useState<Lottery>(Lottery.MEGA_SENA);
   const [status, setStatus] = useState<Status>('loading');
-  const [performances, setPerformances] = useState<NumberPerformance[]>([]);
-  const [trevoPerformances, setTrevoPerformances] = useState<NumberPerformance[]>([]);
+  const [draws, setDraws] = useState<Draw[]>([]);
   const [batchCount, setBatchCount] = useState(MIN_GAMES);
-  const [batch, setBatch] = useState<GameBatch | null>(null);
+  const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [historyHint, setHistoryHint] = useState<string | null>(null);
@@ -75,7 +72,7 @@ export default function PopupContent() {
   useEffect(() => {
     let cancelled = false;
     setStatus('loading');
-    setBatch(null);
+    setSuggestion(null);
 
     async function load(): Promise<void> {
       try {
@@ -84,42 +81,25 @@ export default function PopupContent() {
         const stored = await getDraws(lottery);
         const byContest = new Map((await loadHistorySeed(lottery)).map((d) => [d.contestNumber, d]));
         for (const draw of stored) byContest.set(draw.contestNumber, draw);
-        const draws = [...byContest.values()].sort((a, b) => a.contestNumber - b.contestNumber);
-        const last = draws.length ? draws[draws.length - 1] : null;
-        const lastContest = last?.contestNumber ?? 0;
+        const history = [...byContest.values()].sort((a, b) => a.contestNumber - b.contestNumber);
+        const last = history.length ? history[history.length - 1] : null;
+        const sync = await getSyncStatus(lottery);
+        if (cancelled) return;
         const notices = historyFreshnessNotices({
           lottery,
           lastContest: last?.contestNumber ?? null,
           lastDate: last?.date ?? null,
-          reachable: lastContest > HISTORY_SEED_META[lottery].lastContest ? true : null,
+          confirmation: sourceConfirmation(last?.contestNumber ?? null, sync ?? null, Date.now()),
           manualCache: false,
           today: new Date().toLocaleDateString('en-CA'),
         });
+        const range = last ? `Histórico até o concurso ${last.contestNumber} (${formatIsoDate(last.date)}).` : null;
         setHistoryHint(
-          notices.some((notice) => notice.kind === 'seed-only' || notice.kind === 'stale')
-            ? `Histórico até o concurso ${lastContest}${last?.date ? ` (${last.date})` : ''}. A extensão só consulta a fonte principal; se o seed não avançou, a sugestão usa o que está salvo.`
-            : last
-              ? `Histórico até o concurso ${last.contestNumber} (${last.date}).`
-              : null,
+          range && notices.length > 0
+            ? `${range} Não foi possível confirmar se há concurso mais novo. Os jogos usam o que está salvo.`
+            : range,
         );
-
-        // Cache defasado (chegou concurso novo desde a análise) é recalculado.
-        const cached = await getPerformances(lottery);
-        if (cancelled) return;
-        if (cached && (cached.lastContest ?? 0) >= lastContest) {
-          setPerformances(cached.performances);
-          setTrevoPerformances(cached.trevoPerformances);
-          setStatus('ready');
-          return;
-        }
-
-        const computed = analyzeBacktest(draws, lottery, DEFAULT_SIMULATIONS_PER_NUMBER);
-        const computedTrevos = analyzeTrevoBacktest(draws, lottery, DEFAULT_SIMULATIONS_PER_NUMBER);
-        if (cancelled) return;
-
-        setPerformances(computed);
-        setTrevoPerformances(computedTrevos);
-        void savePerformances(lottery, computed, computedTrevos, lastContest);
+        setDraws(history);
         setStatus('ready');
       } catch (err) {
         if (cancelled) return;
@@ -140,15 +120,14 @@ export default function PopupContent() {
     // Adia pro próximo tick só pra "Gerando…" pintar antes do cálculo síncrono.
     setTimeout(() => {
       try {
-        const result = generateGames(lottery, batchCount, performances, { trevoPerformances });
-        setBatch(result);
+        setSuggestion(suggestCoveredBatch(lottery, batchCount, draws));
         setStatus('ready');
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Não foi possível gerar os jogos.');
         setStatus('error');
       }
     }, 0);
-  }, [lottery, batchCount, performances, trevoPerformances]);
+  }, [lottery, batchCount, draws]);
 
   async function handleCopy(index: number, text: string): Promise<void> {
     try {
@@ -160,6 +139,7 @@ export default function PopupContent() {
     }
   }
 
+  const batch = suggestion?.batch ?? null;
   const busy = status === 'loading' || status === 'generating';
 
   return (
@@ -202,16 +182,11 @@ export default function PopupContent() {
         />
 
         <button type="button" className="primary" onClick={handleGenerate} disabled={busy} aria-busy={busy}>
-          {status === 'loading' ? 'Analisando histórico…' : status === 'generating' ? 'Gerando…' : 'Gerar jogos'}
+          {status === 'loading' ? 'Carregando histórico…' : status === 'generating' ? 'Gerando…' : 'Gerar jogos'}
         </button>
-        {performances.length > 0 && batchCount > maxDistinctGames(lottery, new Set(performances.map((p) => p.number)).size) && (
-          <p className="hint" data-testid="extension-batch-limited">
-            Com {new Set(performances.map((p) => p.number)).size} dezenas, cabem até {maxDistinctGames(lottery, new Set(performances.map((p) => p.number)).size)} jogo(s) sem repetir dezenas.
-          </p>
-        )}
       </div>
 
-      {batch && (
+      {suggestion && batch && (
         <>
           <p className="hint" data-testid="extension-no-claim">
             Lote por cobertura; sem alegação preditiva. O texto copiado inclui este aviso.
@@ -226,7 +201,7 @@ export default function PopupContent() {
             <li key={index} className="game-card">
               <div className="game-card__header">
                 <span>Jogo {String(index + 1).padStart(2, '0')}</span>
-                <button type="button" onClick={() => void handleCopy(index, copyText(lottery, game, batch.games, batchCount, batch.games.length))}>
+                <button type="button" onClick={() => void handleCopy(index, copyText(lottery, game, suggestion, batchCount))}>
                   {copiedIndex === index ? 'Copiado!' : 'Copiar'}
                 </button>
               </div>

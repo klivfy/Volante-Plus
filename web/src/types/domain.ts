@@ -90,6 +90,8 @@ export interface GameBatch {
  */
 export interface BacktestReport {
   trainingDraws: number;
+  /** Último concurso da janela de treino; `null` sem treino. */
+  lastTrainingContest: number | null;
   validationDraws: number;
   totalGames: number;
   totalBets: number;
@@ -99,6 +101,8 @@ export interface BacktestReport {
     stdDeviation: number;
   };
   expectedMeanHits: number;
+  /** Faixa em que a média do acaso cai em 95% das vezes, com estes concursos e jogos. */
+  chanceRange: { low: number; high: number };
   prizeRate: number;
   prizeCount: number;
   prizedContests: number;

@@ -76,7 +76,7 @@ describe('syncNow', () => {
     expect(Number((await db.config.get('lastSyncAt'))?.value)).toBeCloseTo(Date.now(), -2);
     const summary = await getHistorySummary(Lottery.MEGA_SENA);
     expect(summary.latestKnown).toBe(MEGA_LAST);
-    expect(summary.upToDate).toBe(true);
+    expect(summary.confirmation).toBe('up-to-date');
     expect(summary.complete).toBe(true);
   });
 
@@ -87,7 +87,7 @@ describe('syncNow', () => {
 
     expect(reports.every((r) => r.reachable === false)).toBe(true);
     expect((await getDraws(Lottery.MEGA_SENA)).length).toBe(MEGA_LAST);
-    expect((await getHistorySummary(Lottery.MEGA_SENA)).reachable).toBe(false);
+    expect((await getHistorySummary(Lottery.MEGA_SENA)).confirmation).toBe('offline');
   });
 
   it('preenche lacunas ANTIGAS, não só concursos novos', async () => {

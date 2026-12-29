@@ -29,8 +29,9 @@ import { pageLottery, useLotteryTheme } from '@/context/LotteryThemeContext';
 import { trackLotterySelection } from '@/services/analytics';
 import { reportDbError } from '@/services/errorReporter';
 import { getDrawsAfter, getDrawsUpTo, savePerformances } from '@/services/db';
+import { BACKTEST_REPORT_SEED } from '@/engine/backtestEngine';
 import { cutoffBounds, todayUtcIso, validateCutoffDate } from '@/engine/backtestCutoff';
-import { Lottery, MIN_GAMES, TrevoStrategy } from '@/types/domain';
+import { BacktestReport, Lottery, MIN_GAMES, TrevoStrategy } from '@/types/domain';
 import { formatIsoDate } from '@/lib/formatDate';
 import ScrollTableContainer from '@/components/ScrollTableContainer';
 
@@ -69,6 +70,12 @@ function formatHitDistribution(distribution: Record<number, number>): string {
     .sort((a, b) => a[0] - b[0])
     .map(([hits, count]) => `${hits}×${count}`)
     .join(' · ');
+}
+
+function rangePosition({ stats, chanceRange }: BacktestReport): 'inside' | 'above' | 'below' {
+  if (stats.mean > chanceRange.high) return 'above';
+  if (stats.mean < chanceRange.low) return 'below';
+  return 'inside';
 }
 
 export default function BacktestingPage() {
@@ -167,6 +174,7 @@ export default function BacktestingPage() {
         trainingDraws: training,
         validationDraws: validation,
         gamesPerContest,
+        seed: BACKTEST_REPORT_SEED,
         trevoStrategy: lottery === Lottery.MAIS_MILIONARIA ? trevoStrategy : undefined,
       });
     } catch (error) {
@@ -184,6 +192,7 @@ export default function BacktestingPage() {
       await savePerformances(lottery, report.performances, report.trevoPerformances, {
         source: 'manual',
         force: true,
+        lastContest: report.lastTrainingContest ?? undefined,
       });
     } catch (error) {
       // Sem isto, uma falha do IndexedDB virava unhandled rejection SEM
@@ -289,6 +298,12 @@ export default function BacktestingPage() {
                 {t('backtesting.conclusion', {
                   mean: decimalFormatter.format(report.stats.mean),
                   expected: decimalFormatter.format(report.expectedMeanHits),
+                })}
+              </Typography>
+              <Typography variant="body1" sx={{ mt: 0.5 }} data-testid="backtest-chance-range">
+                {t(`backtesting.range.${rangePosition(report)}`, {
+                  low: decimalFormatter.format(report.chanceRange.low),
+                  high: decimalFormatter.format(report.chanceRange.high),
                 })}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
@@ -405,7 +420,7 @@ export default function BacktestingPage() {
               {t('coverage.validationNote')}
             </Typography>
 
-            <Button variant="outlined" size="large" onClick={handleUseForGeneration}>
+            <Button variant="outlined" size="large" disabled={running} onClick={handleUseForGeneration}>
               {t('backtesting.useForGeneration')}
             </Button>
           </>

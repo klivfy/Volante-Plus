@@ -1,5 +1,5 @@
 import browser from 'webextension-polyfill';
-import { Draw, Lottery, NumberPerformance } from '../../web/src/types/domain';
+import { Draw, Lottery } from '../../web/src/types/domain';
 
 /**
  * Camada de persistência da extensão via `chrome.storage.local` (acessada
@@ -14,17 +14,16 @@ import { Draw, Lottery, NumberPerformance } from '../../web/src/types/domain';
  * eventos — exatamente o caso de uso que a API foi desenhada para cobrir.
  */
 
-export interface StoredPerformance {
-  performances: NumberPerformance[];
-  trevoPerformances: NumberPerformance[];
-  updatedAt: string;
-  /** Último concurso usado na análise; cache com concurso menor que o histórico está defasado. */
-  lastContest?: number;
+/** Última consulta à fonte, por modalidade: diz se o histórico salvo está mesmo em dia. */
+export interface StoredSyncStatus {
+  latestKnown: number | null;
+  checkedAt: number;
+  reachable: boolean;
 }
 
 interface StorageShape {
   draws?: Partial<Record<Lottery, Draw[]>>;
-  performances?: Partial<Record<Lottery, StoredPerformance>>;
+  syncStatus?: Partial<Record<Lottery, StoredSyncStatus>>;
   lastSyncAt?: number;
 }
 
@@ -60,24 +59,16 @@ export async function saveDraws(lottery: Lottery, newDraws: Draw[]): Promise<num
   return added;
 }
 
-/** Desempenho cacheado da loteria, ou `undefined` se nunca foi calculado. */
-export async function getPerformances(lottery: Lottery): Promise<StoredPerformance | undefined> {
-  const performances = await readStorage('performances');
-  return performances?.[lottery];
+export async function getSyncStatus(lottery: Lottery): Promise<StoredSyncStatus | undefined> {
+  return (await readStorage('syncStatus'))?.[lottery];
 }
 
-export async function savePerformances(
-  lottery: Lottery,
-  performances: NumberPerformance[],
-  trevoPerformances: NumberPerformance[],
-  lastContest?: number,
-): Promise<void> {
-  const existing = await readStorage('performances');
+/** Sem rede (`latestKnown` nulo), mantém o último concurso conhecido em vez de apagá-lo. */
+export async function saveSyncStatus(lottery: Lottery, status: StoredSyncStatus): Promise<void> {
+  const existing = await readStorage('syncStatus');
+  const latestKnown = status.latestKnown ?? existing?.[lottery]?.latestKnown ?? null;
   await browser.storage.local.set({
-    performances: {
-      ...existing,
-      [lottery]: { performances, trevoPerformances, updatedAt: new Date().toISOString(), lastContest },
-    },
+    syncStatus: { ...existing, [lottery]: { ...status, latestKnown } },
   });
 }
 

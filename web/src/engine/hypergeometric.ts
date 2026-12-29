@@ -155,6 +155,30 @@ export function expectedPrizes(
   return result;
 }
 
+/**
+ * Faixa de 95% da média de acertos por jogo que o acaso produz em `contests`
+ * concursos, com `games` jogos sem dezena repetida em cada um.
+ *
+ * Os jogos de um concurso são disjuntos, então o lote é uma única amostra
+ * hipergeométrica de `games * numbersPerBet` dezenas: a variância exata já
+ * desconta a correlação negativa entre eles. Entre concursos, há independência.
+ */
+export function chanceMeanRange(
+  lottery: Lottery,
+  games: number,
+  contests: number,
+): { low: number; high: number } {
+  const { numberUniverse: N, numbersDrawn: K, numbersPerBet } = lotteryRules(lottery);
+  const n = games * numbersPerBet;
+  if (!Number.isInteger(games) || games < 1 || n > N || !Number.isInteger(contests) || contests < 1) {
+    throw new RangeError(`Lote ou janela inválidos (games=${games}, contests=${contests})`);
+  }
+  const mean = hypergeometricMean(N, K, numbersPerBet);
+  const variance = (n * K * (N - K) * (N - n)) / (N * N * (N - 1));
+  const margin = (1.96 * Math.sqrt(variance / contests)) / games;
+  return { low: Math.max(0, mean - margin), high: mean + margin };
+}
+
 /** Acertos esperados de dezenas numa aposta simples — o baseline do acaso. */
 export function expectedNumberHits(lottery: Lottery): number {
   const rules = lotteryRules(lottery);

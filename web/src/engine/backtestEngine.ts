@@ -12,7 +12,7 @@ import {
   analyzeTrevoBacktest,
 } from './backtestAnalyzer';
 import { generateGames, GenerationStrategy } from './gameGenerator';
-import { expectedNumberHits } from './hypergeometric';
+import { chanceMeanRange, expectedNumberHits } from './hypergeometric';
 import { classifyHits, hasTrevos } from './prizeRules';
 import { createSeededRandom, defaultRandom, RandomSource } from './random';
 import { validateCoverageHistory } from './suggestionModel';
@@ -61,7 +61,17 @@ export interface BacktestOptions {
   generationStrategy?: GenerationStrategy;
 }
 
-/** Estratégia de produção medida pelo backtest da tela principal. */
+/**
+ * Semente do relatório exibido na tela: os mesmos concursos e opções dão sempre
+ * o mesmo resultado. Registrada antes de olhar os números; não a troque para
+ * obter um resultado melhor.
+ */
+export const BACKTEST_REPORT_SEED = 20261229;
+
+/**
+ * Estratégia medida pela tela de Backtesting: a que "Usar estes dados" liga.
+ * O gerador padrão da tela inicial é outro (`suggestCoveredBatch`, pesos iguais).
+ */
 export const PRODUCTION_GENERATION_STRATEGY: GenerationStrategy = 'BACKTEST_TIERS';
 
 interface Statistics {
@@ -217,11 +227,15 @@ export function runBacktest(
 
   return {
     trainingDraws: trainingDraws.length,
+    lastTrainingContest: trainingDraws.at(-1)?.contestNumber ?? null,
     validationDraws: validationDraws.length,
     totalGames: simulation.hitsPerGame.length,
     totalBets: simulation.totalBets,
     stats: statisticsOf(simulation.meanHitsPerContest),
     expectedMeanHits: expectedNumberHits(lottery),
+    chanceRange: chanceMeanRange(
+      lottery, simulation.hitsPerGame.length / validationDraws.length, validationDraws.length,
+    ),
     prizeRate: simulation.totalBets === 0 ? 0 : simulation.prizeCount / simulation.totalBets,
     prizeCount: simulation.prizeCount,
     prizedContests: simulation.prizedContests,

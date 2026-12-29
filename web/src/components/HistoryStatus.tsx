@@ -2,17 +2,22 @@
 
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import { useHistorySummary } from '@/hooks/useHistorySummary';
 import { historyFreshnessNotices } from '@/engine/historyFreshness';
-import { formatIsoDate } from '@/lib/formatDate';
+import { formatDateTime, formatIsoDate } from '@/lib/formatDate';
 import { Lottery } from '@/types/domain';
 
 export interface HistoryStatusProps {
   lottery: Lottery;
   manualCache?: boolean;
   manualLastContest?: number;
+  /** Validade dos dados do backtesting (ISO). */
+  manualExpiresAt?: string;
+  /** Volta ao gerador padrão antes de a validade acabar. */
+  onClearManual?: () => void;
 }
 
 /**
@@ -25,6 +30,8 @@ export default function HistoryStatus({
   lottery,
   manualCache = false,
   manualLastContest,
+  manualExpiresAt,
+  onClearManual,
 }: HistoryStatusProps) {
   const { t } = useTranslation();
   const summary = useHistorySummary(lottery);
@@ -36,9 +43,8 @@ export default function HistoryStatus({
     lottery,
     lastContest: summary.lastContest,
     lastDate: summary.lastDate,
-    reachable: summary.reachable,
+    confirmation: summary.confirmation,
     manualCache,
-    manualLastContest,
     today,
   });
 
@@ -54,13 +60,13 @@ export default function HistoryStatus({
       <Alert severity="warning">
         {t('history.gaps', { ...range, count: summary.missing.length })}
       </Alert>
-    ) : summary.reachable === false ? (
+    ) : summary.confirmation === 'offline' ? (
       <Typography variant="caption" color="text.secondary" component="p">
         {t('history.offline', range)}
       </Typography>
     ) : (
       <Typography variant="caption" color="text.secondary" component="p">
-        {summary.upToDate ? t('history.upToDate', range) : t('history.checking', range)}
+        {summary.confirmation === 'up-to-date' ? t('history.upToDate', range) : t('history.checking', range)}
       </Typography>
     );
 
@@ -73,10 +79,23 @@ export default function HistoryStatus({
           severity={notice.kind === 'manual-cache' ? 'info' : 'warning'}
           data-testid={`history-${notice.kind}`}
         >
-          {t(notice.messageKey, {
-            ...range,
-            cacheContest: manualLastContest ?? '—',
-          })}
+          {notice.kind === 'manual-cache' ? (
+            <>
+              {manualLastContest === undefined
+                ? t('history.manualCacheUnknown')
+                : t('history.manualCache', { contest: manualLastContest })}{' '}
+              {manualExpiresAt && t('history.manualExpires', { date: formatDateTime(manualExpiresAt) })}
+              {onClearManual && (
+                <Box sx={{ mt: 1 }}>
+                  <Button color="inherit" variant="outlined" onClick={onClearManual} sx={{ minHeight: 44 }}>
+                    {t('history.manualClear')}
+                  </Button>
+                </Box>
+              )}
+            </>
+          ) : (
+            t(notice.messageKey, range)
+          )}
         </Alert>
       ))}
     </>

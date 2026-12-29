@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HISTORY_SEED_META } from '../../data/history';
-import { historyFreshnessNotices } from '../historyFreshness';
+import { historyFreshnessNotices, SOURCE_CHECK_TTL_MS, sourceConfirmation } from '../historyFreshness';
 import { Lottery } from '../../types/domain';
 
 describe('historyFreshnessNotices', () => {
@@ -11,7 +11,7 @@ describe('historyFreshnessNotices', () => {
       lottery: Lottery.MEGA_SENA,
       lastContest: seed.lastContest,
       lastDate: seed.lastDate,
-      reachable: false,
+      confirmation: 'offline',
       manualCache: false,
       today: '2026-12-19',
     });
@@ -23,7 +23,7 @@ describe('historyFreshnessNotices', () => {
       lottery: Lottery.MEGA_SENA,
       lastContest: seed.lastContest,
       lastDate: seed.lastDate,
-      reachable: null,
+      confirmation: 'checking',
       manualCache: false,
       today: seed.lastDate,
     });
@@ -35,7 +35,7 @@ describe('historyFreshnessNotices', () => {
       lottery: Lottery.MEGA_SENA,
       lastContest: seed.lastContest + 5,
       lastDate: '2026-11-01',
-      reachable: true,
+      confirmation: 'behind',
       manualCache: false,
       today: '2026-12-19',
     });
@@ -47,9 +47,8 @@ describe('historyFreshnessNotices', () => {
       lottery: Lottery.MEGA_SENA,
       lastContest: seed.lastContest + 20,
       lastDate: '2026-12-18',
-      reachable: true,
+      confirmation: 'up-to-date',
       manualCache: true,
-      manualLastContest: seed.lastContest + 10,
       today: '2026-12-19',
     });
     expect(notices.map((n) => n.kind)).toEqual(['manual-cache']);
@@ -60,10 +59,44 @@ describe('historyFreshnessNotices', () => {
       lottery: Lottery.MEGA_SENA,
       lastContest: seed.lastContest + 8,
       lastDate: '2026-12-17',
-      reachable: true,
+      confirmation: 'up-to-date',
       manualCache: false,
       today: '2026-12-19',
     });
     expect(notices).toEqual([]);
+  });
+
+  it.each([
+    ['up-to-date', []],
+    ['checking', []],
+    ['behind', ['stale']],
+    ['offline', ['stale']],
+  ] as const)('na semana da Virada, com 13 dias sem sorteio e fonte %s', (confirmation, expected) => {
+    const notices = historyFreshnessNotices({
+      lottery: Lottery.MEGA_SENA,
+      lastContest: seed.lastContest + 1,
+      lastDate: '2026-12-16',
+      confirmation,
+      manualCache: false,
+      today: '2026-12-29',
+    });
+    expect(notices.map((n) => n.kind)).toEqual(expected);
+  });
+});
+
+describe('sourceConfirmation', () => {
+  const now = Date.parse('2026-12-29T12:00:00Z');
+  const check = { latestKnown: 3099, checkedAt: now, reachable: true };
+
+  it('só confirma "em dia" com resposta recente da fonte', () => {
+    expect(sourceConfirmation(3099, check, now)).toBe('up-to-date');
+    expect(sourceConfirmation(3098, check, now)).toBe('behind');
+    expect(sourceConfirmation(3099, { ...check, checkedAt: now - SOURCE_CHECK_TTL_MS - 1 }, now)).toBe('checking');
+    expect(sourceConfirmation(3099, null, now)).toBe('checking');
+    expect(sourceConfirmation(3099, { ...check, reachable: false }, now)).toBe('offline');
+  });
+
+  it('não confirma quando a fonte não informou o último concurso', () => {
+    expect(sourceConfirmation(3099, { ...check, latestKnown: null }, now)).toBe('behind');
   });
 });

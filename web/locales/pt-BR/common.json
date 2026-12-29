@@ -34,7 +34,7 @@
     "batchLimited_other": "Com {{available}} dezenas analisadas, é possível gerar até {{count}} jogos sem repetição de dezenas.",
     "batchTruncated": "Pedido de {{requested}} jogos; o lote saiu com {{delivered}} porque cada jogo usa dezenas distintas e não havia espaço para todos.",
     "strategyNote": "O motor escolhe lotes de mesmo custo pela cobertura (chance de ao menos um prêmio). Entre lotes com a mesma cobertura, prefere as dezenas menos apostadas, para dividir menos um eventual prêmio. Isso não aumenta a chance de acertar o sorteio em relação ao acaso.",
-    "dataSourceManual": "Os dados do seu backtesting manual orientam a escolha das dezenas por 24 h — sem alegação de vantagem preditiva.",
+    "dataSourceManual": "Os dados do seu backtesting orientam a escolha das dezenas. Isso não aumenta a chance de acertar.",
     "dataSourceAuto": "O histórico não influencia as dezenas: os pesos históricos só entram se a evidência em concursos novos, conferidos com a Caixa, atingir o critério registrado.",
     "modeAvulsos": "Jogos avulsos",
     "modeFechamento": "Fechamento",
@@ -55,14 +55,14 @@
     "validationComparisonValue": "Histórico {{historical}} · uniforme {{uniform}}",
     "validationEvidence": "Evidência pareada e ganho logarítmico médio",
     "validationEvidenceValue": "p = {{p}} · ganho {{gain}}",
-    "validationNote": "Os dois métodos usam o mesmo número de apostas. Um ganho logarítmico positivo favorece o modelo histórico ao pontuar os resultados completos. A análise desta janela é exploratória e não liga os pesos históricos no gerador.",
+    "validationNote": "Os dois métodos usam o mesmo número de apostas. Um ganho logarítmico positivo favorece o modelo histórico ao pontuar os resultados completos. A análise desta janela é exploratória e não muda o gerador padrão. Os dados deste backtest só entram nos seus jogos se você usar o botão abaixo, e valem por 24 horas.",
     "details": "Entenda a conta"
   },
   "backtesting": {
     "title": "Backtesting",
-    "subtitle": "Mede o gerador de produção na janela de treino e valida contra os concursos posteriores à data de corte. Isso não prevê o próximo sorteio.",
+    "subtitle": "Escolhe dezenas pelo desempenho até a data de corte e confere os jogos nos concursos seguintes. O gerador padrão da tela inicial não usa esses dados. Isso não prevê o próximo sorteio.",
     "generationStrategy": "Gerador medido",
-    "generationStrategyProduction": "Gerador do app: faixas de desempenho, com desempate por popularidade",
+    "generationStrategyProduction": "Com os dados deste backtest: faixas de desempenho, com desempate por popularidade",
     "generationStrategyFrequency": "Laboratório: só frequência, sem desempate",
     "cutoffDate": "Data de corte",
     "cutoffHelper": "Concursos até esta data ficam na janela de treino; o restante valida. Limites: de {{min}} (primeiro sorteio da modalidade) até {{max}} (hoje).",
@@ -91,11 +91,16 @@
     "prizeRateValue": "{{rate}} ({{count}} apostas premiadas)",
     "prizedContests": "Concursos com algum prêmio",
     "prizedContestsValue": "{{count}} de {{total}} ({{rate}})",
-    "footnote": "Dado o tamanho da amostra, a diferença costuma caber dentro do ruído estatístico do acaso. A seta na tabela marca só a direção.",
-    "useForGeneration": "Usar estes dados para gerar jogos",
+    "footnote": "Os mesmos concursos e opções dão sempre o mesmo resultado. A seta na tabela marca só a direção.",
+    "range": {
+      "inside": "O resultado está dentro da faixa do acaso: com esta quantidade de concursos, o acaso fica entre {{low}} e {{high}} em 95% das vezes.",
+      "above": "O resultado ficou acima da faixa do acaso, de {{low}} a {{high}}. O acaso também sai dela em 5% das vezes, então um teste isolado não prova vantagem.",
+      "below": "O resultado ficou abaixo da faixa do acaso, de {{low}} a {{high}}. O acaso também sai dela em 5% das vezes, então um teste isolado não prova desvantagem."
+    },
+    "useForGeneration": "Usar estes dados por 24 horas",
     "useForGenerationError": "Não foi possível gravar o desempenho deste backtest para a geração — o armazenamento local recusou a gravação. Tente novamente; se persistir, os jogos usarão a análise automática do histórico completo.",
     "resultTitle": "Resultado",
-    "conclusion": "O gerador acertou em média {{mean}} dezenas por jogo. Ao acaso, o esperado é {{expected}}."
+    "conclusion": "Com estes dados, o gerador acertou em média {{mean}} dezenas por jogo. Ao acaso, o esperado é {{expected}}."
   },
   "notifications": {
     "enable": "Ativar notificações",
@@ -387,7 +392,12 @@
     "gaps_other": "Histórico com {{count}} concursos faltando entre o {{first}} e o {{last}}. A sincronização vai completar quando houver conexão.",
     "seedOnly": "A análise está usando o histórico embutido até o concurso {{last}} ({{date}}). Sem sincronização bem-sucedida, concursos posteriores não entram na sugestão.",
     "stale": "O último concurso salvo é o {{last}} ({{date}}). A sugestão usa só o que está no aparelho; confira se a sincronização alcançou o concurso mais recente.",
-    "manualCache": "O cache do backtesting manual prevalece sobre a análise automática (último concurso do cache: {{cacheContest}}). Ele expira em 24 h."
+    "manualCache": "Os jogos usam os dados do seu backtesting, com concursos até o {{contest}}.",
+    "manualCacheUnknown": "Os jogos usam os dados do seu backtesting.",
+    "manualExpires": "Valem até {{date}}.",
+    "manualClear": "Voltar ao gerador padrão",
+    "manualCleared": "Gerador padrão ativado.",
+    "manualClearError": "Não foi possível voltar ao gerador padrão. Tente novamente."
   },
   "consent": {
     "bannerLabel": "Aviso de privacidade e consentimento",
