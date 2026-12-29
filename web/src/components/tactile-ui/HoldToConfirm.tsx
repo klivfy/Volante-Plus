@@ -106,7 +106,7 @@ export default function HoldToConfirm({
         <span ref={fillRef} className="tactile-hold-fill" />
         <span className="tactile-hold-label">{done ? confirmLabel : label}</span>
       </button>
-      <p aria-live="polite" className="tactile-muted" style={{ margin: '8px 0 0', color: 'var(--tactile-muted)' }}>
+      <p aria-live="polite" style={{ margin: '8px 0 0', color: 'var(--mui-palette-text-secondary)' }}>
         {status}
       </p>
     </div>

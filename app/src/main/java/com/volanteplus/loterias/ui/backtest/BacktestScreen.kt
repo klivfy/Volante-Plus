@@ -73,9 +73,12 @@ import kotlin.math.roundToInt
 fun BacktestScreen(
     viewModel: BacktestViewModel = viewModel(factory = BacktestViewModel.Factory),
     onNavigateToVolante: () -> Unit = {},
+    onLotteryChange: (Lottery) -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(state.lottery) { onLotteryChange(state.lottery) }
 
     LaunchedEffect(state.message) {
         state.message?.let {

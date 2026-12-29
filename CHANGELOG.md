@@ -4,6 +4,19 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 
 ## [Unreleased]
 
+### Removido (limpeza)
+
+- Web: componentes `tactile-ui` que nenhuma tela usava, com os estilos e funções que só eles usavam.
+
+### Adicionado (design)
+
+- `DESIGN.md` com as regras de cor, movimento e componentes.
+
+### Mudado (Android)
+
+- A cor do app segue a loteria: verde na Mega-Sena, azul na +Milionária e roxo na Quina, com fundos
+  cinzas, como na web. Compilado no CI, não aberto em aparelho.
+
 ### Mudado (leitura das telas)
 
 - Web: o resultado do Backtesting mostra a conclusão e três números; o restante abre em "Ver detalhes".

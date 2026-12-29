@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.volanteplus.loterias.domain.model.Lottery
 import com.volanteplus.loterias.ui.backtest.BacktestScreen
 import com.volanteplus.loterias.ui.theme.VolantePlusTheme
 import com.volanteplus.loterias.ui.volante.VolanteScreen
@@ -31,8 +32,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            VolantePlusTheme {
-                MainScaffold()
+            // Cada tela avisa a loteria escolhida nela; o tema inteiro a segue.
+            var lottery by rememberSaveable { mutableStateOf(Lottery.MEGA_SENA) }
+            VolantePlusTheme(lottery = lottery) {
+                MainScaffold(onLotteryChange = { lottery = it })
             }
         }
     }
@@ -44,7 +47,7 @@ private enum class Destination(val label: String, val icon: ImageVector) {
 }
 
 @Composable
-private fun MainScaffold() {
+private fun MainScaffold(onLotteryChange: (Lottery) -> Unit) {
     var destination by rememberSaveable { mutableStateOf(Destination.VOLANTE) }
 
     Scaffold(
@@ -63,9 +66,10 @@ private fun MainScaffold() {
     ) { padding ->
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
             when (destination) {
-                Destination.VOLANTE -> VolanteScreen()
+                Destination.VOLANTE -> VolanteScreen(onLotteryChange = onLotteryChange)
                 Destination.BACKTEST -> BacktestScreen(
                     onNavigateToVolante = { destination = Destination.VOLANTE },
+                    onLotteryChange = onLotteryChange,
                 )
             }
         }

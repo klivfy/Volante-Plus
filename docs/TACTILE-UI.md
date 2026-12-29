@@ -1,7 +1,9 @@
 # Interface tátil
 
 As microinterações do Volante+ usam a biblioteca `web/src/components/tactile-ui`
-nas telas do produto. Não há rota separada de laboratório.
+nas telas do produto. A pasta guarda só o que está em uso: `ElasticSwitch`,
+`HoldToConfirm`, `MorphActionButton` e `AppToast`. Não há rota separada de
+laboratório.
 
 ## Onde entra
 
