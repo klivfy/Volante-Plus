@@ -263,3 +263,6 @@ export function suggestCoveredBatch(
     },
   };
 }
+
+/** Medida de cobertura que acompanha um lote de jogos avulsos. */
+export type BatchCoverage = ReturnType<typeof suggestCoveredBatch>['coverage'];

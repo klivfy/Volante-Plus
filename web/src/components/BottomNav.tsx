@@ -20,7 +20,10 @@ const DESTINATIONS = [
 ] as const;
 
 /** Telas abertas a partir de um destino da barra, que continua marcado nelas. */
-const PARENT: Readonly<Record<string, string>> = { '/placar': '/analise-avancada' };
+const PARENT: Readonly<Record<string, string>> = {
+  '/placar': '/analise-avancada',
+  '/meus-jogos': '/',
+};
 
 export default function BottomNav() {
   const { t } = useTranslation();

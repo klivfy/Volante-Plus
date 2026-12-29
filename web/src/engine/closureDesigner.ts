@@ -309,6 +309,27 @@ export function closureCost(gamesCount: number, lottery: Lottery): number {
   return gamesCount * lotteryRules(lottery).betPriceBrl;
 }
 
+/** Total do lote ao preço de referência: uma aposta por jogo, ou por dupla de trevos. */
+export function batchCost(batch: GameBatch): number {
+  const bets = batch.games.reduce((sum, game) => sum + (game.trevoDuplas?.length || 1), 0);
+  return closureCost(bets, batch.lottery);
+}
+
+/**
+ * Quantos jogos `generateClosure` vai entregar para estas dezenas, sem gerar o
+ * lote. Projeta o mesmo desenho, que é determinístico: a prévia e o fechamento
+ * gerado têm sempre a mesma quantidade.
+ */
+export function closureGamesCount(
+  lottery: Lottery,
+  pool: readonly number[],
+  guarantee: number,
+): number {
+  return designClosure(pool, lotteryRules(lottery).numbersPerBet, guarantee, (numbers) =>
+    popularityScore(lottery, numbers),
+  ).games.length;
+}
+
 export interface ClosureOptions {
   random?: RandomSource;
   maxGames?: number;

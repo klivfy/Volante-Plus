@@ -18,7 +18,7 @@
  * `fake-indexeddb` (mesmo padrão de `db.test.ts`, importado lá) e stubs de
  * Storage — nada de `fake-indexeddb` no bundle de produção.
  */
-import { db, ConfigRecord, PerformanceRecord } from './db';
+import { db, ConfigRecord, PerformanceRecord, StoredBatch } from './db';
 import { Draw, Lottery } from '../types/domain';
 import { readConsent, ConsentState } from './consent';
 
@@ -33,6 +33,8 @@ export interface LocalDataSummary {
   draws: Record<Lottery, number>;
   /** Registros de desempenho em cache (backtest manual/análise automática). */
   performances: number;
+  /** Lotes de jogos: os guardados e o último gerado em cada modalidade. */
+  batches: number;
   /** Registros de configuração/sincronização. */
   config: number;
   /** Chaves presentes no localStorage (consentimento, splash, etc.). */
@@ -92,6 +94,7 @@ export async function describeLocalData(storages: LocalDataStorages = {}): Promi
   return {
     draws,
     performances: await db.performances.count(),
+    batches: (await db.savedBatches.count()) + (await db.currentBatches.count()),
     config: await db.config.count(),
     localStorageKeys: storageKeys(localStorage),
     sessionStorageKeys: storageKeys(sessionStorage),
@@ -112,6 +115,8 @@ export interface LocalDataExport {
     draws: Draw[];
     performances: PerformanceRecord[];
     config: ConfigRecord[];
+    savedBatches: StoredBatch[];
+    currentBatches: StoredBatch[];
   };
 }
 
@@ -149,6 +154,8 @@ export async function buildLocalDataExport(storages: LocalDataStorages = {}): Pr
       draws: await db.draws.toArray(),
       performances: await db.performances.toArray(),
       config: await db.config.toArray(),
+      savedBatches: await db.savedBatches.toArray(),
+      currentBatches: await db.currentBatches.toArray(),
     },
   };
 }

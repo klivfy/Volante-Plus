@@ -17,6 +17,9 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 - Trocar de modalidade não remonta mais um tema já montado nem redesenha quem só lê o contexto do tema.
 
 ### Added
+- **Meus jogos (web)**: a tela `/meus-jogos`, aberta pela tela inicial, guarda os lotes que a pessoa escolher, com data, concurso em aberto e custo. Dá para copiar ou excluir cada lote, e desfazer a exclusão. Tudo fica no aparelho e entra na exportação e na eliminação dos dados locais.
+- **Copiar o lote inteiro (web)**: um botão copia todos os jogos em um texto só, com a ressalva uma única vez.
+- **Custo do fechamento antes de gerar (web)**: ao marcar as dezenas, a tela mostra quantos jogos o fechamento terá e quanto custa. Se passar do limite de 8 jogos, avisa antes.
 - **Volante+ no Chrome em modo desenvolvedor** (`chrome-app/`): o app web completo como extensão que abre em janela própria, sem servidor.
 - **Jogos menos disputados (web, Android e Windows)**: na Mega-Sena e na Quina, o gerador prefere as dezenas menos apostadas no Brasil, medidas nos ganhadores de cada concurso (`docs/estudos/popularidade-brasil/`). Quem acerta divide o prêmio com menos gente. A chance de acertar é a mesma. A +Milionária ainda não foi medida e segue com a aproximação anterior.
 - **Mega da Virada (web)**: painel com o prêmio médio de quem acertar, já dividido entre os ganhadores, ao lado da perda esperada por aposta.
@@ -31,6 +34,8 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 - **Gerador medido no Backtesting (web)**: a tela o chamava de gerador do app. O texto agora diz que ele usa os dados do backtest e que o gerador padrão não usa.
 - **Alerta de histórico parado (web e extensão)**: aparecia junto de "Em dia" quando a loteria ficava mais de 10 dias sem sorteio, como na semana da Virada. "Em dia" passa a exigir uma consulta à fonte nas últimas 24 horas.
 - **Dados do Backtesting nos jogos (web)**: o botão informa a validade de 24 horas. A tela inicial mostra até qual concurso os dados vão, quando vencem e um botão para voltar ao gerador padrão.
+- **Lote perdido ao navegar (web)**: os jogos gerados sumiam ao trocar de tela, recarregar ou mudar a quantidade. Agora ficam até a próxima geração, que pode ser desfeita. Depois do sorteio do concurso, a tela deixa de estimar o prêmio desse lote.
+- **Lista longa do fechamento (web)**: abre com 10 jogos e o botão "Mostrar todos".
 - **Chaves de consentimento (web)**: apareciam encolhidas no celular, com a bolinha fora do trilho e pouco contraste quando desligadas.
 - **Aviso falso de sincronização (web)**: na primeira abertura, a tela dizia "Sem sincronização bem-sucedida" por até 60 segundos, antes de a consulta terminar.
 - **Texto a 200% e tela deitada (web)**: o seletor de modalidade e a barra inferior deixam de cortar os rótulos, e o app instalado passa a girar com o aparelho.

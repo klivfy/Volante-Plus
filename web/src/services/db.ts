@@ -1,7 +1,8 @@
 import Dexie, { Table } from 'dexie';
 import { MIN_CUTOFF_DATES } from '../engine/backtestEngine';
 import { historySeedVersion, loadHistorySeed } from '../data/history';
-import { Draw, Lottery, NumberPerformance } from '../types/domain';
+import type { BatchCoverage } from '../engine/suggestionModel';
+import { Draw, GameBatch, Lottery, NumberPerformance } from '../types/domain';
 
 /** Origem do desempenho cacheado — usada para priorizar backtest manual sobre análise automática. */
 export type PerformanceSource = 'manual' | 'auto';
@@ -30,6 +31,23 @@ export interface PerformanceRecord {
   lastContest?: number;
 }
 
+/** Lote gerado pela pessoa: o que está em tela (`currentBatches`) ou guardado (`savedBatches`). */
+export interface StoredBatch {
+  id: string;
+  lottery: Lottery;
+  batch: GameBatch;
+  /** Ausente no fechamento, que tem o contrato em `batch.closure`. */
+  coverage?: BatchCoverage;
+  /** Quantidade pedida; o lote pode sair menor. */
+  requestedGames: number;
+  /** Concurso em aberto quando o lote foi gerado; `null` se a fonte não respondeu. */
+  contest: number | null;
+  /** ISO 8601. */
+  createdAt: string;
+  /** ISO 8601; só nos lotes guardados. */
+  savedAt?: string;
+}
+
 /** Par chave/valor genérico — hoje só guarda a flag de seed já aplicado. */
 export interface ConfigRecord {
   key: string;
@@ -51,6 +69,8 @@ class VolanteDatabase extends Dexie {
   draws!: Table<Draw, [Lottery, number]>;
   performances!: Table<PerformanceRecord, Lottery>;
   config!: Table<ConfigRecord, string>;
+  currentBatches!: Table<StoredBatch, Lottery>;
+  savedBatches!: Table<StoredBatch, string>;
 
   constructor() {
     super('volante-plus');
@@ -62,6 +82,11 @@ class VolanteDatabase extends Dexie {
       draws: '[lottery+contestNumber], [lottery+date], lottery',
       performances: 'lottery',
       config: 'key',
+    });
+    // Só acrescenta tabelas: as da versão 1 seguem como estão, sem migração.
+    this.version(2).stores({
+      currentBatches: 'lottery',
+      savedBatches: 'id, lottery',
     });
   }
 }

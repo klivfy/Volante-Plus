@@ -296,6 +296,8 @@ export default function PrivacidadePage() {
               {' · '}
               {t('privacidade.localDataPerformances', { count: summary?.performances ?? 0 })}
               {' · '}
+              {t('privacidade.localDataBatches', { count: summary?.batches ?? 0 })}
+              {' · '}
               {t('privacidade.localDataConfig', { count: summary?.config ?? 0 })}
               {' · '}
               {t('privacidade.localDataCaches', { count: summary?.caches.length ?? 0 })}
