@@ -42,10 +42,23 @@ test('backtesting exibe o comparativo temporal de cobertura', async ({ page }) =
   await page.getByRole('combobox', { name: 'Jogos por concurso' }).selectOption('8');
   await page.getByRole('button', { name: 'Executar backtest' }).click();
 
+  // Resumo à vista; o resto abre em "Ver detalhes".
+  await expect(page.getByRole('cell', { name: 'Concursos com algum prêmio' })).toBeVisible({ timeout: 15_000 });
   const comparison = page.getByRole('table', { name: 'Validação temporal de cobertura' });
-  await expect(comparison).toBeVisible({ timeout: 15_000 });
+  await expect(comparison).toBeHidden();
+  await page.getByRole('button', { name: 'Ver detalhes' }).click();
+  await expect(comparison).toBeVisible();
   await expect(comparison.getByText(/Histórico \d+ · uniforme \d+/)).toBeVisible();
-  await expect(page.getByRole('cell', { name: 'Concursos com algum prêmio' })).toBeVisible();
+});
+
+test('atalhos preenchem a data de corte', async ({ page }) => {
+  await page.goto('/backtesting');
+  const shortcut = page.getByRole('button', { name: 'Há 1 ano' });
+  await shortcut.click();
+  await expect(shortcut).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Data de corte')).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
+  await page.getByRole('button', { name: 'Executar backtest' }).click();
+  await expect(page.getByTestId('backtest-conclusion')).toBeVisible({ timeout: 15_000 });
 });
 
 /** Último concurso devolvido pela API de terceiros; sem corpo, a API está fora do ar. */

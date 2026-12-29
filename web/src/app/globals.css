@@ -11,8 +11,9 @@
  */
 
 /*
- * Respeita "Reduzir movimento" do sistema: sem animações nem transições longas.
- * Cobre as transições e o ripple do MUI e o splash.
+ * Respeita "Reduzir movimento" do sistema: nada desliza, gira ou cresce. O que
+ * aparece e some (opacidade) ganha um fade curto, para a mudança continuar
+ * visível. Cobre as transições e o ripple do MUI e o splash.
  */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -21,7 +22,9 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
-    transition-duration: 0.01ms !important;
+    transition-property: opacity !important;
+    transition-duration: 120ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 }

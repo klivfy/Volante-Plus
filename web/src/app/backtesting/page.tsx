@@ -1,7 +1,11 @@
 'use client';
 
 import TrendingDownIcon from '@mui/icons-material/TrendingDown';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import Accordion from '@mui/material/Accordion';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import AccordionSummary from '@mui/material/AccordionSummary';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -30,7 +34,7 @@ import { trackLotterySelection } from '@/services/analytics';
 import { reportDbError } from '@/services/errorReporter';
 import { getDrawsAfter, getDrawsUpTo, savePerformances } from '@/services/db';
 import { BACKTEST_REPORT_SEED } from '@/engine/backtestEngine';
-import { cutoffBounds, todayUtcIso, validateCutoffDate } from '@/engine/backtestCutoff';
+import { CUTOFF_SHORTCUT_MONTHS, cutoffBounds, cutoffMonthsAgo, todayUtcIso, validateCutoffDate } from '@/engine/backtestCutoff';
 import { BacktestReport, Lottery, MIN_GAMES, TrevoStrategy } from '@/types/domain';
 import { formatIsoDate } from '@/lib/formatDate';
 import ScrollTableContainer from '@/components/ScrollTableContainer';
@@ -253,6 +257,26 @@ export default function BacktestingPage() {
                 disabled={running}
                 fullWidth
               />
+              <Box role="group" aria-label={t('backtesting.shortcutsLabel')} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                {CUTOFF_SHORTCUT_MONTHS.map((months) => {
+                  const date = cutoffMonthsAgo(lottery, cutoffLimits.max, months);
+                  return (
+                    <Button
+                      key={months}
+                      variant={cutoffDate === date ? 'contained' : 'outlined'}
+                      aria-pressed={cutoffDate === date}
+                      disabled={running}
+                      onClick={() => {
+                        setCutoffDate(date);
+                        setCutoffError(null);
+                      }}
+                      sx={{ minHeight: 44 }}
+                    >
+                      {t(`backtesting.shortcut.${months}`)}
+                    </Button>
+                  );
+                })}
+              </Box>
 
               <GameCountControl
                 label={t('backtesting.gamesPerContest')}
@@ -315,32 +339,6 @@ export default function BacktestingPage() {
               <Table size="small">
                 <TableBody>
                   <TableRow>
-                    <TableCell>{t('backtesting.generationStrategy')}</TableCell>
-                    <TableCell align="right" data-testid="backtest-generation-strategy">
-                      {report.generationStrategy === 'BACKTEST_TIERS'
-                        ? t('backtesting.generationStrategyProduction')
-                        : t('backtesting.generationStrategyFrequency')}
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>{t('backtesting.contests')}</TableCell>
-                    <TableCell align="right">
-                      {t('backtesting.contestsValue', {
-                        training: report.trainingDraws,
-                        validation: report.validationDraws,
-                      })}
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>{t('backtesting.gamesBets')}</TableCell>
-                    <TableCell align="right">
-                      {t('backtesting.gamesBetsValue', {
-                        games: report.totalGames,
-                        bets: report.totalBets,
-                      })}
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
                     <TableCell>{t('backtesting.meanHits')}</TableCell>
                     <TableCell align="right">
                       {decimalFormatter.format(report.stats.mean)}
@@ -353,16 +351,14 @@ export default function BacktestingPage() {
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell>{t('backtesting.hitDistribution')}</TableCell>
-                    <TableCell align="right">{formatHitDistribution(report.hitDistribution)}</TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>{t('backtesting.variance')}</TableCell>
-                    <TableCell align="right">{decimalFormatter.format(report.stats.variance)}</TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>{t('backtesting.stdDeviation')}</TableCell>
-                    <TableCell align="right">{decimalFormatter.format(report.stats.stdDeviation)}</TableCell>
+                    <TableCell>{t('backtesting.prizedContests')}</TableCell>
+                    <TableCell align="right">
+                      {t('backtesting.prizedContestsValue', {
+                        count: report.prizedContests,
+                        total: report.validationDraws,
+                        rate: percentFormatter.format(report.prizedContests / report.validationDraws),
+                      })}
+                    </TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell>{t('backtesting.prizeRate')}</TableCell>
@@ -373,53 +369,102 @@ export default function BacktestingPage() {
                       })}
                     </TableCell>
                   </TableRow>
-                  <TableRow>
-                    <TableCell>{t('backtesting.prizedContests')}</TableCell>
-                    <TableCell align="right">
-                      {t('backtesting.prizedContestsValue', {
-                        count: report.prizedContests,
-                        total: report.validationDraws,
-                        rate: percentFormatter.format(report.prizedContests / report.validationDraws),
-                      })}
-                    </TableCell>
-                  </TableRow>
                 </TableBody>
               </Table>
             </ScrollTableContainer>
 
-            <ScrollTableContainer label={t('coverage.validationTitle')} component={Card} variant="outlined">
-              <Table size="small" aria-label={t('coverage.validationTitle')}>
-                <TableBody>
-                  <TableRow>
-                    <TableCell component="th" scope="row">{t('coverage.validationTitle')}</TableCell>
-                    <TableCell align="right">
-                      {t('coverage.validationContests', { count: report.coverageValidation.contests })}
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell component="th" scope="row">{t('coverage.validationComparison')}</TableCell>
-                    <TableCell align="right">
-                      {t('coverage.validationComparisonValue', {
-                        historical: report.coverageValidation.historicalPrizes,
-                        uniform: report.coverageValidation.uniformPrizes,
-                      })}
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell component="th" scope="row">{t('coverage.validationEvidence')}</TableCell>
-                    <TableCell align="right">
-                      {t('coverage.validationEvidenceValue', {
-                        p: evidenceFormatter.format(report.coverageValidation.pairedPValue),
-                        gain: evidenceFormatter.format(report.coverageValidation.meanLogGain),
-                      })}
-                    </TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
-            </ScrollTableContainer>
-            <Typography variant="caption" color="text.secondary">
-              {t('coverage.validationNote')}
-            </Typography>
+            <Accordion
+              variant="outlined"
+              disableGutters
+              slotProps={{ heading: { component: 'h3' }, transition: { unmountOnExit: true } }}
+              sx={{ '&.MuiAccordion-root': { borderRadius: '12px' }, '&::before': { display: 'none' } }}
+            >
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography sx={{ fontWeight: 600 }}>{t('backtesting.details')}</Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                <Stack spacing={2}>
+                  <ScrollTableContainer label={t('backtesting.details')} component={Card} variant="outlined">
+                    <Table size="small">
+                      <TableBody>
+                        <TableRow>
+                          <TableCell>{t('backtesting.generationStrategy')}</TableCell>
+                          <TableCell align="right" data-testid="backtest-generation-strategy">
+                            {report.generationStrategy === 'BACKTEST_TIERS'
+                              ? t('backtesting.generationStrategyProduction')
+                              : t('backtesting.generationStrategyFrequency')}
+                          </TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell>{t('backtesting.contests')}</TableCell>
+                          <TableCell align="right">
+                            {t('backtesting.contestsValue', {
+                              training: report.trainingDraws,
+                              validation: report.validationDraws,
+                            })}
+                          </TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell>{t('backtesting.gamesBets')}</TableCell>
+                          <TableCell align="right">
+                            {t('backtesting.gamesBetsValue', {
+                              games: report.totalGames,
+                              bets: report.totalBets,
+                            })}
+                          </TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell>{t('backtesting.hitDistribution')}</TableCell>
+                          <TableCell align="right">{formatHitDistribution(report.hitDistribution)}</TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell>{t('backtesting.variance')}</TableCell>
+                          <TableCell align="right">{decimalFormatter.format(report.stats.variance)}</TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell>{t('backtesting.stdDeviation')}</TableCell>
+                          <TableCell align="right">{decimalFormatter.format(report.stats.stdDeviation)}</TableCell>
+                        </TableRow>
+                      </TableBody>
+                    </Table>
+                  </ScrollTableContainer>
+
+                  <ScrollTableContainer label={t('coverage.validationTitle')} component={Card} variant="outlined">
+                    <Table size="small" aria-label={t('coverage.validationTitle')}>
+                      <TableBody>
+                        <TableRow>
+                          <TableCell component="th" scope="row">{t('coverage.validationTitle')}</TableCell>
+                          <TableCell align="right">
+                            {t('coverage.validationContests', { count: report.coverageValidation.contests })}
+                          </TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell component="th" scope="row">{t('coverage.validationComparison')}</TableCell>
+                          <TableCell align="right">
+                            {t('coverage.validationComparisonValue', {
+                              historical: report.coverageValidation.historicalPrizes,
+                              uniform: report.coverageValidation.uniformPrizes,
+                            })}
+                          </TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell component="th" scope="row">{t('coverage.validationEvidence')}</TableCell>
+                          <TableCell align="right">
+                            {t('coverage.validationEvidenceValue', {
+                              p: evidenceFormatter.format(report.coverageValidation.pairedPValue),
+                              gain: evidenceFormatter.format(report.coverageValidation.meanLogGain),
+                            })}
+                          </TableCell>
+                        </TableRow>
+                      </TableBody>
+                    </Table>
+                  </ScrollTableContainer>
+                  <Typography variant="caption" color="text.secondary">
+                    {t('coverage.validationNote')}
+                  </Typography>
+                </Stack>
+              </AccordionDetails>
+            </Accordion>
 
             <Button variant="outlined" size="large" disabled={running} onClick={handleUseForGeneration}>
               {t('backtesting.useForGeneration')}

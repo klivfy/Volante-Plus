@@ -93,7 +93,7 @@ export default function BenchmarkSection({ lottery }: { lottery: Lottery }) {
                     <TableCell align="right">{decimal.format(row.pValue)}</TableCell>
                     <TableCell align="right">
                       {result.bonferroni[index].significant ? (
-                        <Chip size="small" color="warning" label={t('advanced.benchmark.significant')} />
+                        <Chip size="small" label={t('advanced.benchmark.significant')} />
                       ) : (
                         <Chip size="small" variant="outlined" label={t('advanced.benchmark.notSignificant')} />
                       )}

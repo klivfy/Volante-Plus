@@ -124,7 +124,7 @@ export default function ExpectedValueSection({ lottery }: { lottery: Lottery }) 
         </Alert>
 
         {acc > 0 && !ev.sharedPool && (
-          <Alert severity="warning">{t('advanced.ev.upperBound')}</Alert>
+          <Typography variant="body2">{t('advanced.ev.upperBound')}</Typography>
         )}
 
         {Number.isFinite(ev.breakEvenAccumulated) && (

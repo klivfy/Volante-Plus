@@ -4,6 +4,13 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 
 ## [Unreleased]
 
+### Mudado (leitura das telas)
+
+- Web: o resultado do Backtesting mostra a conclusão e três números; o restante abre em "Ver detalhes".
+- Web: atalhos "Há 6 meses", "Há 1 ano" e "Há 2 anos" para a data de corte.
+- Web: amarelo só para problema. Resultado estatístico e ressalva de estimativa ficam em tom neutro.
+- Web: com "Reduzir movimento", o que aparece e some ganha um fade curto em vez de corte seco.
+
 ### Adicionado (fechamento e lote)
 
 - Web: "Comparar tamanhos e garantias" mostra jogos, custo e chance de cada fechamento antes de marcar as dezenas. Na Quina o total é aproximado até as dezenas serem marcadas.
