@@ -55,6 +55,8 @@ export default function SegmentedControl<T extends string | number>({
       pill.style.transition = reduced
         ? 'none'
         : 'transform 120ms cubic-bezier(0.22, 1, 0.36, 1)';
+      // Daqui em diante a pílula é o fundo do item escolhido.
+      root.dataset.painted = '';
     };
 
     paint();

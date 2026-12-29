@@ -20,6 +20,8 @@ export default function SectionAccordion({
     <Accordion
       variant="outlined"
       disableGutters
+      // Painéis separados: o MUI só arredonda o primeiro e o último.
+      sx={{ '&.MuiAccordion-root': { borderRadius: '12px' }, '&::before': { display: 'none' } }}
       // A11y (heading-order): o MUI v9 embrulha o summary num <h3> default
       // (`MuiAccordion-heading`), o que pulava h1 → h3. O slot `heading`
       // permite alinhar ao h1 da página → h2 por seção.

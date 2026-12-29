@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { db, saveDraws, savePerformances } from '../db';
+import { createStoredBatch, saveBatch, setCurrentBatch } from '../batches';
 import { Draw, Lottery } from '../../types/domain';
 import { CONSENT_STORAGE_KEY } from '../consent';
 import {
@@ -19,6 +20,13 @@ import {
 
 function draw(contestNumber: number, lottery: Lottery = Lottery.MEGA_SENA): Draw {
   return { lottery, contestNumber, date: '2026-01-15', numbers: [1, 2, 3, 4, 5, 6] };
+}
+
+function lot() {
+  return createStoredBatch(
+    { lottery: Lottery.MEGA_SENA, games: [{ numbers: [1, 2, 3, 4, 5, 6] }], strategyLabel: 'x' },
+    { requestedGames: 1, contest: 3100 },
+  );
 }
 
 function stubStorage(
@@ -65,6 +73,8 @@ beforeEach(async () => {
   await db.draws.clear();
   await db.performances.clear();
   await db.config.clear();
+  await db.currentBatches.clear();
+  await db.savedBatches.clear();
   local.clear();
   local.setItem('volante_splash_shown', 'true');
   local.setItem('unrelated', 'keep');
@@ -83,6 +93,8 @@ describe('describeLocalData', () => {
     await saveDraws([draw(2800), draw(2801, Lottery.QUINA)]);
     await savePerformances(Lottery.MEGA_SENA, []);
     await db.config.put({ key: 'lastSyncAt', value: '1730000000000' });
+    await setCurrentBatch(lot());
+    await saveBatch(lot());
 
     const summary = await describeLocalData({ localStorage: local, sessionStorage: session, caches });
     expect(summary.draws[Lottery.MEGA_SENA]).toBe(1);
@@ -90,6 +102,7 @@ describe('describeLocalData', () => {
     expect(summary.draws[Lottery.MAIS_MILIONARIA]).toBe(0);
     expect(summary.performances).toBe(1);
     expect(summary.config).toBe(1);
+    expect(summary.batches).toBe(2);
     expect(summary.localStorageKeys).toContain('volante_splash_shown');
     expect(summary.sessionStorageKeys).toEqual(['volante_splash_shown']);
     expect(summary.caches).toContain('caixa-api');
@@ -99,6 +112,7 @@ describe('describeLocalData', () => {
 describe('buildLocalDataExport (portabilidade — Art. 18, II e V)', () => {
   it('empacota IndexedDB + storages + consentimento num JSON completo', async () => {
     await saveDraws([draw(2800)]);
+    await saveBatch(lot());
     local.setItem(CONSENT_STORAGE_KEY, JSON.stringify({
       version: 1,
       analiticos: true,
@@ -113,6 +127,8 @@ describe('buildLocalDataExport (portabilidade — Art. 18, II e V)', () => {
     expect(new Date(data.generatedAt).getTime()).not.toBeNaN();
     expect(data.consent?.analiticos).toBe(true);
     expect(data.indexedDB.draws).toHaveLength(1);
+    expect(data.indexedDB.savedBatches[0].batch.games).toEqual([{ numbers: [1, 2, 3, 4, 5, 6] }]);
+    expect(data.indexedDB.currentBatches).toEqual([]);
     expect(data.indexedDB.draws[0].contestNumber).toBe(2800);
     expect(data.localStorage['volante_splash_shown']).toBe('true');
     expect(data.sessionStorage['volante_splash_shown']).toBe('true');
@@ -129,6 +145,7 @@ describe('buildLocalDataExport (portabilidade — Art. 18, II e V)', () => {
 describe('clearLocalData (eliminação — Art. 18, VI)', () => {
   it('apaga IndexedDB, storages e caches; consentimento vai junto', async () => {
     await saveDraws([draw(2800)]);
+    await saveBatch(lot());
     await savePerformances(Lottery.QUINA, []);
     await db.config.put({ key: 'lastSyncAt', value: '1' });
     local.setItem(CONSENT_STORAGE_KEY, '{"version":1,"analiticos":true,"diagnosticos":true,"marketing":true,"decidedAt":"x"}');
@@ -143,6 +160,7 @@ describe('clearLocalData (eliminação — Art. 18, VI)', () => {
     await db.open(); // db.delete() fecha; reabrir recria o esquema vazio
     expect(await db.draws.count()).toBe(0);
     expect(await db.performances.count()).toBe(0);
+    expect(await db.savedBatches.count()).toBe(0);
     expect(await db.config.count()).toBe(0);
     expect(Object.keys(local.dump())).toHaveLength(0);
     expect(Object.keys(session.dump())).toHaveLength(0);

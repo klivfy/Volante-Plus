@@ -1,13 +1,56 @@
 /* Popup de extensão: Chrome/Edge auto-dimensionam a janela do popup ao
    conteúdo, com teto de ~800×600px. Fixar width:400px + min-height:600px dá o
    "400x600" pedido sem estourar esse teto (o excesso rola dentro do popup). */
+/* Cores copiadas de `web/src/theme.ts` (o popup não usa o MUI). O teste
+   `web/src/__tests__/popupTheme.test.ts` acusa se uma das duas mudar. */
 :root {
-  --primary: #6750a4;
-  --primary-dark: #4f378b;
-  --surface: #fffbfe;
-  --on-surface: #1c1b1f;
-  --outline: #cac4d0;
+  color-scheme: light dark;
+  --primary: #216a00;
+  --on-primary: #ffffff;
+  --surface: #fef7ff;
+  --surface-high: #ece6f0;
+  --on-surface: #1d1b20;
+  --on-surface-variant: #49454f;
+  --outline: #79747e;
+  --outline-variant: #cac4d0;
   --error: #b3261e;
+}
+
+main[data-lottery="maismilionaria"] {
+  --primary: #005ca9;
+}
+
+main[data-lottery="quina"] {
+  --primary: #5e35b1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #40be00;
+    --on-primary: #0b2000;
+    --surface: #141218;
+    --surface-high: #2b2930;
+    --on-surface: #e6e0e9;
+    --on-surface-variant: #cac4d0;
+    --outline: #938f99;
+    --outline-variant: #49454f;
+    --error: #f2b8b5;
+  }
+
+  main[data-lottery="maismilionaria"] {
+    --primary: #48acff;
+    --on-primary: #001d36;
+  }
+
+  main[data-lottery="quina"] {
+    --primary: #c4a5ff;
+    --on-primary: #2a0a5e;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 * {
@@ -44,7 +87,7 @@ main {
   margin: 0;
   font-size: 12px;
   line-height: 1.4;
-  color: #49454f;
+  color: var(--on-surface-variant);
 }
 
 h1 {
@@ -60,6 +103,7 @@ h1 {
 
 .chip {
   flex: 1;
+  min-height: 44px;
   padding: 8px 12px;
   border-radius: 999px;
   border: 1px solid var(--outline);
@@ -72,7 +116,7 @@ h1 {
 .chip--selected {
   background: var(--primary);
   border-color: var(--primary);
-  color: white;
+  color: var(--on-primary);
 }
 
 .chip:disabled {
@@ -92,27 +136,30 @@ h1 {
 
 .controls input[type="range"] {
   width: 100%;
+  min-height: 44px;
   accent-color: var(--primary);
 }
 
 button.primary {
+  min-height: 44px;
   padding: 10px 16px;
   border: none;
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
 
 button.primary:disabled {
-  background: var(--outline);
+  background: var(--surface-high);
+  color: var(--on-surface-variant);
   cursor: not-allowed;
 }
 
 button.primary:not(:disabled):hover {
-  background: var(--primary-dark);
+  filter: brightness(1.1);
 }
 
 .error {
@@ -131,8 +178,8 @@ button.primary:not(:disabled):hover {
 }
 
 .game-card {
-  border: 1px solid var(--outline);
-  border-radius: 8px;
+  border: 1px solid var(--outline-variant);
+  border-radius: 12px;
   padding: 10px;
 }
 
@@ -141,7 +188,7 @@ button.primary:not(:disabled):hover {
   justify-content: space-between;
   align-items: center;
   font-size: 12px;
-  color: #555;
+  color: var(--on-surface-variant);
   margin-bottom: 6px;
 }
 
@@ -149,9 +196,12 @@ button.primary:not(:disabled):hover {
   border: none;
   background: transparent;
   color: var(--primary);
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
-  padding: 2px 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
 }
 
 .game-card__numbers {
@@ -165,7 +215,7 @@ button.primary:not(:disabled):hover {
   height: 28px;
   border-radius: 50%;
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -185,4 +235,14 @@ button.primary:not(:disabled):hover {
   border: 1px solid var(--primary);
   color: var(--primary);
   font-size: 11px;
+}
+
+/* Só para leitor de tela: o botão já mostra "Copiado!". */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

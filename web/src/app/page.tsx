@@ -1,5 +1,6 @@
 'use client';
 
+import BookmarksIcon from '@mui/icons-material/Bookmarks';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
@@ -12,16 +13,20 @@ import Checkbox from '@mui/material/Checkbox';
 import Container from '@mui/material/Container';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import TextField from '@mui/material/TextField';
-import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
+import NextLink from 'next/link';
 import AppToast from '@/components/tactile-ui/AppToast';
 import MorphActionButton from '@/components/tactile-ui/MorphActionButton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BatchOddsPanel from '@/components/BatchOddsPanel';
-import GameCard from '@/components/GameCard';
+import BatchGames from '@/components/BatchGames';
+import BatchMeta from '@/components/BatchMeta';
+import BatchToolbar from '@/components/BatchToolbar';
+import ClosureSummary from '@/components/ClosureSummary';
 import GameCountControl from '@/components/GameCountControl';
 import HistoryStatus from '@/components/HistoryStatus';
 import LotterySelector from '@/components/LotterySelector';
@@ -31,7 +36,7 @@ import SegmentedControl from '@/components/SegmentedControl';
 import NotificationOptIn from '@/components/NotificationOptIn';
 import { trackGameGeneration, trackLotterySelection, trackBacktestDataUsage } from '@/services/analytics';
 import { reportUserError, addBreadcrumb } from '@/services/errorReporter';
-import { closureCost, generateClosure, offeredGuarantees } from '@/engine/closureDesigner';
+import { generateClosure, offeredGuarantees } from '@/engine/closureDesigner';
 import { maxDistinctGames } from '@/engine/gameGenerator';
 import { BatchOdds, concreteBatchOdds, disjointBatchOdds } from '@/engine/batchOdds';
 import { bayesEvidenceFromPerformances } from '@/engine/bayesEvidence';
@@ -40,18 +45,18 @@ import { numberEvidence } from '@/engine/numberEvidence';
 import { estimateTickets, isMegaDaVirada } from '@/engine/contestEconomics';
 import { evaluatePayoutBatch } from '@/engine/payoutShare';
 import { hasTrevos, lotteryRules } from '@/engine/prizeRules';
-import { corroborateExportedBatch } from '@/engine/exportCorroboration';
-import { suggestCoveredBatch } from '@/engine/suggestionModel';
-import {
-  ExportFraming,
-  formatGameExport,
-} from '@/engine/exportFraming';
+import { BatchCoverage, suggestCoveredBatch } from '@/engine/suggestionModel';
+import { createStoredBatch } from '@/services/batches';
 import { getDraws } from '@/services/db';
+import { formatBrl } from '@/lib/formatMoney';
+import { useBatchClipboard } from '@/hooks/useBatchClipboard';
+import { useClosurePreview } from '@/hooks/useClosurePreview';
+import { useCurrentBatch } from '@/hooks/useCurrentBatch';
 import { useNextDraw } from '@/hooks/useNextDraw';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { usePerformanceCache } from '@/hooks/usePerformanceCache';
 import { pageLottery, useLotteryTheme } from '@/context/LotteryThemeContext';
-import { GameBatch, GameMode, GeneratedGame, Lottery, MAX_GAMES, MIN_GAMES } from '@/types/domain';
+import { GameBatch, GameMode, Lottery, MAX_GAMES, MIN_GAMES } from '@/types/domain';
 
 // PERF (docs/PROPOSTAS-PERF-A11Y.md, P2): os dois painéis pesam na carga
 // inicial e ficam abaixo da dobra — o PayoutSharePanel só existe após gerar
@@ -91,10 +96,7 @@ export default function VolantePage() {
   const [lottery, setLottery] = useState<Lottery>(pageLottery(themeLottery));
   const [generating, setGenerating] = useState(false);
   const [batchCount, setBatchCount] = useState<number>(MIN_GAMES);
-  const [generated, setGenerated] = useState<{
-    batch: GameBatch;
-    coverage?: ReturnType<typeof suggestCoveredBatch>['coverage'];
-  } | null>(null);
+  const { current: generated, previous: replaced, show: showBatch, undo } = useCurrentBatch(lottery);
   const generatedBatch = generated?.batch ?? null;
   const [toast, setToast] = useState<string | null>(null);
   // Apostas no concurso digitadas pela pessoa. Vazio, vale a estimativa de
@@ -152,13 +154,11 @@ export default function VolantePage() {
     trackLotterySelection(newLottery);
   };
 
-  // Loteria trocada: o lote gerado era para a análise anterior, não faz
-  // sentido continuar em tela. Ajuste durante a renderização (não em efeito)
-  // para refletir isso no mesmo commit, como em `useNextDraw`.
+  // Loteria trocada: as dezenas marcadas são de outro volante. Ajuste durante a
+  // renderização (não em efeito), como em `useNextDraw`.
   const [trackedLottery, setTrackedLottery] = useState(lottery);
   if (lottery !== trackedLottery) {
     setTrackedLottery(lottery);
-    setGenerated(null);
     setPool([]);
     setGuarantee(offeredGuarantees(lottery)[offeredGuarantees(lottery).length - 1] ?? 4);
   }
@@ -182,26 +182,30 @@ export default function VolantePage() {
     ? batchCount
     : maxDistinctGames(lottery, eligibleCount);
   const batchLimited = !loading && performances.length > 0 && batchCount > gamesAvailable;
+  const poolReady = pool.length >= minPool;
+  const closurePreview = useClosurePreview(lottery, pool, guarantee, closureMode && poolReady);
+  const overLimit = limitClosure && closurePreview.status === 'ready' && closurePreview.games > MAX_GAMES;
+  // O fechamento só é gerado depois de a pessoa poder ver quanto custa.
   const canGenerate = (status === 'idle' || status === 'ready') &&
-    (closureMode ? pool.length >= minPool : gamesAvailable > 0);
-
-  function changeBatchCount(count: number) {
-    setBatchCount(count);
-    setGenerated(null);
-  }
+    (closureMode
+      ? poolReady && closurePreview.status !== 'calculating' && !overLimit
+      : gamesAvailable > 0);
 
   const contest = nextDraw.data?.lottery === lottery ? nextDraw.data : null;
   const ticketEstimate = contest && estimateTickets(contest);
   const tickets = Number(ticketsInput) >= 1 ? Number(ticketsInput) : ticketEstimate?.tickets;
+  // O lote continua em tela depois do sorteio dele. As contas de rateio e de
+  // retorno usam as apostas do próximo concurso, então não valem para ele.
+  const alreadyDrawn = Boolean(generated?.contest && contest && generated.contest < contest.contestNumber);
   // Memoizado: sem isso, `evaluatePayoutBatch` recria o objeto a cada render
   // e quebraria o React.memo de <GameCard>/<PayoutSharePanel> a cada tecla
   // digitada no campo de apostas.
   const payoutAssessment = useMemo(
     () =>
-      generatedBatch && tickets !== undefined
+      generatedBatch && tickets !== undefined && !alreadyDrawn
         ? evaluatePayoutBatch(generatedBatch, tickets)
         : null,
-    [generatedBatch, tickets],
+    [generatedBatch, tickets, alreadyDrawn],
   );
 
   // A prévia mede o arranjo do gerador. Após a geração, o painel mede
@@ -232,7 +236,9 @@ export default function VolantePage() {
   }, [generatedBatch, closureMode, lottery, batchCount, gamesAvailable]);
 
   // Lote novo: a tela e o foco vão até os jogos, que ficam abaixo da dobra.
+  // Só ao gerar: um lote restaurado não rouba o foco de quem abriu a tela.
   const resultsRef = useRef<HTMLHeadingElement>(null);
+  const revealRef = useRef(false);
   const reducedMotion = useReducedMotion();
   const reducedMotionRef = useRef(reducedMotion);
   useEffect(() => {
@@ -240,7 +246,8 @@ export default function VolantePage() {
   }, [reducedMotion]);
   useEffect(() => {
     const heading = resultsRef.current;
-    if (!generated || !heading) return;
+    if (!generated || !heading || !revealRef.current) return;
+    revealRef.current = false;
     heading.focus({ preventScroll: true });
     heading.scrollIntoView({ behavior: reducedMotionRef.current ? 'auto' : 'smooth', block: 'start' });
   }, [generated]);
@@ -258,7 +265,7 @@ export default function VolantePage() {
         lottery: lottery.toString(),
         dataSource: source === 'manual' ? 'manual' : source === 'auto' ? 'auto' : 'worker-computed',
       });
-      const result = closureMode
+      const result: { batch: GameBatch; coverage?: BatchCoverage } = closureMode
         ? { batch: generateClosure(lottery, pool, guarantee, { maxGames: limitClosure ? MAX_GAMES : undefined }) }
         : suggestCoveredBatch(lottery, batchCount, await getDraws(lottery), {
           manual: source === 'manual' ? { numbers: performances, trevos: trevoPerformances } : undefined,
@@ -267,7 +274,12 @@ export default function VolantePage() {
         lottery: lottery.toString(),
         batchSize: result.batch.games.length,
       });
-      setGenerated(result);
+      revealRef.current = true;
+      showBatch(createStoredBatch(result.batch, {
+        coverage: result.coverage,
+        requestedGames: closureMode ? result.batch.games.length : batchCount,
+        contest: contest?.contestNumber ?? null,
+      }));
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : t('volante.generateError');
       reportUserError(err instanceof Error ? err : new Error(errorMsg), {
@@ -285,81 +297,20 @@ export default function VolantePage() {
   async function handleClearManual(): Promise<void> {
     try {
       await clearManual();
-      // Jogos feitos com os dados descartados saem da tela; um fechamento fica.
-      setGenerated((current) => (current?.coverage?.manualPreference ? null : current));
       setToast(t('history.manualCleared'));
     } catch {
       setToast(t('history.manualClearError'));
     }
   }
 
-  const exportFraming = useMemo((): ExportFraming | undefined => {
-    if (!generatedBatch) return undefined;
-    if (generatedBatch.closure) {
-      return {
-        mode: 'fechamento',
-        guarantee: generatedBatch.closure.guarantee,
-        poolSize: generatedBatch.closure.poolSize,
-        gamesCount: generatedBatch.games.length,
-      };
-    }
-    const history = generated?.coverage?.manualPreference
-      ? 'manual'
-      : generated?.coverage?.historyEnabled
-        ? 'enabled'
-        : 'disabled';
-    const corroboration = corroborateExportedBatch(lottery, generatedBatch.games);
-    const confirmed = corroboration.corroborated;
-    return {
-      mode: 'avulsos',
-      anyPrizeProbability: confirmed && batchOddsView?.scope === 'batch'
-        ? batchOddsView.odds.anyPrizeProbability
-        : undefined,
-      favorableResults: confirmed ? generated?.coverage?.favorableResults : undefined,
-      totalResults: confirmed ? generated?.coverage?.totalResults : undefined,
-      history,
-      requestedGames: batchCount,
-      deliveredGames: generatedBatch.games.length,
-      corroboration: confirmed ? 'confirmed' : 'failed',
-    };
-  }, [generatedBatch, generated?.coverage, batchOddsView, batchCount, lottery]);
-
-  // useCallback: handlers estáveis são a condição para o React.memo de
-  // <GameCard> funcionar — sem eles, cada tecla no campo de apostas
-  // re-renderizaria a grade inteira de jogos gerados.
-  const handleCopy = useCallback(
-    async (game: GeneratedGame): Promise<void> => {
-      try {
-        await navigator.clipboard.writeText(formatGameExport(lottery, game, exportFraming));
-        setToast(t('volante.copiedToClipboard'));
-      } catch {
-        setToast(t('volante.copyError'));
-      }
-    },
-    [exportFraming, lottery, t],
-  );
-
-  const handleShare = useCallback(
-    async (game: GeneratedGame): Promise<void> => {
-      const text = formatGameExport(lottery, game, exportFraming);
-      if (!navigator.share) {
-        await handleCopy(game);
-        return;
-      }
-      try {
-        await navigator.share({ title: t('volante.shareTitle'), text });
-      } catch {
-        // Usuário cancelou o compartilhamento — não é um erro a relatar.
-      }
-    },
-    [exportFraming, handleCopy, lottery, t],
-  );
+  const { copyGame, shareGame, copyBatch } = useBatchClipboard(generated, setToast);
 
   return (
     <Container component="main" maxWidth="lg" sx={{ py: 3 }}>
       <Stack spacing={3}>
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2 }}>
-          <Box>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2 }}>
+          {/* Sem espaço para o texto ao lado, os botões descem para a linha seguinte. */}
+          <Box sx={{ flex: '1 1 12rem' }}>
             <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
               {t('volante.title')}
             </Typography>
@@ -367,7 +318,12 @@ export default function VolantePage() {
               {t('volante.subtitle')}
             </Typography>
           </Box>
-          <NotificationOptIn />
+          <Stack spacing={1} sx={{ alignItems: 'flex-end' }}>
+            <Button component={NextLink} href="/meus-jogos" prefetch={false} variant="outlined" startIcon={<BookmarksIcon />}>
+              {t('batch.savedTitle')}
+            </Button>
+            <NotificationOptIn />
+          </Stack>
         </Box>
 
         <LotterySelector value={lottery} onChange={handleLotteryChange} disabled={isBusy} />
@@ -388,10 +344,7 @@ export default function VolantePage() {
           <CardContent>
             <SegmentedControl
               value={mode}
-              onChange={(next: GameMode) => {
-                setMode(next);
-                setGenerated(null);
-              }}
+              onChange={setMode}
               disabled={isBusy}
               ariaLabel={t('volante.modeLabel')}
               options={[
@@ -423,22 +376,14 @@ export default function VolantePage() {
                     />
                   </Box>
                 )}
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>
-                  {pool.length < minPool
-                    ? t('fechamento.needMore', { min: minPool })
-                    : t('fechamento.costNote', { price: rules.betPriceBrl })}
-                </Typography>
                 <FormControlLabel
-                  control={<Checkbox checked={limitClosure} disabled={isBusy} onChange={(_, checked) => {
-                    setLimitClosure(checked);
-                    setGenerated(null);
-                  }} />}
+                  control={<Checkbox checked={limitClosure} disabled={isBusy} onChange={(_, checked) => setLimitClosure(checked)} />}
                   label={t('fechamento.limitGames', { max: MAX_GAMES })}
                 />
               </>
             ) : (
               <>
-                <GameCountControl value={batchCount} onChange={changeBatchCount} disabled={isBusy} />
+                <GameCountControl value={batchCount} onChange={setBatchCount} disabled={isBusy} />
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
                   {t('volante.strategyNote')}
                 </Typography>
@@ -476,6 +421,16 @@ export default function VolantePage() {
               disabled={isBusy}
               sx={{ mt: 2 }}
             />
+            {closureMode && (
+              <ClosureSummary
+                lottery={lottery}
+                preview={closurePreview}
+                missing={Math.max(0, minPool - pool.length)}
+                minPool={minPool}
+                overLimit={overLimit}
+                betPrice={rules.betPriceBrl}
+              />
+            )}
             <MorphActionButton
               fullWidth
               variant="contained"
@@ -490,7 +445,7 @@ export default function VolantePage() {
           </CardContent>
         </Card>
 
-        {generatedBatch && (
+        {generated && generatedBatch && (
           <Stack component="section" spacing={2} aria-labelledby="jogos-gerados">
             <Typography
               ref={resultsRef}
@@ -502,6 +457,13 @@ export default function VolantePage() {
             >
               {t('volante.generatedGamesList')}
             </Typography>
+            <BatchMeta stored={generated} drawn={alreadyDrawn} />
+            <BatchToolbar
+              stored={generated}
+              onCopy={() => void copyBatch()}
+              onUndo={replaced ? undo : undefined}
+              notify={setToast}
+            />
 
             {generatedBatch?.closure && (
               <Alert severity="success">
@@ -509,7 +471,7 @@ export default function VolantePage() {
                 <br />
                 {t('fechamento.contract', {
                   games: generatedBatch.games.length,
-                  cost: closureCost(generatedBatch.games.length, generatedBatch.lottery).toFixed(2).replace('.', ','),
+                  cost: formatBrl(generatedBatch.closure.cost),
                   t: generatedBatch.closure.guarantee,
                   pool: generatedBatch.closure.poolSize,
                 })}
@@ -533,29 +495,23 @@ export default function VolantePage() {
               </Alert>
             )}
 
-            {generatedBatch && !generatedBatch.closure && generatedBatch.games.length < batchCount && (
+            {generatedBatch && !generatedBatch.closure && generatedBatch.games.length < generated.requestedGames && (
               <Alert severity="info" data-testid="batch-truncated">
                 {t('volante.batchTruncated', {
                   delivered: generatedBatch.games.length,
-                  requested: batchCount,
+                  requested: generated.requestedGames,
                 })}
               </Alert>
             )}
 
-            <Grid container spacing={2} role="list" aria-label={t('volante.generatedGamesList')}>
-              {generatedBatch.games.map((game, index) => (
-                <Grid key={index} role="listitem" size={{ xs: 12, sm: 6, md: 4 }}>
-                  <GameCard
-                    lottery={lottery}
-                    game={game}
-                    index={index + 1}
-                    onCopy={handleCopy}
-                    onShare={handleShare}
-                    payout={payoutAssessment?.games[index]}
-                  />
-                </Grid>
-              ))}
-            </Grid>
+            <BatchGames
+              key={generated.id}
+              batch={generatedBatch}
+              label={t('volante.generatedGamesList')}
+              onCopy={copyGame}
+              onShare={shareGame}
+              payouts={payoutAssessment?.games}
+            />
           </Stack>
         )}
 
@@ -563,7 +519,7 @@ export default function VolantePage() {
           <MegaViradaPanel
             estimatedPrize={contest.estimatedPrize}
             tickets={tickets}
-            batch={generatedBatch}
+            batch={alreadyDrawn ? null : generatedBatch}
           />
         )}
 
@@ -574,8 +530,8 @@ export default function VolantePage() {
             lottery={lottery}
             odds={batchOddsView.odds}
             scope={batchOddsView.scope}
-            nextDraw={contest && !isMegaDaVirada(contest) ? contest : null}
-            tickets={tickets}
+            nextDraw={contest && !alreadyDrawn && !isMegaDaVirada(contest) ? contest : null}
+            tickets={alreadyDrawn ? undefined : tickets}
           />
         )}
 

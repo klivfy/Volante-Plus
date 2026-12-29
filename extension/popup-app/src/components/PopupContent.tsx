@@ -61,6 +61,7 @@ export default function PopupContent() {
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [copyNotice, setCopyNotice] = useState<{ text: string; failed: boolean } | null>(null);
   const [historyHint, setHistoryHint] = useState<string | null>(null);
 
   // Avisa o service worker que o popup abriu — o usuário "viu" os sorteios
@@ -73,6 +74,7 @@ export default function PopupContent() {
     let cancelled = false;
     setStatus('loading');
     setSuggestion(null);
+    setCopyNotice(null);
 
     async function load(): Promise<void> {
       try {
@@ -101,9 +103,9 @@ export default function PopupContent() {
         );
         setDraws(history);
         setStatus('ready');
-      } catch (err) {
+      } catch {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : 'Falha ao carregar dados.');
+        setError('Não foi possível ler o histórico salvo. Feche e abra a extensão para tentar de novo.');
         setStatus('error');
       }
     }
@@ -117,13 +119,14 @@ export default function PopupContent() {
   const handleGenerate = useCallback(() => {
     setStatus('generating');
     setError(null);
+    setCopyNotice(null);
     // Adia pro próximo tick só pra "Gerando…" pintar antes do cálculo síncrono.
     setTimeout(() => {
       try {
         setSuggestion(suggestCoveredBatch(lottery, batchCount, draws));
         setStatus('ready');
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Não foi possível gerar os jogos.');
+      } catch {
+        setError('Não foi possível gerar os jogos. Tente novamente.');
         setStatus('error');
       }
     }, 0);
@@ -133,9 +136,11 @@ export default function PopupContent() {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedIndex(index);
+      setCopyNotice({ text: `Jogo ${String(index + 1).padStart(2, '0')} copiado.`, failed: false });
       setTimeout(() => setCopiedIndex((current) => (current === index ? null : current)), 1500);
     } catch {
-      // Sem permissão de clipboard no popup — silencioso, não é crítico.
+      setCopiedIndex(null);
+      setCopyNotice({ text: 'Não foi possível copiar. Anote as dezenas do jogo ou tente de novo.', failed: true });
     }
   }
 
@@ -143,7 +148,7 @@ export default function PopupContent() {
   const busy = status === 'loading' || status === 'generating';
 
   return (
-    <main>
+    <main data-lottery={lottery}>
       <h1>Volante+</h1>
 
       <div className="lottery-selector" role="group" aria-label="Escolha a loteria">
@@ -167,7 +172,7 @@ export default function PopupContent() {
         </p>
       )}
 
-      {status === 'error' && error && <p className="error">{error}</p>}
+      {status === 'error' && error && <p className="error" role="alert">{error}</p>}
 
       <div className="controls">
         <label htmlFor="game-count">Quantos jogos: {batchCount}</label>
@@ -196,6 +201,9 @@ export default function PopupContent() {
               Pedido de {batchCount} jogos; o lote saiu com {batch.games.length} porque as dezenas não se repetem entre jogos.
             </p>
           )}
+          <p className={copyNotice?.failed ? 'error' : 'sr-only'} role="status">
+            {copyNotice?.text}
+          </p>
           <ul className="games" aria-label="Jogos gerados">
           {batch.games.map((game, index) => (
             <li key={index} className="game-card">

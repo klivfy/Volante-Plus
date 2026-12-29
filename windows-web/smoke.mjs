@@ -37,7 +37,7 @@ await page.waitForTimeout(15_000); // as três modalidades são gravadas em sequ
 const first = await page.evaluate(countDraws);
 assert.ok(first > 3000, `histórico embutido não foi gravado: ${first} sorteios`);
 
-for (const route of ['backtesting', 'analise-avancada', 'placar', 'sobre', 'privacidade']) {
+for (const route of ['backtesting', 'analise-avancada', 'placar', 'meus-jogos', 'sobre', 'privacidade']) {
   await page.goto(`app://volante/${route}`);
   await page.locator('main h1').first().waitFor({ timeout: 15_000 });
 }

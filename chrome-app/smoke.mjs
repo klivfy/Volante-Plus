@@ -41,7 +41,7 @@ const draws = await page.evaluate(
 assert.ok(draws > 3000, `histórico embutido não foi gravado: ${draws} sorteios`);
 if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
 
-for (const route of ['backtesting', 'analise-avancada', 'placar', 'sobre', 'privacidade']) {
+for (const route of ['backtesting', 'analise-avancada', 'placar', 'meus-jogos', 'sobre', 'privacidade']) {
   await page.goto(`${origin}/${route}`);
   await page.locator('main h1').first().waitFor({ timeout: 15_000 });
   await page.reload();

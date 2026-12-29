@@ -19,7 +19,7 @@ export const PRIVACY_CONFIG = {
    */
   dpoEmail: 'privacidade@klivfy.com',
   /** Data (ISO) da última revisão desta política — exibida na página. */
-  policyUpdatedAt: '2026-12-22',
+  policyUpdatedAt: '2026-12-29',
   /** Idem, para o texto do programa de Windows. */
-  desktopPolicyUpdatedAt: '2026-12-23',
+  desktopPolicyUpdatedAt: '2026-12-29',
 } as const;
