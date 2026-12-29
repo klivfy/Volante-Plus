@@ -305,7 +305,7 @@ export default function VolantePage() {
     }
   }
 
-  const { copyGame, shareGame, copyBatch } = useBatchClipboard(generated, setToast);
+  const { copyGame, shareGame, copyBatch, shareBatch } = useBatchClipboard(generated, setToast);
 
   return (
     <Container component="main" maxWidth="lg" sx={{ py: 3 }}>
@@ -351,7 +351,8 @@ export default function VolantePage() {
 
             {status === 'error' && <Alert severity="error">{t('volante.performanceError')}</Alert>}
 
-            <Card variant="outlined">
+            {/* `overflow: visible`: o padrão do cartão prenderia o resumo fixo do fechamento. */}
+            <Card variant="outlined" sx={{ overflow: 'visible' }}>
               <CardContent>
                 <SegmentedControl
                   value={mode}
@@ -406,6 +407,7 @@ export default function VolantePage() {
                 {closureMode && (
                   <ClosureSummary
                     lottery={lottery}
+                    poolSize={pool.length}
                     preview={closurePreview}
                     missing={Math.max(0, minPool - pool.length)}
                     minPool={minPool}
@@ -456,6 +458,7 @@ export default function VolantePage() {
                 <BatchToolbar
                   stored={generated}
                   onCopy={() => void copyBatch()}
+                  onShare={() => void shareBatch()}
                   onUndo={replaced ? undo : undefined}
                   notify={setToast}
                 />

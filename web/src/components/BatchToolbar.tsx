@@ -2,6 +2,7 @@
 
 import BookmarkAddIcon from '@mui/icons-material/BookmarkAdd';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import ShareIcon from '@mui/icons-material/Share';
 import UndoIcon from '@mui/icons-material/Undo';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
@@ -18,13 +19,14 @@ const focusOnMount = (link: HTMLAnchorElement | null) => link?.focus();
 export interface BatchToolbarProps {
   stored: StoredBatch;
   onCopy: () => void;
+  onShare: () => void;
   /** Ausente quando não há lote anterior nesta visita. */
   onUndo?: () => void;
   notify: (message: string) => void;
 }
 
 /** Ações do lote em tela: guardar, copiar tudo e voltar ao lote que ele substituiu. */
-export default function BatchToolbar({ stored, onCopy, onUndo, notify }: BatchToolbarProps) {
+export default function BatchToolbar({ stored, onCopy, onShare, onUndo, notify }: BatchToolbarProps) {
   const { t } = useTranslation();
   const { id } = stored;
   const [saved, setSaved] = useState<{ id: string; byClick: boolean } | null>(null);
@@ -73,6 +75,9 @@ export default function BatchToolbar({ stored, onCopy, onUndo, notify }: BatchTo
       )}
       <Button variant="text" startIcon={<ContentCopyIcon />} onClick={onCopy}>
         {t('batch.copy')}
+      </Button>
+      <Button variant="text" startIcon={<ShareIcon />} onClick={onShare}>
+        {t('batch.share')}
       </Button>
       {onUndo && (
         <Button variant="text" startIcon={<UndoIcon />} onClick={onUndo}>

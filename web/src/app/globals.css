@@ -48,6 +48,13 @@ html {
   scroll-padding-bottom: calc(var(--nav-bottom) + 8px);
 }
 
+/* Fechamento: o resumo fixo cobre o pé da tela; o foco precisa parar acima dele. */
+@media (min-height: 480px) {
+  html:has([data-testid='closure-summary']) {
+    scroll-padding-bottom: calc(var(--nav-bottom) + 7rem);
+  }
+}
+
 /* Decisão de privacidade já salva: esconde o banner do HTML até a hidratação. */
 html[data-consent="decided"] [data-consent-banner] {
   display: none;

@@ -64,16 +64,34 @@ export function useBatchClipboard(stored: StoredBatch | null, notify: (message: 
     [copyGame, stored, t],
   );
 
+  const batchText = useCallback((current: StoredBatch): { title: string; text: string } => {
+    const count = current.batch.games.length;
+    const title = t('batch.exportTitle', { count, lottery: t(LOTTERY_LABEL_KEY[current.lottery]) });
+    return { title, text: formatBatchExport(title, current.batch, batchFraming(current)) };
+  }, [t]);
+
   const copyBatch = useCallback(async (): Promise<void> => {
     if (!stored) return;
-    const count = stored.batch.games.length;
-    const title = t('batch.exportTitle', { count, lottery: t(LOTTERY_LABEL_KEY[stored.lottery]) });
     await copyText(
-      formatBatchExport(title, stored.batch, batchFraming(stored)),
-      t('batch.copied', { count }),
+      batchText(stored).text,
+      t('batch.copied', { count: stored.batch.games.length }),
       t('batch.copyError'),
     );
-  }, [copyText, stored, t]);
+  }, [batchText, copyText, stored, t]);
 
-  return { copyGame, shareGame, copyBatch };
+  const shareBatch = useCallback(async (): Promise<void> => {
+    if (!stored) return;
+    if (!navigator.share) {
+      await copyBatch();
+      return;
+    }
+    try {
+      await navigator.share(batchText(stored));
+    } catch (error) {
+      // Cancelar não é erro. Qualquer outra recusa cai na cópia, para o toque não ficar sem efeito.
+      if (!(error instanceof Error && error.name === 'AbortError')) await copyBatch();
+    }
+  }, [batchText, copyBatch, stored]);
+
+  return { copyGame, shareGame, copyBatch, shareBatch };
 }
