@@ -4,6 +4,10 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-29
+
+Web, extensões e instalador Windows da web 2.5.0, Android 2.3.0 (versionCode 4), desktop 1.3.0.
+
 ### Removido (limpeza)
 
 - Web: componentes `tactile-ui` que nenhuma tela usava, com os estilos e funções que só eles usavam.
