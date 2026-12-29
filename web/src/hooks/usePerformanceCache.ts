@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useBacktestWorker } from './useBacktestWorker';
 import { trackBacktestAnalysis } from '../services/analytics';
 import { reportDbError, reportWorkerError, addBreadcrumb } from '../services/errorReporter';
-import { getDraws, getLastContest, getPerformances, PerformanceRecord, savePerformances } from '../services/db';
+import { clearPerformances, getDraws, getLastContest, getPerformances, PerformanceRecord, savePerformances } from '../services/db';
 import { HISTORY_UPDATED_EVENT } from '../services/syncService';
 import { DEFAULT_SIMULATIONS_PER_NUMBER } from '../engine/backtestAnalyzer';
 import { Lottery, NumberPerformance } from '../types/domain';
@@ -26,6 +26,8 @@ export interface UsePerformanceCacheResult {
    * (ver `savePerformances`).
    */
   refreshAuto: () => void;
+  /** Descarta o cache `manual` e volta à análise automática. */
+  clearManual: () => Promise<void>;
 }
 
 /**
@@ -202,6 +204,24 @@ export function usePerformanceCache(lottery: Lottery): UsePerformanceCacheResult
       });
   }, [lottery, run]);
 
+  const clearManual = useCallback(async (): Promise<void> => {
+    try {
+      await clearPerformances(lottery);
+    } catch (err) {
+      const failure = err instanceof Error ? err : new Error('Failed to clear performances');
+      reportDbError(failure, {
+        table: `performances_${lottery}`,
+        operation: 'clear-manual',
+        tags: { lottery: lottery.toString(), source: 'manual' },
+      });
+      throw failure;
+    }
+    setSource(undefined);
+    setCacheLastContest(undefined);
+    setCacheExpiresAt(undefined);
+    refreshAuto();
+  }, [lottery, refreshAuto]);
+
   // Concursos novos sincronizados com o app aberto: reanalisa na hora, sem
   // esperar a próxima abertura. Um backtest manual não é sobrescrito.
   useEffect(() => {
@@ -222,5 +242,6 @@ export function usePerformanceCache(lottery: Lottery): UsePerformanceCacheResult
     loading: loading || workerLoading,
     error: error ?? workerError,
     refreshAuto,
+    clearManual,
   };
 }

@@ -1,3 +1,4 @@
+import { sourceConfirmation, SourceConfirmation } from '../engine/historyFreshness';
 import { Lottery } from '../types/domain';
 import { db, getLastContest, getStoredContests, saveDraws, seedIfEmpty } from './db';
 import { defaultSources, DrawSource } from './drawSources';
@@ -103,12 +104,8 @@ async function readSyncStatus(lottery: Lottery): Promise<StoredSyncStatus | null
 export interface HistorySummary extends HistoryStatus {
   /** Data (ISO) do último concurso salvo. */
   lastDate: string | null;
-  /** Epoch ms da última consulta à fonte; `null` se nunca consultou. */
-  checkedAt: number | null;
-  /** A última consulta alcançou alguma fonte. */
-  reachable: boolean | null;
-  /** O banco tem o último concurso realizado conhecido. */
-  upToDate: boolean;
+  /** O que a última consulta à fonte permite afirmar sobre o histórico salvo. */
+  confirmation: SourceConfirmation;
 }
 
 export async function getHistorySummary(lottery: Lottery): Promise<HistorySummary> {
@@ -121,12 +118,7 @@ export async function getHistorySummary(lottery: Lottery): Promise<HistorySummar
   return {
     ...status,
     lastDate: lastRow?.date ?? null,
-    checkedAt: stored?.checkedAt ?? null,
-    reachable: stored ? stored.reachable : null,
-    upToDate:
-      status.lastContest !== null &&
-      (stored?.latestKnown ?? 0) > 0 &&
-      status.lastContest >= (stored?.latestKnown ?? 0),
+    confirmation: sourceConfirmation(status.lastContest, stored, Date.now()),
   };
 }
 

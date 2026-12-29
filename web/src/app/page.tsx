@@ -112,6 +112,8 @@ export default function VolantePage() {
     trevoPerformances,
     source,
     cacheLastContest,
+    cacheExpiresAt,
+    clearManual,
     loading,
     error,
   } = usePerformanceCache(lottery);
@@ -280,6 +282,17 @@ export default function VolantePage() {
     }
   }
 
+  async function handleClearManual(): Promise<void> {
+    try {
+      await clearManual();
+      // Jogos feitos com os dados descartados saem da tela; um fechamento fica.
+      setGenerated((current) => (current?.coverage?.manualPreference ? null : current));
+      setToast(t('history.manualCleared'));
+    } catch {
+      setToast(t('history.manualClearError'));
+    }
+  }
+
   const exportFraming = useMemo((): ExportFraming | undefined => {
     if (!generatedBatch) return undefined;
     if (generatedBatch.closure) {
@@ -363,6 +376,8 @@ export default function VolantePage() {
           lottery={lottery}
           manualCache={source === 'manual'}
           manualLastContest={cacheLastContest}
+          manualExpiresAt={cacheExpiresAt}
+          onClearManual={handleClearManual}
         />
 
         <NextDrawCard nextDraw={nextDraw.data} loading={nextDraw.loading} />

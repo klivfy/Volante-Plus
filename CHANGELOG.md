@@ -26,6 +26,11 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 - **Conferência com a Caixa**: os concursos 1.532 a 2.797 da Mega-Sena e os que tinham uma só fonte foram conferidos com o portal da Caixa, em dezenas, trevos e datas. A verificação de procedência passa a acusar qualquer mudança posterior nas faixas conferidas.
 
 ### Fixed
+- **Gerador da extensão**: usava o desempenho histórico das dezenas, mas o texto copiado dizia que não. Agora usa o mesmo gerador da web, e o texto declara os pesos usados.
+- **Resultado do Backtesting (web)**: mudava a cada execução com as mesmas opções. Agora se repete, e a tela mostra a faixa em que o acaso fica em 95% das vezes.
+- **Gerador medido no Backtesting (web)**: a tela o chamava de gerador do app. O texto agora diz que ele usa os dados do backtest e que o gerador padrão não usa.
+- **Alerta de histórico parado (web e extensão)**: aparecia junto de "Em dia" quando a loteria ficava mais de 10 dias sem sorteio, como na semana da Virada. "Em dia" passa a exigir uma consulta à fonte nas últimas 24 horas.
+- **Dados do Backtesting nos jogos (web)**: o botão informa a validade de 24 horas. A tela inicial mostra até qual concurso os dados vão, quando vencem e um botão para voltar ao gerador padrão.
 - **Chaves de consentimento (web)**: apareciam encolhidas no celular, com a bolinha fora do trilho e pouco contraste quando desligadas.
 - **Aviso falso de sincronização (web)**: na primeira abertura, a tela dizia "Sem sincronização bem-sucedida" por até 60 segundos, antes de a consulta terminar.
 - **Texto a 200% e tela deitada (web)**: o seletor de modalidade e a barra inferior deixam de cortar os rótulos, e o app instalado passa a girar com o aparelho.

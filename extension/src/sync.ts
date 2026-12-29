@@ -2,7 +2,7 @@ import { loadHistorySeed } from '../../web/src/data/history';
 import { defaultSources, DrawSource } from '../../web/src/services/drawSources';
 import { syncLottery } from '../../web/src/services/historySync';
 import { Lottery } from '../../web/src/types/domain';
-import { getDraws, saveDraws, setLastSyncAt } from './storage';
+import { getDraws, saveDraws, saveSyncStatus, setLastSyncAt } from './storage';
 
 /** Intervalo do `chrome.alarms` de sincronização — o histórico é conferido de 6 em 6 horas. */
 export const SYNC_PERIOD_MINUTES = 6 * 60;
@@ -34,6 +34,11 @@ export async function syncAndCountNew(sources: DrawSource[] = defaultSources()):
         },
       });
       added += report.added;
+      await saveSyncStatus(lottery, {
+        latestKnown: report.latest,
+        checkedAt: Date.now(),
+        reachable: report.reachable,
+      });
     } catch {
       // Uma loteria com problema não impede a outra.
     }

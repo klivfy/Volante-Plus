@@ -34,6 +34,8 @@ function report(requestId: number | null, lottery: Lottery = Lottery.MEGA_SENA):
         pairedPValue: 1,
         meanLogGain: 0,
       },
+      lastTrainingContest: 1,
+      chanceRange: { low: 0, high: 1 },
       generationStrategy: 'BACKTEST_TIERS',
     },
   };

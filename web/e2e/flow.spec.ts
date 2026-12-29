@@ -138,3 +138,32 @@ test.describe('retorno do concurso', () => {
     await expect(block).toContainText('quase sempre o retorno da faixa principal é zero');
   });
 });
+
+test('backtesting repete o resultado e os dados usados podem ser desligados', async ({ page }) => {
+  test.setTimeout(90_000);
+  const run = async (): Promise<string> => {
+    await page.goto('/backtesting');
+    // Antes da hidratação, o React ainda não ouve o campo: a data se perde.
+    await expect(async () => {
+      await page.getByLabel('Data de corte').fill('2025-06-30');
+      await page.getByRole('button', { name: 'Executar backtest' }).click();
+      await expect(page.getByText('Informe uma data de corte válida')).toBeHidden({ timeout: 500 });
+    }).toPass({ timeout: 10_000 });
+    const conclusion = page.getByTestId('backtest-conclusion');
+    await expect(conclusion).toBeVisible({ timeout: 30_000 });
+    return conclusion.innerText();
+  };
+  const first = await run();
+  expect(first).toMatch(/faixa do acaso/);
+  expect(await run()).toBe(first);
+
+  await page.getByRole('button', { name: 'Usar estes dados por 24 horas' }).click();
+  const notice = page.getByTestId('history-manual-cache');
+  await expect(notice).toContainText(/concursos até o \d+\. Valem até \d{2}\/\d{2}/);
+
+  await page.getByRole('button', { name: 'Voltar ao gerador padrão' }).click();
+  await expect(notice).toBeHidden();
+  await page.reload();
+  await expect(page.getByTestId('data-source-indicator')).toContainText('O histórico não influencia');
+  await expect(notice).toBeHidden();
+});
