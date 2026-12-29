@@ -6,6 +6,7 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 
 ### Adicionado (fechamento e lote)
 
+- Web: "Comparar tamanhos e garantias" mostra jogos, custo e chance de cada fechamento antes de marcar as dezenas. Na Quina o total é aproximado até as dezenas serem marcadas.
 - Web: "Compartilhar lote" manda o lote inteiro, com a ressalva, no cartão dos jogos gerados e em "Meus jogos". Onde o navegador não compartilha, o texto é copiado.
 - Web: botão "Limpar" no volante do fechamento.
 - Web: dezenas marcadas, jogos e custo ficam presos ao pé da tela enquanto o volante rola.

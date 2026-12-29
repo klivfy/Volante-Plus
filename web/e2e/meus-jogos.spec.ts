@@ -135,3 +135,29 @@ test('limpar as dezenas, ver o resumo sem rolar e compartilhar o lote', async ({
   expect(shared?.title).toMatch(/Volante\+, Mega-Sena: \d+ jogos?/);
   expect(shared?.text).toContain('Jogo 01:');
 });
+
+test('o simulador compara fechamentos antes de marcar e bate com o lote gerado', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Gerar jogos' })).toBeEnabled({ timeout: 15_000 });
+  await page.getByRole('button', { name: 'Fechamento' }).click();
+  await page.getByRole('button', { name: 'Comparar tamanhos e garantias' }).click();
+  const table = page.getByTestId('closure-simulator');
+  await expect(table.locator('tbody')).toHaveCount(9);
+  await expect(table.locator('tbody').filter({ hasText: '134 jogos' })).toContainText(/^15.*R\$\s804,00/);
+
+  for (let n = 1; n <= 10; n++) await page.getByRole('button', { name: String(n), exact: true }).click();
+  const current = table.locator('tbody[aria-current]');
+  await expect(current).toContainText('20 jogos');
+  await expect(page.getByTestId('closure-summary')).toContainText('20 jogos');
+  await page.getByRole('button', { name: 'Gerar fechamento' }).click();
+  await expect(page.getByRole('button', { name: 'Mostrar todos os 20 jogos' })).toBeVisible();
+
+  // Quina: total aproximado até as dezenas serem marcadas; depois, o mesmo do resumo.
+  await page.getByRole('button', { name: 'Quina', exact: true }).click();
+  await expect(table).toContainText('cerca de 82 jogos');
+  for (let n = 1; n <= 11; n++) await page.getByRole('button', { name: String(n), exact: true }).click();
+  const summary = page.getByTestId('closure-summary');
+  await expect(summary).toContainText(/\d+ jogos/);
+  const games = (await summary.innerText()).match(/\d+ jogos/)![0];
+  await expect(current.getByRole('cell').last()).toContainText(new RegExp(`^${games}`));
+});

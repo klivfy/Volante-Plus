@@ -64,19 +64,19 @@ export default function ClosureSummary({ lottery, poolSize, preview, missing, mi
                 {t('fechamento.overLimit', { max: MAX_GAMES })}
               </Typography>
             )}
-        </>
-      ) : (
-        <Typography variant="body2">
-          {t(preview.status === 'failed' ? 'fechamento.previewError' : 'fechamento.calculating')}
+          </>
+        ) : (
+          <Typography variant="body2">
+            {t(preview.status === 'failed' ? 'fechamento.previewError' : 'fechamento.calculating')}
+          </Typography>
+        )}
+      </Box>
+      {/* Fora do resumo fixo, para ele ocupar pouco da tela. */}
+      {missing === 0 && preview.status === 'ready' && !overLimit && (
+        <Typography variant="body2" color="text.secondary">
+          {t('fechamento.costNote', { price: formatBrl(betPrice) })}
         </Typography>
       )}
-    </Box>
-    {/* Fora do resumo fixo, para ele ocupar pouco da tela. */}
-    {missing === 0 && preview.status === 'ready' && !overLimit && (
-      <Typography variant="body2" color="text.secondary">
-        {t('fechamento.costNote', { price: formatBrl(betPrice) })}
-      </Typography>
-    )}
     </>
   );
 }

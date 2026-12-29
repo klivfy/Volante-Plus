@@ -23,6 +23,7 @@ import BatchOddsPanel from '@/components/BatchOddsPanel';
 import BatchGames from '@/components/BatchGames';
 import BatchMeta from '@/components/BatchMeta';
 import BatchToolbar from '@/components/BatchToolbar';
+import ClosureSimulator from '@/components/ClosureSimulator';
 import ClosureSummary from '@/components/ClosureSummary';
 import GameCountControl from '@/components/GameCountControl';
 import HistoryStatus from '@/components/HistoryStatus';
@@ -367,6 +368,12 @@ export default function VolantePage() {
                 <Box sx={{ mb: 2 }} />
                 {closureMode ? (
                   <>
+                    <ClosureSimulator
+                      lottery={lottery}
+                      poolSize={pool.length}
+                      guarantee={guarantee}
+                      preview={closurePreview}
+                    />
                     <NumberPicker
                       universe={rules.numberUniverse}
                       selected={pool}
