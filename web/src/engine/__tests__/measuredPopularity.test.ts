@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { Lottery } from '../../types/domain';
-import { POPULARITY_MODELS, measuredPopularity, measuredPopularityScore, popularityScore } from '../measuredPopularity';
+import { POPULARITY_MODELS, cappedPopularityScore, measuredPopularity, measuredPopularityScore, popularityScore } from '../measuredPopularity';
 import { lotteryRules } from '../prizeRules';
 import { createSeededRandom } from '../random';
 import { suggestCoveredBatch } from '../suggestionModel';
@@ -105,5 +105,51 @@ describe('só popularidade medida', () => {
     const pool = [1, 5, 9, 14, 20, 27, 33, 41, 50];
     const batch = generateClosure(Lottery.MAIS_MILIONARIA, pool, 4, { popularity: measuredPopularityScore });
     expect(batch.games).toHaveLength(closureGamesCount(Lottery.MAIS_MILIONARIA, pool, 4, measuredPopularityScore));
+  });
+});
+
+describe('busca maior de lotes', () => {
+  it('o limite empata os jogos abaixo da faixa medida e não mexe nos outros', () => {
+    for (const [lottery, model] of Object.entries(POPULARITY_MODELS) as [Lottery, typeof POPULARITY_MODELS[Lottery]][]) {
+      const order = model!.numberWeights.map((weight, i) => ({ weight, number: i + 1 }))
+        .sort((a, b) => a.weight - b.weight).map(({ number }) => number);
+      const size = lottery === Lottery.QUINA ? 5 : 6;
+      const [least, next] = [order.slice(0, size), order.slice(1, size + 1)];
+      expect(popularityScore(lottery, least)).toBeLessThan(popularityScore(lottery, next));
+      expect(cappedPopularityScore(lottery, least)).toBe(cappedPopularityScore(lottery, next));
+      expect(cappedPopularityScore(lottery, [1, 2, 3, 4, 5, 6].slice(0, size)))
+        .toBe(popularityScore(lottery, [1, 2, 3, 4, 5, 6].slice(0, size)));
+    }
+    expect(cappedPopularityScore(Lottery.MAIS_MILIONARIA, [1, 2, 3, 4, 5, 6])).toBe(0);
+  });
+
+  it.each([Lottery.MEGA_SENA, Lottery.QUINA])('%s: 5.000 lotes são menos disputados que 200, com a mesma cobertura', (lottery) => {
+    const exponent = POPULARITY_MODELS[lottery]!.exponents.estimated;
+    const run = (options: Partial<Parameters<typeof suggestCoveredBatch>[3]>) => {
+      let total = 0;
+      const covered = new Set<number>();
+      const games = new Set<string>();
+      for (let seed = 1; seed <= 25; seed++) {
+        const { batch, coverage } = suggestCoveredBatch(lottery, 4, [], { random: createSeededRandom(seed), ...options });
+        covered.add(coverage.favorableResults);
+        for (const { numbers } of batch.games) {
+          total += measuredPopularity(lottery, numbers, exponent)! / 100;
+          games.add([...numbers].sort((a, b) => a - b).join('-'));
+        }
+      }
+      return { total, covered: [...covered], distinct: games.size };
+    };
+    const current = run({});
+    const wide = run({ popularity: cappedPopularityScore, measuredCandidates: 5_000 });
+    expect(wide.total).toBeLessThan(current.total - 0.02);
+    expect(wide.covered).toEqual(current.covered);
+    expect(wide.distinct).toBe(100);
+  });
+
+  it('a quantidade de lotes não vale para a modalidade sem medição', () => {
+    const generate = (measuredCandidates?: number) => suggestCoveredBatch(Lottery.MAIS_MILIONARIA, 2, [], {
+      random: createSeededRandom(3), measuredCandidates,
+    }).batch;
+    expect(generate(5_000)).toEqual(generate());
   });
 });

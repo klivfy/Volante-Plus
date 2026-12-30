@@ -1,0 +1,608 @@
+{
+ "check": {
+  "formula": 2.4839,
+  "counted": 2.4273
+ },
+ "rows": [
+  {
+   "lottery": "megasena",
+   "count": 2,
+   "n": 200,
+   "r": 8.891,
+   "rError": 0.33316,
+   "estimated": 0.71986,
+   "theoretical": 0.54858,
+   "breakEven": null
+  },
+  {
+   "lottery": "megasena",
+   "count": 2,
+   "n": 500,
+   "r": 12.655,
+   "rError": 0.46534,
+   "estimated": 0.7009,
+   "theoretical": 0.52257,
+   "breakEven": 15790
+  },
+  {
+   "lottery": "megasena",
+   "count": 2,
+   "n": 1000,
+   "r": 17.647,
+   "rError": 0.56076,
+   "estimated": 0.68842,
+   "theoretical": 0.5058,
+   "breakEven": 11258
+  },
+  {
+   "lottery": "megasena",
+   "count": 2,
+   "n": 2000,
+   "r": 23.259,
+   "rError": 0.7158,
+   "estimated": 0.67841,
+   "theoretical": 0.49257,
+   "breakEven": 9044.8
+  },
+  {
+   "lottery": "megasena",
+   "count": 2,
+   "n": 5000,
+   "r": 33.075,
+   "rError": 1.0788,
+   "estimated": 0.6684,
+   "theoretical": 0.47955,
+   "breakEven": 6670.7
+  },
+  {
+   "lottery": "megasena",
+   "count": 2,
+   "n": 20000,
+   "r": 62.637,
+   "rError": 1.8227,
+   "estimated": 0.65586,
+   "theoretical": 0.46352,
+   "breakEven": 3733.4
+  },
+  {
+   "lottery": "megasena",
+   "count": 3,
+   "n": 200,
+   "r": 4.0525,
+   "rError": 0.16277,
+   "estimated": 0.77309,
+   "theoretical": 0.62509,
+   "breakEven": null
+  },
+  {
+   "lottery": "megasena",
+   "count": 3,
+   "n": 500,
+   "r": 5.0046,
+   "rError": 0.21493,
+   "estimated": 0.7557,
+   "theoretical": 0.59977,
+   "breakEven": 38169
+  },
+  {
+   "lottery": "megasena",
+   "count": 3,
+   "n": 1000,
+   "r": 6.2089,
+   "rError": 0.26603,
+   "estimated": 0.74372,
+   "theoretical": 0.58272,
+   "breakEven": 28462
+  },
+  {
+   "lottery": "megasena",
+   "count": 3,
+   "n": 2000,
+   "r": 7.3847,
+   "rError": 0.3402,
+   "estimated": 0.73242,
+   "theoretical": 0.56673,
+   "breakEven": 25512
+  },
+  {
+   "lottery": "megasena",
+   "count": 3,
+   "n": 5000,
+   "r": 9.169,
+   "rError": 0.41372,
+   "estimated": 0.71882,
+   "theoretical": 0.5473,
+   "breakEven": 22168
+  },
+  {
+   "lottery": "megasena",
+   "count": 3,
+   "n": 20000,
+   "r": 11.149,
+   "rError": 0.60457,
+   "estimated": 0.70264,
+   "theoretical": 0.52512,
+   "breakEven": 20747
+  },
+  {
+   "lottery": "megasena",
+   "count": 4,
+   "n": 200,
+   "r": 2.6639,
+   "rError": 0.1081,
+   "estimated": 0.80851,
+   "theoretical": 0.67912,
+   "breakEven": null
+  },
+  {
+   "lottery": "megasena",
+   "count": 4,
+   "n": 500,
+   "r": 3.0836,
+   "rError": 0.13417,
+   "estimated": 0.79467,
+   "theoretical": 0.65813,
+   "breakEven": 51705
+  },
+  {
+   "lottery": "megasena",
+   "count": 4,
+   "n": 1000,
+   "r": 3.5358,
+   "rError": 0.15851,
+   "estimated": 0.78151,
+   "theoretical": 0.63806,
+   "breakEven": 48537
+  },
+  {
+   "lottery": "megasena",
+   "count": 4,
+   "n": 2000,
+   "r": 4.3364,
+   "rError": 0.19776,
+   "estimated": 0.77392,
+   "theoretical": 0.62699,
+   "breakEven": 32417
+  },
+  {
+   "lottery": "megasena",
+   "count": 4,
+   "n": 5000,
+   "r": 5.1317,
+   "rError": 0.25538,
+   "estimated": 0.76196,
+   "theoretical": 0.60925,
+   "breakEven": 29566
+  },
+  {
+   "lottery": "megasena",
+   "count": 4,
+   "n": 20000,
+   "r": 6.7365,
+   "rError": 0.46982,
+   "estimated": 0.74477,
+   "theoretical": 0.58438,
+   "breakEven": 24534
+  },
+  {
+   "lottery": "megasena",
+   "count": 6,
+   "n": 200,
+   "r": 1.6487,
+   "rError": 0.056777,
+   "estimated": 0.86682,
+   "theoretical": 0.77053,
+   "breakEven": null
+  },
+  {
+   "lottery": "megasena",
+   "count": 6,
+   "n": 500,
+   "r": 1.882,
+   "rError": 0.064899,
+   "estimated": 0.85308,
+   "theoretical": 0.74954,
+   "breakEven": 61533
+  },
+  {
+   "lottery": "megasena",
+   "count": 6,
+   "n": 1000,
+   "r": 2.0185,
+   "rError": 0.082149,
+   "estimated": 0.84458,
+   "theoretical": 0.73488,
+   "breakEven": 62847
+  },
+  {
+   "lottery": "megasena",
+   "count": 6,
+   "n": 2000,
+   "r": 2.3212,
+   "rError": 0.10687,
+   "estimated": 0.83816,
+   "theoretical": 0.72462,
+   "breakEven": 44538
+  },
+  {
+   "lottery": "megasena",
+   "count": 6,
+   "n": 5000,
+   "r": 2.779,
+   "rError": 0.14905,
+   "estimated": 0.82826,
+   "theoretical": 0.70912,
+   "breakEven": 35651
+  },
+  {
+   "lottery": "megasena",
+   "count": 6,
+   "n": 20000,
+   "r": 2.9948,
+   "rError": 0.25266,
+   "estimated": 0.81585,
+   "theoretical": 0.68983,
+   "breakEven": 39569
+  },
+  {
+   "lottery": "megasena",
+   "count": 8,
+   "n": 200,
+   "r": 1.3357,
+   "rError": 0.031357,
+   "estimated": 0.91327,
+   "theoretical": 0.84676,
+   "breakEven": null
+  },
+  {
+   "lottery": "megasena",
+   "count": 8,
+   "n": 500,
+   "r": 1.2927,
+   "rError": 0.039576,
+   "estimated": 0.90536,
+   "theoretical": 0.83352,
+   "breakEven": -144340
+  },
+  {
+   "lottery": "megasena",
+   "count": 8,
+   "n": 1000,
+   "r": 1.4563,
+   "rError": 0.049495,
+   "estimated": 0.89997,
+   "theoretical": 0.8251,
+   "breakEven": 86417
+  },
+  {
+   "lottery": "megasena",
+   "count": 8,
+   "n": 2000,
+   "r": 1.4478,
+   "rError": 0.06098,
+   "estimated": 0.89456,
+   "theoretical": 0.81556,
+   "breakEven": 130770
+  },
+  {
+   "lottery": "megasena",
+   "count": 8,
+   "n": 5000,
+   "r": 1.3908,
+   "rError": 0.079378,
+   "estimated": 0.8878,
+   "theoretical": 0.80398,
+   "breakEven": 362330
+  },
+  {
+   "lottery": "megasena",
+   "count": 8,
+   "n": 20000,
+   "r": 1.5185,
+   "rError": 0.16476,
+   "estimated": 0.87804,
+   "theoretical": 0.78755,
+   "breakEven": 151060
+  },
+  {
+   "lottery": "quina",
+   "count": 2,
+   "n": 200,
+   "r": 9.4696,
+   "rError": 0.35772,
+   "estimated": 0.71514,
+   "theoretical": 0.54791,
+   "breakEven": null
+  },
+  {
+   "lottery": "quina",
+   "count": 2,
+   "n": 500,
+   "r": 14.922,
+   "rError": 0.48944,
+   "estimated": 0.69138,
+   "theoretical": 0.51559,
+   "breakEven": 5272.7
+  },
+  {
+   "lottery": "quina",
+   "count": 2,
+   "n": 1000,
+   "r": 19.478,
+   "rError": 0.63474,
+   "estimated": 0.67937,
+   "theoretical": 0.49986,
+   "breakEven": 4324.8
+  },
+  {
+   "lottery": "quina",
+   "count": 2,
+   "n": 2000,
+   "r": 26.757,
+   "rError": 0.77243,
+   "estimated": 0.67036,
+   "theoretical": 0.4881,
+   "breakEven": 3134.3
+  },
+  {
+   "lottery": "quina",
+   "count": 2,
+   "n": 5000,
+   "r": 42.072,
+   "rError": 1.0869,
+   "estimated": 0.66048,
+   "theoretical": 0.47546,
+   "breakEven": 2028.7
+  },
+  {
+   "lottery": "quina",
+   "count": 2,
+   "n": 20000,
+   "r": 75.699,
+   "rError": 1.8784,
+   "estimated": 0.6513,
+   "theoretical": 0.46387,
+   "breakEven": 1166.4
+  },
+  {
+   "lottery": "quina",
+   "count": 3,
+   "n": 200,
+   "r": 4.838,
+   "rError": 0.19748,
+   "estimated": 0.75667,
+   "theoretical": 0.60662,
+   "breakEven": null
+  },
+  {
+   "lottery": "quina",
+   "count": 3,
+   "n": 500,
+   "r": 6.1084,
+   "rError": 0.25887,
+   "estimated": 0.73965,
+   "theoretical": 0.58216,
+   "breakEven": 10811
+  },
+  {
+   "lottery": "quina",
+   "count": 3,
+   "n": 1000,
+   "r": 8.3126,
+   "rError": 0.32611,
+   "estimated": 0.72824,
+   "theoretical": 0.56628,
+   "breakEven": 6600.9
+  },
+  {
+   "lottery": "quina",
+   "count": 3,
+   "n": 2000,
+   "r": 8.7486,
+   "rError": 0.37545,
+   "estimated": 0.71793,
+   "theoretical": 0.55181,
+   "breakEven": 7990.9
+  },
+  {
+   "lottery": "quina",
+   "count": 3,
+   "n": 5000,
+   "r": 11.717,
+   "rError": 0.54266,
+   "estimated": 0.70315,
+   "theoretical": 0.53174,
+   "breakEven": 6275.9
+  },
+  {
+   "lottery": "quina",
+   "count": 3,
+   "n": 20000,
+   "r": 16.988,
+   "rError": 0.82236,
+   "estimated": 0.6877,
+   "theoretical": 0.5109,
+   "breakEven": 4579.3
+  },
+  {
+   "lottery": "quina",
+   "count": 4,
+   "n": 200,
+   "r": 3.2713,
+   "rError": 0.13789,
+   "estimated": 0.79155,
+   "theoretical": 0.65865,
+   "breakEven": null
+  },
+  {
+   "lottery": "quina",
+   "count": 4,
+   "n": 500,
+   "r": 4.0741,
+   "rError": 0.16378,
+   "estimated": 0.77631,
+   "theoretical": 0.6357,
+   "breakEven": 11483
+  },
+  {
+   "lottery": "quina",
+   "count": 4,
+   "n": 1000,
+   "r": 4.2672,
+   "rError": 0.2004,
+   "estimated": 0.76426,
+   "theoretical": 0.61777,
+   "breakEven": 16576
+  },
+  {
+   "lottery": "quina",
+   "count": 4,
+   "n": 2000,
+   "r": 5.6906,
+   "rError": 0.25417,
+   "estimated": 0.75309,
+   "theoretical": 0.60221,
+   "breakEven": 9616.8
+  },
+  {
+   "lottery": "quina",
+   "count": 4,
+   "n": 5000,
+   "r": 6.8013,
+   "rError": 0.33503,
+   "estimated": 0.73989,
+   "theoretical": 0.58277,
+   "breakEven": 8854.5
+  },
+  {
+   "lottery": "quina",
+   "count": 4,
+   "n": 20000,
+   "r": 9.7079,
+   "rError": 0.57252,
+   "estimated": 0.72353,
+   "theoretical": 0.55997,
+   "breakEven": 6393.7
+  },
+  {
+   "lottery": "quina",
+   "count": 6,
+   "n": 200,
+   "r": 1.8454,
+   "rError": 0.073537,
+   "estimated": 0.8417,
+   "theoretical": 0.73538,
+   "breakEven": null
+  },
+  {
+   "lottery": "quina",
+   "count": 6,
+   "n": 500,
+   "r": 2.3362,
+   "rError": 0.095374,
+   "estimated": 0.82529,
+   "theoretical": 0.70971,
+   "breakEven": 13481
+  },
+  {
+   "lottery": "quina",
+   "count": 6,
+   "n": 1000,
+   "r": 2.5379,
+   "rError": 0.11241,
+   "estimated": 0.81381,
+   "theoretical": 0.69148,
+   "breakEven": 16245
+  },
+  {
+   "lottery": "quina",
+   "count": 6,
+   "n": 2000,
+   "r": 3.1668,
+   "rError": 0.15754,
+   "estimated": 0.80542,
+   "theoretical": 0.6797,
+   "breakEven": 11072
+  },
+  {
+   "lottery": "quina",
+   "count": 6,
+   "n": 5000,
+   "r": 3.989,
+   "rError": 0.20048,
+   "estimated": 0.79325,
+   "theoretical": 0.66116,
+   "breakEven": 9115.2
+  },
+  {
+   "lottery": "quina",
+   "count": 6,
+   "n": 20000,
+   "r": 4.6526,
+   "rError": 0.347,
+   "estimated": 0.77928,
+   "theoretical": 0.64015,
+   "breakEven": 8967.7
+  },
+  {
+   "lottery": "quina",
+   "count": 8,
+   "n": 200,
+   "r": 1.5743,
+   "rError": 0.052932,
+   "estimated": 0.87123,
+   "theoretical": 0.78225,
+   "breakEven": null
+  },
+  {
+   "lottery": "quina",
+   "count": 8,
+   "n": 500,
+   "r": 1.6749,
+   "rError": 0.063015,
+   "estimated": 0.85901,
+   "theoretical": 0.76255,
+   "breakEven": 36705
+  },
+  {
+   "lottery": "quina",
+   "count": 8,
+   "n": 1000,
+   "r": 1.8462,
+   "rError": 0.07732,
+   "estimated": 0.85126,
+   "theoretical": 0.75079,
+   "breakEven": 22215
+  },
+  {
+   "lottery": "quina",
+   "count": 8,
+   "n": 2000,
+   "r": 2.2336,
+   "rError": 0.097035,
+   "estimated": 0.84382,
+   "theoretical": 0.73836,
+   "breakEven": 12575
+  },
+  {
+   "lottery": "quina",
+   "count": 8,
+   "n": 5000,
+   "r": 2.4934,
+   "rError": 0.1364,
+   "estimated": 0.83348,
+   "theoretical": 0.72182,
+   "breakEven": 12424
+  },
+  {
+   "lottery": "quina",
+   "count": 8,
+   "n": 20000,
+   "r": 2.8011,
+   "rError": 0.24847,
+   "estimated": 0.82078,
+   "theoretical": 0.70209,
+   "breakEven": 12439
+  }
+ ]
+}

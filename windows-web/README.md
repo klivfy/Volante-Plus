@@ -25,6 +25,10 @@ backtesting não entram nos jogos, e a popularidade das dezenas só é usada na
 Mega-Sena e na Quina, onde foi medida. O site segue com as regras anteriores
 (`web/src/config/generation.ts`).
 
+Na Mega-Sena e na Quina, cada geração compara 5.000 lotes de mesma chance (500 para 2
+jogos) e fica com o menos disputado. O site compara 200. Motivo da quantidade em
+`docs/estudos/lotes-comparados/`.
+
 ## Gerar no Windows
 
 Precisa de Node.js 22.

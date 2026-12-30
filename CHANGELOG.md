@@ -12,7 +12,15 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 - O teste contra o acaso mede a velocidade do computador e ajusta a quantidade de repetições para
   terminar em cerca de um minuto.
 
+- Mega-Sena e Quina no programa do Windows (só nele): a geração compara 5.000 lotes de mesma chance em
+  vez de 200, ou 500 quando são só 2 jogos, e fica com o menos disputado. Com 4 jogos, a disputa
+  estimada cai de 0,81 para 0,76 da média na Mega-Sena e de 0,79 para 0,74 na Quina. A chance de
+  acertar não muda (`docs/estudos/lotes-comparados/`).
+
 ### Registrado (rede neural)
+
+- Uma rede neural para a popularidade das dezenas não passou no critério registrado. O modelo atual
+  continua (`docs/estudos/rede-popularidade/`).
 
 - Critério do teste de uma rede neural para as dezenas, antes de treinar
   (`docs/estudos/rede-dezenas/protocolo.md`). Nada muda na geração.
