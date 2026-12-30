@@ -2,6 +2,7 @@ import { Draw, Lottery, NumberPerformance } from '../../types/domain';
 import type { BacktestOptions } from '../backtestEngine';
 import { collisionTest } from '../drawDependence';
 import { frequencyFairnessTest } from '../fairnessTests';
+import { runNullTest } from '../nullTest';
 import { numberEvidence } from '../numberEvidence';
 import { periodEvidence } from '../periodEvidence';
 import { DrawSpace, drawSpace } from '../prizeRules';
@@ -10,6 +11,7 @@ import { multiCutWalkForward, stabilityAnalysis } from '../walkForwardMulti';
 import {
   CalibrationEntry,
   FPR_TOLERANCE_PTS,
+  GATE_RUNS,
   monteCarloEntries,
   SMOKE_HISTORY_LENGTH,
   SMOKE_RUNS,
@@ -175,6 +177,10 @@ const periodSignal = (lottery: Lottery, space: DrawSpace): CalibrationSignal => 
 const panelSignal = (lottery: Lottery, space: DrawSpace): CalibrationSignal => (draws) =>
   numberSignal(lottery, space)(draws) || periodSignal(lottery, space)(draws);
 
+/** 39 repetições: o menor valor p possível, 1/40, é igual ao alfa. */
+const nullTestSignal = (lottery: Lottery): CalibrationSignal => (draws) =>
+  runNullTest(lottery, [...draws], { replicates: 39 }).verdict !== 'consistente-com-o-acaso';
+
 /** Adaptadores por identificador de catálogo (cobertura 100% exigida). */
 export const CALIBRATION_SIGNALS: Record<string, CalibrationSignal> = {
   'numberEvidence (dezenas)': numberSignal(Lottery.MEGA_SENA, 'numbers'),
@@ -211,6 +217,8 @@ export const CALIBRATION_SIGNALS: Record<string, CalibrationSignal> = {
       0
     );
   },
+  'nullTest (Mega-Sena)': nullTestSignal(Lottery.MEGA_SENA),
+  'nullTest (Quina)': nullTestSignal(Lottery.QUINA),
 };
 
 /**
@@ -218,7 +226,7 @@ export const CALIBRATION_SIGNALS: Record<string, CalibrationSignal> = {
  * seedBase..seedBase+N−1) e contagem de sinalizações.
  */
 export function calibrate(
-  entry: Pick<CalibrationEntry, 'method' | 'alpha'> & { alpha: number },
+  entry: Pick<CalibrationEntry, 'method' | 'alpha' | 'minRate'> & { alpha: number },
   options: {
     runs: number;
     historyLength: number;
@@ -248,7 +256,8 @@ export function calibrate(
     fpr,
     ci,
     bound,
-    verdict: ci.upper <= bound ? 'PASS' : 'FAIL',
+    verdict:
+      ci.upper <= bound && (runs < GATE_RUNS || fpr >= (entry.minRate ?? 0)) ? 'PASS' : 'FAIL',
   };
 }
 
@@ -264,6 +273,8 @@ export const CALIBRATION_LOTTERY: Record<string, Lottery> = {
   frequencyFairnessTest: Lottery.MEGA_SENA,
   'chiSquareGlobal (numberEvidence)': Lottery.MEGA_SENA,
   'walkForwardMulti (stabilityAnalysis)': Lottery.MEGA_SENA,
+  'nullTest (Mega-Sena)': Lottery.MEGA_SENA,
+  'nullTest (Quina)': Lottery.QUINA,
 };
 
 /**
@@ -323,7 +334,7 @@ export function runSmokeCalibration(options: SmokeOptions = {}): {
     if (!signal || entry.alpha === null) {
       throw new Error(`método sem adaptador/α no catálogo: ${entry.method}`);
     }
-    return calibrate({ method: entry.method, alpha: entry.alpha }, {
+    return calibrate({ method: entry.method, alpha: entry.alpha, minRate: entry.minRate }, {
       runs: resolved.runs,
       historyLength: resolved.historyLength,
       seedBase: resolved.seedBase,

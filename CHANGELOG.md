@@ -4,6 +4,12 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 
 ## [Unreleased]
 
+### Adicionado (teste contra o acaso)
+
+- Programa do Windows (só nele): a Análise Avançada compara os pesos do histórico com os mesmos pesos
+  trocados de dezena ao acaso, no processador e na placa de vídeo. Mais repetições deixam o valor p mais
+  preciso. Não mudam a chance de acertar. Mega-Sena e Quina.
+
 ### Mudado (fechamento da Quina)
 
 - Web: fechamentos da Quina com menos jogos e a mesma garantia. Com 11 dezenas e quadra garantida,

@@ -37,3 +37,8 @@ test('os testes de aleatoriedade terminam e mostram o resultado', async ({ page 
   await expect(page.getByText(/z-score/)).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText(/Calculando/)).toHaveCount(0);
 });
+
+test('o site não mostra o teste contra o acaso, que é só do programa do Windows', async ({ page }) => {
+  await expect(page.getByRole('button', { name: /Aleatoriedade do sorteio/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Teste contra o acaso/ })).toHaveCount(0);
+});

@@ -8,6 +8,15 @@ Sem internet, funcionam as telas e o histórico embutido na versão. Com
 internet, o programa busca concursos novos e o próximo sorteio nas mesmas
 fontes do site.
 
+## Placa de vídeo
+
+O teste contra o acaso (Análise Avançada) usa o processador e, quando há uma
+placa de vídeo com WebGPU, também ela. Sem adaptador, com adaptador só por
+software, ou se a placa falhar, demorar demais ou devolver um número diferente
+do processador, o cálculo segue só no processador, com os mesmos resultados por
+repetição. Sem placa de vídeo, são 5.000 repetições em vez de 20.000. Detalhes em
+[`docs/calculo-gpu.md`](../docs/calculo-gpu.md).
+
 ## Gerar no Windows
 
 Precisa de Node.js 22.
@@ -20,7 +29,8 @@ npm run dist       # dist/VolantePlus-Web-<versão>-setup.exe
 ```
 
 `npm start` abre sem instalar. `node smoke.mjs "dist/win-unpacked/Volante+.exe"`
-abre o programa sem internet e confere telas, histórico e persistência.
+abre o programa sem internet e confere telas, histórico, persistência e o
+WebGPU (registra o adaptador; a falta dele não reprova).
 
 ## Publicar uma versão
 

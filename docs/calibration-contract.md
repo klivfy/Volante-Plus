@@ -206,6 +206,22 @@ Dois limites:
   decide nada: a trava do gerador usa a evidência em concursos novos, que
   admite releitura.
 
+### Teste contra o acaso (N = 2.000, semente 20261028, 30/12/2026)
+
+`nullTest` compara os acertos dos pesos do histórico com os dos mesmos pesos
+trocados de dezena ao acaso ([`calculo-gpu.md`](calculo-gpu.md)). O α é de 2,5%
+por modalidade, porque são duas. O adaptador usa 400 concursos e 39 repetições,
+em que o menor valor p possível é 1/40. Os dois métodos ficam fora da fumaça e
+são medidos no gate, que fica cerca de 5 minutos mais longo.
+
+| Método | FPR medido | IC 95% | Limite | Veredito |
+|---|---|---|---|---|
+| nullTest (Mega-Sena) | 2,9% | [2,2; 3,7] | 4,5% | PASS |
+| nullTest (Quina) | 2,5% | [1,9; 3,2] | 4,5% | PASS |
+
+Além do limite, há um piso: taxa de pelo menos 1,5% (`minRate` no catálogo),
+conferida só com N ≥ 2.000. Sem ele, um teste que nunca acusa nada passaria.
+
 ## Regras de governança
 
 1. **Alterar `alpha`** de qualquer método exige pull request dedicado com

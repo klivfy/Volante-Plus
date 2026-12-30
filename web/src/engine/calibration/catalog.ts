@@ -1,4 +1,5 @@
 import { Lottery } from '../../types/domain';
+import { NULL_TEST_ALPHA } from '../nullTest';
 import { PERIOD_ALPHA } from '../periodEvidence';
 
 /**
@@ -39,6 +40,11 @@ export interface CalibrationEntry {
    * N = 2.000) é da Fase 3 e cobre todos os métodos `monte-carlo`.
    */
   smoke: boolean;
+  /**
+   * Taxa mínima de sinalizações, conferida só a partir de `GATE_RUNS`: reprova
+   * um teste que nunca acusa nada.
+   */
+  minRate?: number;
 }
 
 export const FPR_TOLERANCE_PTS = 2;
@@ -146,6 +152,26 @@ export const CALIBRATION_CATALOG: readonly CalibrationEntry[] = [
     surface: 'Backtesting (análise de estabilidade)',
     lottery: Lottery.MEGA_SENA,
     smoke: false,
+  },
+  {
+    method: 'nullTest (Mega-Sena)',
+    claim: 'Pesos do histórico contra os mesmos pesos trocados de dezena ao acaso, valor p bicaudal',
+    alpha: NULL_TEST_ALPHA,
+    kind: 'monte-carlo',
+    surface: 'Teste contra o acaso (programa do Windows)',
+    lottery: Lottery.MEGA_SENA,
+    smoke: false,
+    minRate: 0.015,
+  },
+  {
+    method: 'nullTest (Quina)',
+    claim: 'Pesos do histórico contra os mesmos pesos trocados de dezena ao acaso, valor p bicaudal',
+    alpha: NULL_TEST_ALPHA,
+    kind: 'monte-carlo',
+    surface: 'Teste contra o acaso (programa do Windows)',
+    lottery: Lottery.QUINA,
+    smoke: false,
+    minRate: 0.015,
   },
   {
     method: 'hypergeometricChances',

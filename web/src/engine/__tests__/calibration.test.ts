@@ -9,6 +9,7 @@ import {
 } from '../calibration/catalog';
 import { honestHistory, lotterySpec } from '../calibration/honestHistory';
 import {
+  calibrate,
   CALIBRATION_LOTTERY,
   CALIBRATION_SIGNALS,
   hitsToPerformances,
@@ -110,6 +111,24 @@ describe('contrato de calibração', () => {
     expect(smokeIds).toHaveLength(9);
     expect(smokeIds).toContain('numberEvidence (dezenas)');
     expect(smokeIds).toContain('collisionTest');
+  });
+});
+
+describe('taxa mínima de sinalizações', () => {
+  const silent = (runs: number) =>
+    calibrate({ method: 'nullTest (Quina)', alpha: 0.025, minRate: 0.015 }, {
+      runs, historyLength: 1, seedBase: SMOKE_SEED_BASE, tolerancePts: 2, signal: () => false,
+    }).verdict;
+
+  it('no gate, reprova quem nunca acusa; abaixo dele, não se aplica', () => {
+    expect(silent(2000)).toBe('FAIL');
+    expect(silent(300)).toBe('PASS');
+  });
+
+  it('os dois testes contra o acaso declaram o piso e ficam fora da fumaça', () => {
+    const entries = CALIBRATION_CATALOG.filter((entry) => entry.method.startsWith('nullTest'));
+    expect(entries).toHaveLength(2);
+    for (const entry of entries) expect(entry).toMatchObject({ alpha: 0.025, smoke: false, minRate: 0.015 });
   });
 });
 

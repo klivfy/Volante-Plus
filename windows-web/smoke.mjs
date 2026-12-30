@@ -1,5 +1,5 @@
 // Abre o programa sem internet e confere o que ele promete: telas, histórico
-// embutido e dados mantidos ao reabrir. Uso: node smoke.mjs <executável>
+// embutido, dados mantidos ao reabrir e WebGPU na página e em worker. Uso: node smoke.mjs <executável>
 import assert from 'node:assert';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -22,8 +22,23 @@ const countDraws = () =>
     };
   });
 
-async function open() {
-  const app = await _electron.launch({ executablePath, args });
+// Roda na página e no worker. Sem adaptador é normal em máquina sem placa de vídeo.
+const probeGpu = async () => {
+  if (!navigator.gpu) return { api: false };
+  const timeout = new Promise((done) => setTimeout(done, 5_000, 'sem resposta'));
+  try {
+    const adapter = await Promise.race([navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }), timeout]);
+    if (adapter === 'sem resposta') return { api: true, adapter };
+    if (!adapter) return { api: true, adapter: 'nenhum' };
+    const { vendor, architecture, description, isFallbackAdapter } = adapter.info;
+    return { api: true, adapter: { vendor, architecture, description, software: isFallbackAdapter } };
+  } catch (error) {
+    return { api: true, adapter: `erro: ${error.message}` };
+  }
+};
+
+async function open(options) {
+  const app = await _electron.launch({ executablePath, args, ...options });
   return { app, page: await app.firstWindow() };
 }
 
@@ -47,4 +62,26 @@ await app.close();
 await page.locator('main h1').first().waitFor({ timeout: 15_000 });
 assert.strictEqual(await page.evaluate(countDraws), first, 'histórico perdido ao reabrir');
 await app.close();
+
+// A política do programa não deixa criar worker a partir de texto: ela é ignorada só nesta abertura.
+({ app, page } = await open({ bypassCSP: true }));
+await page.goto('app://volante/sobre');
+const inPage = await page.evaluate(probeGpu);
+const inWorker = await page.evaluate(
+  (source) =>
+    new Promise((done, fail) => {
+      const url = URL.createObjectURL(new Blob([`(${source})().then(postMessage)`], { type: 'text/javascript' }));
+      const worker = new Worker(url);
+      worker.onmessage = ({ data }) => done(data);
+      worker.onerror = () => fail(new Error('worker de verificação da GPU não abriu'));
+      setTimeout(fail, 15_000, new Error('worker de verificação da GPU sem resposta'));
+    }),
+  probeGpu.toString(),
+);
+console.log(`WebGPU na página: ${JSON.stringify(inPage)}`);
+console.log(`WebGPU no worker: ${JSON.stringify(inWorker)}`);
+assert.ok(inPage.api, 'navigator.gpu ausente na página');
+assert.ok(inWorker.api, 'navigator.gpu ausente no worker');
+await app.close();
+
 console.log(`ok: ${first} sorteios, 5 telas, dados mantidos ao reabrir`);

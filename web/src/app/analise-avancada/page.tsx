@@ -9,12 +9,14 @@ import Typography from '@mui/material/Typography';
 import NextLink from 'next/link';
 import { useTranslation } from 'react-i18next';
 import LotterySelector from '@/components/LotterySelector';
+import { IS_DESKTOP } from '@/config/platform';
 import { Lottery } from '@/types/domain';
 import { trackLotterySelection } from '@/services/analytics';
 import { pageLottery, useLotteryTheme } from '@/context/LotteryThemeContext';
 import BenchmarkSection from './BenchmarkSection';
 import ExpectedValueSection from './ExpectedValueSection';
 import FairnessSection from './FairnessSection';
+import NullTestSection from './NullTestSection';
 import PowerAnalysisSection from './PowerAnalysisSection';
 import WheelingSection from './WheelingSection';
 
@@ -68,6 +70,7 @@ export default function AnaliseAvancadaPage() {
 
         <PowerAnalysisSection lottery={lottery} />
         <FairnessSection lottery={lottery} />
+        {IS_DESKTOP && <NullTestSection lottery={lottery} />}
         <BenchmarkSection key={lottery} lottery={lottery} />
         <WheelingSection />
         <ExpectedValueSection lottery={lottery} />
