@@ -28,9 +28,13 @@ meses de concursos.
 | SHA-256 dos pesos | `1711e440…` | `efaf4c93…` |
 
 O protocolo manda contar quando pelo menos uma rede supera o uniforme, e isso ocorreu nas duas.
-Não é indício de previsão: entre os históricos sorteados ao acaso, 84% na Mega-Sena e 79% na
-Quina também tiveram pelo menos uma rede assim. No controle positivo, o ganho por concurso de
-uma rede ficou perto de 0,06 na Mega-Sena e 0,03 na Quina, dezenas de vezes maior.
+Não é indício de previsão: entre os históricos sorteados ao acaso dos controles, 84% na Mega-Sena e
+79% na Quina também tiveram pelo menos uma rede assim.
+
+O tamanho do ganho também é o do acaso. Em 40 históricos sorteados ao acaso por modalidade, treinados
+depois só para esta comparação (`ganhos_ao_acaso.py`), o maior ganho igualou ou passou o real em 30 na
+Mega-Sena e em 5 na Quina. Com o padrão do controle positivo, o ganho médio de uma rede é de 0,047 na
+Mega-Sena e 0,032 na Quina.
 
 Para confirmar em 2.000 concursos, a média das redes precisa ganhar cerca de 0,002 por concurso.
 O mais provável é a contagem terminar sem confirmação.
