@@ -98,16 +98,14 @@ export default function VolantePage() {
   // Abre na modalidade do tema global: chegar do backtesting de outra
   // modalidade ("Usar estes dados") não pode aterrissar aqui preso na
   // Mega-Sena — senão os pesos salvos daquela modalidade parecem ignorados.
-  // No Windows, um backtest terminado ajusta modalidade, quantidade e trevos.
+  // No Windows, um backtest terminado nessa modalidade ajusta quantidade e trevos.
   const { state: handoff, update: updateHandoff } = useBacktestHandoff();
-  const [lottery, setLottery] = useState<Lottery>(pageLottery(handoff.pending?.lottery ?? themeLottery));
+  const [lottery, setLottery] = useState<Lottery>(pageLottery(themeLottery));
   const [generating, setGenerating] = useState(false);
   const opened = openVolante(handoff, lottery);
   useEffect(() => {
-    if (!IS_DESKTOP || opened === handoff) return;
-    if (handoff.pending) setThemeLottery(handoff.pending.lottery);
-    updateHandoff(opened);
-  }, [opened, handoff, setThemeLottery, updateHandoff]);
+    if (IS_DESKTOP && opened !== handoff) updateHandoff(opened);
+  }, [opened, handoff, updateHandoff]);
   const [siteBatchCount, setSiteBatchCount] = useState<number>(MIN_GAMES);
   const batchCount = IS_DESKTOP ? opened.batchCount : siteBatchCount;
   const trevoStrategy = IS_DESKTOP ? opened.trevoStrategy : TrevoStrategy.ECONOMICO;

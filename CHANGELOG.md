@@ -4,6 +4,30 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 
 ## [Unreleased]
 
+### Adicionado (backtesting completo no programa do Windows)
+
+- Programa do Windows (só nele): "Executar backtest" roda de uma vez os seis testes da Análise Avançada,
+  nas três modalidades, e mostra uma conclusão única que desconta a quantidade de testes. A regra foi
+  registrada antes do uso nos sorteios reais (`docs/estudos/resultado-unico/`). A chance de acertar não muda.
+- Data de corte: atalhos "Há 5 anos" e "Máximo possível". "Há 5 anos" fica desligado na +Milionária até
+  16/12/2028, porque antes disso sobram menos de 104 concursos para treinar.
+- O Volante abre com a modalidade, a quantidade de jogos e o modo dos trevos do último backtest, e diz de
+  onde vieram. Os pesos do histórico continuam fora dos jogos até concursos novos confirmarem um sinal.
+- Cobertura combinatória nas três modalidades, com a chance do fechamento comparada à de jogos sem dezenas
+  repetidas. Valor esperado com todas as faixas, prêmios médios pagos e dados do próximo concurso.
+
+### Corrigido (valores p)
+
+- Web: a fórmula da distribuição normal estava sem um fator, e os valores p saíam maiores que os corretos
+  (0,036 em vez de 0,025 no limite usual). Atinge a tabela de poder estatístico, os testes de
+  aleatoriedade e a evidência por dezena. O teste de sequência também errava com correlação negativa.
+
+### Registrado (resultado único)
+
+- Estudo executado uma vez, com o corte mais antigo possível: sinal no passado na Mega-Sena (0,0150, limite
+  0,0167), sem sinal na +Milionária e na Quina. O da Mega-Sena é o desvio já conhecido, não uma segunda
+  evidência. Nada muda na geração (`docs/estudos/resultado-unico/resultado.md`).
+
 ### Mudado (geração no programa do Windows)
 
 - Programa do Windows (só nele): os dados do backtesting não entram mais na geração de jogos, e a

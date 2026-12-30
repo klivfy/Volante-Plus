@@ -37,12 +37,14 @@ export function recordBacktest(state: VolanteHandoffState, run: BacktestRun): Vo
 }
 
 /**
- * Estado do Volante aberto na modalidade `lottery`. Um backtest novo ajusta tudo;
- * sem ele, vale o que a pessoa deixou, e a faixa de outra modalidade some.
+ * Estado do Volante aberto na modalidade `lottery`. Um backtest novo dela ajusta
+ * tudo. Sem ele, vale o que a pessoa deixou, e a faixa de outra modalidade some.
+ * Quem trocou de modalidade depois do backtest escolheu a nova: ele é descartado.
  * Devolve o mesmo objeto quando nada muda.
  */
 export function openVolante(state: VolanteHandoffState, lottery: Lottery): VolanteHandoffState {
   const run = state.pending;
+  if (run && run.lottery !== lottery) return dismissNotice({ ...state, pending: null });
   if (run) {
     const batchCount = Math.max(MIN_GAMES, Math.min(MAX_GAMES, run.gamesPerContest));
     return {

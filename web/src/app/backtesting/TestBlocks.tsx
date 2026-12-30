@@ -162,11 +162,13 @@ function Coverage({ run }: { run: BacktestRun }) {
       games: lot.gamesCount,
       cost: currency.format(lot.cost),
     });
-  const summary = !closure
+  // A comparação é no tamanho do fechamento, que pode ter menos jogos que o lote.
+  const sameSize = closure?.disjointAnyPrize ?? null;
+  const summary = !closure || sameSize === null
     ? 'none'
-    : Math.abs(disjoint.anyPrize - closure.anyPrize) < 1e-12
+    : Math.abs(sameSize - closure.anyPrize) < 1e-12
       ? 'equal'
-      : disjoint.anyPrize > closure.anyPrize ? 'better' : 'worse';
+      : sameSize > closure.anyPrize ? 'better' : 'worse';
 
   return (
     <>
@@ -174,6 +176,11 @@ function Coverage({ run }: { run: BacktestRun }) {
       <Typography variant="body2" color="text.secondary">{line('disjoint', disjoint)}</Typography>
       {closure && (
         <Typography variant="body2" color="text.secondary">{line('closure', closure)}</Typography>
+      )}
+      {closure && sameSize !== null && closure.gamesCount < disjoint.gamesCount && (
+        <Typography variant="body2" color="text.secondary">
+          {line('disjoint', { ...closure, anyPrize: sameSize })}
+        </Typography>
       )}
     </>
   );
@@ -202,7 +209,7 @@ function ExpectedValue({ run }: { run: BacktestRun }) {
   return (
     <>
       <Typography variant="body2">
-        {t(`backtesting.unified.ev.${balance < 0 ? 'below' : 'above'}`)}
+        {t(`backtesting.unified.ev.${balance < 0 ? 'below' : ev.sharedPool ? 'above' : 'unknown'}`)}
       </Typography>
       <Typography variant="body2" color="text.secondary">
         {t('backtesting.unified.ev.numbers', {

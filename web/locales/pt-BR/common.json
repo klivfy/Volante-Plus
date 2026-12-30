@@ -142,13 +142,13 @@
       "conclusionTitle": "Conclusão",
       "reading": {
         "sem-sinal": "Sem sinal. Os testes, lidos em conjunto, são compatíveis com sorteios honestos.",
-        "desvio-nao-acompanhado": "Há um desvio nas dezenas, mas os pesos do histórico não o acompanham.",
-        "sinal-no-passado": "Sinal no passado. As dezenas saíram de forma desigual e os pesos do histórico acompanharam esse desvio nos concursos seguintes."
+        "desvio-nao-acompanhado": "Há um desvio nos sorteios, mas os pesos do histórico não o acompanham.",
+        "sinal-no-passado": "Sinal no passado. Há um desvio nos sorteios, e as dezenas com mais peso no histórico saíram mais nos concursos seguintes."
       },
       "value": "Resultado único: {{value}}",
       "meaning": "Entre os históricos honestos simulados, {{share}} têm algum teste tão ou mais fora do comum que os daqui. Até 5% conta como desvio.",
       "direction": "Direção: {{value}}. Até 0,05, os pesos acompanham o desvio.",
-      "weights": "Os pesos do histórico não entram nos jogos do Volante. Só entram se concursos novos confirmarem o sinal.",
+      "weights": "Isto descreve o passado e não aumenta a chance dos seus jogos. Os pesos do histórico só entram no Volante se concursos novos confirmarem o sinal.",
       "manyDates": "Testar várias datas de corte aumenta a chance de um alarme por sorte.",
       "shortWindow": "A janela é curta: nesta data, o teste acharia só {{reach}} dos desvios de referência (6 dezenas com 50% mais chance).",
       "refusal": {
@@ -200,14 +200,15 @@
         "noPrize": "O próximo concurso veio sem prêmio estimado, então o valor esperado não foi calculado.",
         "below": "Em média, o lote devolve menos do que custa.",
         "above": "Em média, o retorno estimado passa do custo, por causa do prêmio acumulado.",
+        "unknown": "Sem o número de apostas, não dá para dizer se o retorno passa do custo.",
         "numbers": "Próximo concurso ({{contest}}): retorno esperado de {{back}} para um lote de {{cost}} ({{bets}} apostas). Saldo médio: {{balance}}.",
         "upperBound": "Sem o número de apostas, este retorno é um teto.",
         "kellyZero": "Critério de Kelly: apostar zero.",
         "kelly": "Critério de Kelly: no máximo {{fraction}} da banca por aposta. É um teto teórico, não uma recomendação."
       },
       "reportTitle": "Jogos com os pesos do histórico",
-      "reportNote": "Este relatório mede jogos com os pesos do histórico. Os jogos do Volante usam pesos iguais.",
-      "volanteExpected": "Esperado para os jogos do Volante: cerca de {{value}}"
+      "reportNote": "Este relatório mede jogos com os pesos do histórico. O Volante usa pesos iguais enquanto concursos novos não confirmarem o sinal.",
+      "volanteExpected": "Esperado com pesos iguais, como no Volante: cerca de {{value}}"
     }
   },
   "notifications": {

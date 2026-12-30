@@ -26,6 +26,15 @@ const createWorker = (): UnifiedWorkerLike =>
 export function useUnifiedResult(key: string) {
   const [state, setState] = useState<State | null>(null);
   const cancelRef = useRef<() => void>(() => undefined);
+  /** Quem chama lê o banco antes de `run`, e a tela pode fechar nesse intervalo. */
+  const mountedRef = useRef(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(
     () => () => {
@@ -38,6 +47,7 @@ export function useUnifiedResult(key: string) {
 
   const run = useCallback(
     (input: UnifiedPlanInput): void => {
+      if (!mountedRef.current) return;
       cancelRef.current();
       let cancelled = false;
       setState({ key, status: 'running', progress: null });

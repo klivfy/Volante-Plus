@@ -174,7 +174,7 @@ test('sinal no passado: conclusão, seis blocos e valor esperado', async ({ page
   await expect(conclusion(page)).toContainText('Sinal no passado.');
   await expect(conclusion(page)).toContainText('Resultado único: 0,0150');
   await expect(conclusion(page)).toContainText('Direção: 0,0276');
-  await expect(conclusion(page)).toContainText('não entram nos jogos do Volante');
+  await expect(conclusion(page)).toContainText('só entram no Volante se concursos novos confirmarem o sinal');
   await expect(conclusion(page)).toContainText('várias datas de corte');
   await expect(conclusion(page)).not.toContainText('janela é curta');
   await expect(page.getByRole('heading', { level: 3 })).toContainText([
@@ -182,7 +182,7 @@ test('sinal no passado: conclusão, seis blocos e valor esperado', async ({ page
     'Comparação de estratégias', 'Cobertura combinatória', 'Valor esperado e Kelly Criterion',
   ]);
   await expect(page.getByText(/retorno esperado de/)).toBeVisible();
-  await expect(page.getByText(/Esperado para os jogos do Volante:/)).toBeVisible();
+  await expect(page.getByText(/Esperado com pesos iguais, como no Volante:/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Gerar jogos com este backtest' })).toBeVisible();
   await expect(page.getByText(/significativ/i)).toHaveCount(0);
   await expect(page.locator('.MuiAlert-colorSuccess')).toHaveCount(0);

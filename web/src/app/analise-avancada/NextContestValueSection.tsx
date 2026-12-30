@@ -12,7 +12,7 @@ import { lotteryRules, prizeTiers } from '@/engine/prizeRules';
 import { nextContestValue } from '@/engine/prizeTable';
 import { useNextDraw } from '@/hooks/useNextDraw';
 import { Lottery } from '@/types/domain';
-import BankrollSimulation from './BankrollSimulation';
+import BankrollSimulation, { useBankrollSimulation } from './BankrollSimulation';
 import { currency, decimal, integer, percent } from './format';
 
 const day = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' });
@@ -50,6 +50,9 @@ export default function NextContestValueSection({ lottery }: { lottery: Lottery 
     basis.prizeAverages.map(({ tier, averagePrize }) => [tier, averagePrize]),
   );
   prizeTable[topTier] = ev.accumulatedContribution / prizeProbabilities(lottery)[topTier];
+  const bankrollState = useBankrollSimulation({
+    lottery, ticketCost: basis.ticketCost, bankroll: bank, prizeTable,
+  });
 
   const drawInfo = next.data && {
     contest: integer.format(next.data.contestNumber),
@@ -150,11 +153,8 @@ export default function NextContestValueSection({ lottery }: { lottery: Lottery 
         </Typography>
 
         <BankrollSimulation
-          lottery={lottery}
-          ticketCost={basis.ticketCost}
-          bankroll={bank}
+          state={bankrollState}
           ev={ev.ev}
-          prizeTable={prizeTable}
           assumptions={t('advanced.evNext.bankrollAssumptions')}
         />
       </Stack>

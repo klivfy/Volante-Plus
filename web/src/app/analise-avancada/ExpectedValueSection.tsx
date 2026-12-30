@@ -10,7 +10,7 @@ import { Lottery } from '@/types/domain';
 import { calculateEV, kellySimulation, PrizeAverage } from '@/engine/expectedValue';
 import { prizeProbabilities } from '@/engine/hypergeometric';
 import { MAIS_MILIONARIA_FIXED_PRIZES, lotteryRules } from '@/engine/prizeRules';
-import BankrollSimulation from './BankrollSimulation';
+import BankrollSimulation, { useBankrollSimulation } from './BankrollSimulation';
 import { currency, decimal, percent } from './format';
 import SectionAccordion from '@/components/SectionAccordion';
 
@@ -65,6 +65,7 @@ export default function ExpectedValueSection({ lottery }: { lottery: Lottery }) 
   const kelly = kellySimulation(bank, lottery, prizeAverages, cost, acc, bets);
   const prizeTable = Object.fromEntries(prizeAverages.map(({ tier, averagePrize }) => [tier, averagePrize]));
   prizeTable[topTierKey] = ev.accumulatedContribution / prizeProbabilities(lottery)[topTierKey];
+  const bankrollState = useBankrollSimulation({ lottery, ticketCost: cost, bankroll: bank, prizeTable });
 
   return (
     <SectionAccordion title={t('advanced.ev.title')} subtitle={t('advanced.ev.subtitle')}>
@@ -132,11 +133,8 @@ export default function ExpectedValueSection({ lottery }: { lottery: Lottery }) 
         </Typography>
 
         <BankrollSimulation
-          lottery={lottery}
-          ticketCost={cost}
-          bankroll={bank}
+          state={bankrollState}
           ev={ev.ev}
-          prizeTable={prizeTable}
           assumptions={t('advanced.ev.bankrollAssumptions')}
         />
       </Stack>

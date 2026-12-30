@@ -50,6 +50,12 @@ describe('passagem do backtest para o Volante', () => {
     }
   });
 
+  it('trocar de modalidade depois do backtest descarta o ajuste', () => {
+    const open = openVolante(recordBacktest(INITIAL_HANDOFF, RUN), Lottery.QUINA);
+    expect(open).toEqual(INITIAL_HANDOFF);
+    expect(openVolante(open, RUN.lottery)).toEqual(INITIAL_HANDOFF);
+  });
+
   it('um backtest novo volta a ajustar', () => {
     const chosen = chooseSettings(openVolante(recordBacktest(INITIAL_HANDOFF, RUN), RUN.lottery), { batchCount: 2 });
     const again = openVolante(recordBacktest(chosen, RUN), RUN.lottery);
