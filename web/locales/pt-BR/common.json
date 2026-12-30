@@ -502,11 +502,8 @@
     "poolCurrent_other": "{{count}} dezenas (marcadas)",
     "games_one": "{{count}} jogo",
     "games_other": "{{count}} jogos",
-    "gamesAbout_one": "cerca de {{count}} jogo",
-    "gamesAbout_other": "cerca de {{count}} jogos",
     "oneIn": "1 em {{oneIn}}",
-    "note": "\"1 em…\" é a chance, por concurso, de o sorteio trazer dezenas suas suficientes para a garantia valer. Mais dezenas aumentam essa chance e também o custo.",
-    "approximate": "Na Quina, o total muda um pouco conforme as dezenas. O número exato da garantia escolhida aparece quando você as marca."
+    "note": "\"1 em…\" é a chance, por concurso, de o sorteio trazer dezenas suas suficientes para a garantia valer. Mais dezenas aumentam essa chance e também o custo."
   },
   "evidence": {
     "title": "O histórico favorece alguma dezena?",

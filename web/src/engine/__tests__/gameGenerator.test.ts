@@ -11,6 +11,7 @@ import {
 import {
   STRATEGY_LABEL,
   allTrevoPairs,
+  createBatchGenerator,
   generateGames,
 } from '../gameGenerator';
 import { unpopularityPenalty } from '../unpopularity';
@@ -482,5 +483,36 @@ describe('generateGames — deduplicação de duplas de trevo', () => {
     expect(batch.games).toHaveLength(4);
     const keys = batch.games.map((game) => game.trevoDuplas![0].join('-'));
     expect(new Set(keys).size).toBe(4);
+  });
+});
+
+describe('sequência congelada', () => {
+  // Saídas do gerador antes da otimização de 29/12/2026. Mudar a ordem das
+  // contas ou dos sorteios muda estes jogos e quebra a paridade com o Kotlin.
+  const frozen: [Lottery, 'BACKTEST_TIERS' | 'FREQUENCY_TIERS', string[]][] = [
+    [Lottery.MEGA_SENA, 'BACKTEST_TIERS', ['27 30 38 40 51 55', '35 43 45 54 57 59', '15 34 46 50 56 60']],
+    [Lottery.MEGA_SENA, 'FREQUENCY_TIERS', ['8 13 21 27 30 54', '16 19 20 29 46 60', '5 10 40 49 55 57']],
+    [Lottery.MAIS_MILIONARIA, 'BACKTEST_TIERS', ['8 33 40 46 48 50 3 6', '4 13 18 35 38 43 2 5', '2 16 19 30 34 49 1 4']],
+    [Lottery.MAIS_MILIONARIA, 'FREQUENCY_TIERS', ['8 13 21 27 30 43 2 5', '5 19 29 46 49 50 3 4', '16 18 25 35 38 40 1 6']],
+    [Lottery.QUINA, 'BACKTEST_TIERS', ['48 50 65 67 70', '39 59 60 62 76', '29 32 54 57 63']],
+    [Lottery.QUINA, 'FREQUENCY_TIERS', ['8 13 21 27 30', '29 43 46 49 60', '16 50 55 57 76']],
+  ];
+  const universe = { [Lottery.MEGA_SENA]: 60, [Lottery.MAIS_MILIONARIA]: 50, [Lottery.QUINA]: 80 };
+
+  it.each(frozen)('%s %s', (lottery, strategy, expected) => {
+    const rows = performances(universe[lottery], (n) => ((n * 37) % 101) / 101)
+      .sort((a, b) => a.number - b.number);
+    const { games } = generateGames(lottery, 3, rows, { random: createSeededRandom(2026), strategy });
+    expect(games.map((game) => [...game.numbers, ...(game.trevoDuplas ?? []).flat()].join(' '))).toEqual(expected);
+  });
+
+  it('o gerador preparado entrega os mesmos lotes que chamadas avulsas', () => {
+    const rows = performances(50, (n) => (n % 7) + 1);
+    const prepared = createSeededRandom(8);
+    const single = createSeededRandom(8);
+    const next = createBatchGenerator(Lottery.MAIS_MILIONARIA, 4, rows, { random: prepared });
+    for (let i = 0; i < 5; i++) {
+      expect(next()).toEqual(generateGames(Lottery.MAIS_MILIONARIA, 4, rows, { random: single }));
+    }
   });
 });

@@ -368,12 +368,7 @@ export default function VolantePage() {
                 <Box sx={{ mb: 2 }} />
                 {closureMode ? (
                   <>
-                    <ClosureSimulator
-                      lottery={lottery}
-                      poolSize={pool.length}
-                      guarantee={guarantee}
-                      preview={closurePreview}
-                    />
+                    <ClosureSimulator lottery={lottery} poolSize={pool.length} />
                     <NumberPicker
                       universe={rules.numberUniverse}
                       selected={pool}

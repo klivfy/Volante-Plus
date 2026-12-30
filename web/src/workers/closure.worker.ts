@@ -2,9 +2,8 @@ import { closureGamesCount } from '../engine/closureDesigner';
 import { Lottery } from '../types/domain';
 
 /**
- * Prévia do fechamento fora da thread da tela: na Quina com 15 dezenas o desenho
- * leva cerca de meio segundo em um computador, e a prévia refaz a conta a cada
- * dezena marcada.
+ * Prévia do fechamento fora da thread da tela: a prévia projeta e confere o
+ * desenho inteiro a cada dezena marcada.
  */
 export interface ClosurePreviewRequest {
   requestId: number;

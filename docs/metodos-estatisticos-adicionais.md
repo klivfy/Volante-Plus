@@ -15,7 +15,7 @@ abaixo prevê sorteios**. Eles melhoram a *precisão do que o app afirma* e o
 |---|---|
 | `bayesEvidence.ts` + `numberEvidence.ts` | Sim — painel de evidência da tela principal e Análise Avançada |
 | `betPlanning.ts` (`guaranteeProbability`) | Sim — contrato do fechamento |
-| `closureTables.ts` | Sim — tabelas do modo Fechamento |
+| `closureTables.ts`, `closureTablesQuina.ts` | Sim — tabelas do modo Fechamento |
 | `drawDependence.ts` (colisão, sobreposição) | **Não** — ferramenta de auditoria/offline; sem caminho de produção até a UI |
 | `advancedFeatures.ts` (`compositeScore`, `extractAdvancedFeatures`) | **Não** — ídem |
 | `bankrollSimulation.ts` (`simulateBankroll`, `monteCarloBankroll`) | **Não** — ídem; o EV/Kelly da Análise Avançada usa `expectedValue.ts` |
@@ -80,6 +80,22 @@ impossíveis). Os demais são limites superiores achados por busca, sem prova de
 otimalidade e **sem conferência contra a tabela do La Jolla Covering
 Repository**, que estava inacessível na geração — podem existir coberturas
 menores. O limite inferior de Schönheim está em `schonheimBound`.
+
+**Quina** (`engine/closureTablesQuina.ts`, jogos de 5): até 29/12/2026 o desenho
+saía do guloso a cada geração, e o total mudava com as dezenas marcadas. As
+tabelas vêm de `web/scripts/covering-search-quina.mjs` e seguem a mesma
+reverificação.
+
+| Pool | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Quadra (t=4), mediana antes | 5 | 9 | 20 | 30 | 53 | 82 | 128 | 183 | 255 | 303 |
+| Quadra (t=4), agora | 5 | 9 | 20 | 30 | 51 | 66 | 113 | 157 | 233 | 303 |
+| Terno (t=3), mediana antes | 4 | 5 | 8 | 12 | 17 | 22 | 31 | 40 | 51 | 62 |
+| Terno (t=3), agora | 4 | 5 | 8 | 12 | 17 | 20 | 29 | 34 | 43 | 57 |
+
+Nenhum tamanho passa do publicado em
+[Gordon, Kuperberg e Patashnik (1995)](https://arxiv.org/abs/math/9502238).
+Também são limites superiores, sem prova de otimalidade.
 
 ## Resultado sobre o histórico real completo
 

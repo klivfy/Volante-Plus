@@ -29,3 +29,11 @@ test('a tela responde durante os testes, e trocar de modalidade cancela o cálcu
   await page.getByRole('button', { name: 'Mega-Sena', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Rodar testes' })).toBeEnabled({ timeout: 3_000 });
 });
+
+test('os testes de aleatoriedade terminam e mostram o resultado', async ({ page }) => {
+  await page.getByRole('button', { name: 'Quina', exact: true }).click();
+  await page.getByRole('button', { name: /Aleatoriedade do sorteio/ }).click();
+  await page.getByRole('button', { name: 'Rodar testes' }).click();
+  await expect(page.getByText(/z-score/)).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText(/Calculando/)).toHaveCount(0);
+});

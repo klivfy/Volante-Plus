@@ -1,6 +1,7 @@
 import { Draw, GameBatch, GeneratedGame, Lottery } from '../types/domain';
 import { hasTrevos, isPrized, lotteryRules } from './prizeRules';
 import { CLOSURE_TABLES } from './closureTables';
+import { quinaClosureTable } from './closureTablesQuina';
 import { defaultRandom, RandomSource } from './random';
 import { popularityScore } from './measuredPopularity';
 
@@ -104,7 +105,20 @@ function randomPermutation(n: number, random: () => number): number[] {
 }
 
 /**
- * Desenho vindo das tabelas pré-computadas (`closureTables.ts`), ou `null` se
+ * Tabela pré-computada para jogos de `gameSize` dezenas: `closureTables.ts`
+ * (jogos de 6) ou `closureTablesQuina.ts` (jogos de 5).
+ */
+export function closureTable(
+  poolSize: number,
+  gameSize: number,
+  guarantee: number,
+): readonly (readonly number[])[] | undefined {
+  if (gameSize === 6) return CLOSURE_TABLES[`${poolSize}:${guarantee}`];
+  return gameSize === 5 ? quinaClosureTable(poolSize, guarantee) : undefined;
+}
+
+/**
+ * Desenho vindo das tabelas pré-computadas (`closureTable`), ou `null` se
  * não houver entrada ou ela não passar na verificação exaustiva.
  *
  * Um covering design continua válido sob qualquer renomeação das posições, então
@@ -119,7 +133,7 @@ function designFromTable(
   penalty: (numbers: readonly number[]) => number,
 ): ClosureDesign | null {
   const v = sortedPool.length;
-  const table = gameSize === 6 ? CLOSURE_TABLES[`${v}:${guarantee}`] : undefined;
+  const table = closureTable(v, gameSize, guarantee);
   if (!table) return null;
 
   const positions = Array.from({ length: v }, (_, i) => i);
@@ -165,13 +179,14 @@ export function schonheimBound(v: number, k: number, t: number): number {
 /**
  * Projeta o fechamento.
  *
- * @param pool dezenas marcadas (distintas), 7..15.
+ * @param pool dezenas marcadas (distintas), de `gameSize + 1` a 15.
  * @param gameSize dezenas por jogo (k).
  * @param guarantee acertos garantidos (t), `2 <= t < gameSize`.
  * @param penalty desempate entre fechamentos igualmente pequenos (menor = preferido).
  *
- * Para pools de 7..15 dezenas com jogos de 6 usa as coberturas pré-computadas
- * (menores que as do guloso); fora disso, o guloso com reinícios.
+ * Com garantia de 3 ou 4 em jogos de 5 ou 6 dezenas usa as coberturas
+ * pré-computadas (nunca maiores que as do guloso); fora disso, o guloso com
+ * reinícios.
  */
 export function designClosure(
   pool: readonly number[],

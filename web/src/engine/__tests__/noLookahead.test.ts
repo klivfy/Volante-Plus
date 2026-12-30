@@ -25,6 +25,15 @@ vi.mock('../gameGenerator', async (importOriginal) => {
       batches.push(batch);
       return batch;
     },
+    // O backtesting gera por aqui. Sem gravar também estes lotes, os testes não os veriam.
+    createBatchGenerator: (...args: Parameters<typeof original.createBatchGenerator>) => {
+      const next = original.createBatchGenerator(...args);
+      return () => {
+        const batch = next();
+        batches.push(batch);
+        return batch;
+      };
+    },
   };
 });
 

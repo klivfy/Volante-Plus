@@ -4,6 +4,17 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 
 ## [Unreleased]
 
+### Mudado (fechamento da Quina)
+
+- Web: fechamentos da Quina com menos jogos e a mesma garantia. Com 11 dezenas e quadra garantida,
+  66 jogos em vez de cerca de 82; com 13, 157 em vez de cerca de 183. O total não muda mais conforme as
+  dezenas marcadas, e "Comparar tamanhos e garantias" mostra o número exato.
+
+### Desempenho (backtesting)
+
+- Web: a validação por períodos da Análise Avançada usa os núcleos do computador ao mesmo tempo, e os
+  números aleatórios são pedidos ao navegador em blocos. Com a mesma semente, os resultados são idênticos.
+
 ## [2.5.0] - 2026-12-29
 
 Web, extensões e instalador Windows da web 2.5.0, Android 2.3.0 (versionCode 4), desktop 1.3.0.

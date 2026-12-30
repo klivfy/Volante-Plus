@@ -11,7 +11,7 @@ import {
   analyzeBacktest,
   analyzeTrevoBacktest,
 } from './backtestAnalyzer';
-import { generateGames, GenerationStrategy } from './gameGenerator';
+import { createBatchGenerator, GenerationStrategy } from './gameGenerator';
 import { chanceMeanRange, expectedNumberHits } from './hypergeometric';
 import { classifyHits, hasTrevos } from './prizeRules';
 import { createSeededRandom, defaultRandom, RandomSource } from './random';
@@ -135,13 +135,15 @@ export function simulateValidation(
   let prizeCount = 0;
   let prizedContests = 0;
 
+  const nextBatch = createBatchGenerator(lottery, gamesPerContest, performances, {
+    trevoPerformances,
+    trevoStrategy,
+    random,
+    strategy: generationStrategy,
+  });
+
   for (const draw of validationDraws) {
-    const batch = generateGames(lottery, gamesPerContest, performances, {
-      trevoPerformances,
-      trevoStrategy,
-      random,
-      strategy: generationStrategy,
-    });
+    const batch = nextBatch();
 
     let contestHits = 0;
     const prizesBeforeContest = prizeCount;

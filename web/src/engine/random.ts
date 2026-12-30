@@ -22,14 +22,25 @@ const UINT32_RANGE = 0x100000000;
  * suficiente para sorteio de jogos — não há requisito criptográfico aqui.
  */
 function nextUint32(): number {
-  const webCrypto = (globalThis as { crypto?: Crypto }).crypto;
-  if (typeof webCrypto?.getRandomValues === 'function') {
-    const buffer = new Uint32Array(1);
-    webCrypto.getRandomValues(buffer);
-    return buffer[0];
+  if (reserveUsed === reserve.length) {
+    const webCrypto = (globalThis as { crypto?: Crypto }).crypto;
+    if (typeof webCrypto?.getRandomValues !== 'function') {
+      return Math.floor(Math.random() * UINT32_RANGE);
+    }
+    webCrypto.getRandomValues(reserve);
+    reserveUsed = 0;
   }
-  return Math.floor(Math.random() * UINT32_RANGE);
+  return reserve[reserveUsed++];
 }
+
+/**
+ * Valores já sorteados pelo `crypto`, entregues uma única vez cada.
+ *
+ * WHY: chamar `getRandomValues` a cada número custava mais que todo o resto do
+ * backtesting, que consome dezenas de milhões deles.
+ */
+const reserve = new Uint32Array(1024);
+let reserveUsed = reserve.length;
 
 function assertBound(bound: number): void {
   if (!Number.isInteger(bound) || bound <= 0) {

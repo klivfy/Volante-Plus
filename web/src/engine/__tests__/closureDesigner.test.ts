@@ -4,6 +4,7 @@ import { CLOSURE_TABLES } from '../closureTables';
 import {
   closureCost,
   closureHoldsFor,
+  closureTable,
   designClosure,
   generateClosure,
   offeredGuarantees,
@@ -124,6 +125,33 @@ describe('tabelas pré-computadas', () => {
       const design = designClosure(range(1, v), 6, t);
       expect(design.games.length, `C(${v},6,${t})`).toBe(size);
       expect(design.games.length).toBeGreaterThanOrEqual(schonheimBound(v, 6, t));
+    }
+  });
+
+  it('Quina: toda entrada é uma cobertura válida, com os tamanhos conhecidos', () => {
+    const known: Record<number, number[]> = {
+      3: [4, 5, 8, 12, 17, 20, 29, 34, 43, 57],
+      4: [5, 9, 20, 30, 51, 66, 113, 157, 233, 303],
+    };
+    for (const t of [3, 4]) {
+      known[t].forEach((size, index) => {
+        const v = 6 + index;
+        const label = `C(${v},5,${t})`;
+        const blocks = closureTable(v, 5, t) ?? [];
+        expect(blocks, label).toHaveLength(size);
+        expect(blocks.every((b) => b.length === 5 && new Set(b).size === 5), label).toBe(true);
+        const design = { games: blocks.map((b) => [...b]), guarantee: t, poolSize: v };
+        expect(verifyClosure(design, range(0, v - 1)), label).toBe(true);
+        expect(size, label).toBeGreaterThanOrEqual(schonheimBound(v, 5, t));
+      });
+    }
+  });
+
+  it('Quina: a garantia vale para dezenas reais e o total não depende de quais são', () => {
+    for (const pool of [range(1, 11), [2, 9, 17, 23, 31, 38, 44, 52, 66, 71, 80]]) {
+      const batch = generateClosure(Lottery.QUINA, pool, 4);
+      expect(batch.games).toHaveLength(66);
+      expect(verifyClosure({ games: batch.games.map((g) => g.numbers), guarantee: 4, poolSize: 11 }, pool)).toBe(true);
     }
   });
 

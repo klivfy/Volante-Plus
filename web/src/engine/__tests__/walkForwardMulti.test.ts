@@ -166,3 +166,16 @@ describe('stabilityAnalysis', () => {
     expect(s.significantAdvantageCorrected).toBe(1);
   });
 });
+
+describe('multiCutWalkForward em partes', () => {
+  it('juntar as partes em ordem de corte dá o mesmo resultado, sem repetir nem perder corte', () => {
+    const draws = quinaHistory(900, 3);
+    const config = { stepMonths: 3, minValidation: 15 };
+    const whole = multiCutWalkForward(draws, Lottery.QUINA, { seed: 5 }, config);
+    expect(whole.length).toBeGreaterThan(6);
+
+    const parts = [0, 1, 2].flatMap((index) =>
+      multiCutWalkForward(draws, Lottery.QUINA, { seed: 5 }, { ...config, part: { index, count: 3 } }));
+    expect(parts.sort((a, b) => a.cutoff.localeCompare(b.cutoff))).toEqual(whole);
+  });
+});
