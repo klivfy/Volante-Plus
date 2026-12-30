@@ -1,0 +1,68 @@
+{
+ "megasena": {
+  "concursos": 1378,
+  "primeiro": 1708,
+  "teste_de": 2683,
+  "ultimo": 3099,
+  "real": {
+   "treino": 964,
+   "teste": 414,
+   "lam": 1,
+   "decaimento": 1.0,
+   "r2_m2": 0.7320779434403012,
+   "r2_rede": 0.7514262214206537,
+   "ganho": 0.019348277980352546,
+   "p": 0.030796920307969204,
+   "passa": false
+  },
+  "controle_positivo": {
+   "treino": 964,
+   "teste": 414,
+   "lam": 3,
+   "decaimento": 1.0,
+   "r2_m2": 0.7327944685552332,
+   "r2_rede": 0.7707611280950932,
+   "ganho": 0.037966659539860004,
+   "p": 0.006399360063993601,
+   "passa": true
+  },
+  "controle_negativo": {
+   "n": 100,
+   "passaram": 0,
+   "maior_ganho": 0.0014598135838820303
+  }
+ },
+ "quina": {
+  "concursos": 3385,
+  "primeiro": 3796,
+  "teste_de": 6174,
+  "ultimo": 7193,
+  "real": {
+   "treino": 2369,
+   "teste": 1016,
+   "lam": 3,
+   "decaimento": 1.0,
+   "r2_m2": 0.7848755678888693,
+   "r2_rede": 0.8446695938151386,
+   "ganho": 0.05979402592626937,
+   "p": 9.999000099990002e-05,
+   "passa": true
+  },
+  "controle_positivo": {
+   "treino": 2369,
+   "teste": 1016,
+   "lam": 3,
+   "decaimento": 1.0,
+   "r2_m2": 0.7255518983250822,
+   "r2_rede": 0.8582302479573837,
+   "ganho": 0.13267834963230152,
+   "p": 9.999000099990002e-05,
+   "passa": true
+  },
+  "controle_negativo": {
+   "n": 100,
+   "passaram": 8,
+   "maior_ganho": 0.022443176988830027
+  }
+ }
+}
