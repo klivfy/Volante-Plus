@@ -19,10 +19,8 @@ export const NULL_TEST = {
   gamesPerContest: 5,
   trainingShare: 0.75,
   analysisRounds: 200,
-  /** Com GPU. */
+  /** No estudo registrado. No programa, a quantidade segue a velocidade do computador (`nullTestQueue.ts`). */
   replicates: 20_000,
-  /** Sem GPU: exatamente as primeiras das 20.000. */
-  reducedReplicates: 5_000,
   minDraws: 400,
   familyAlpha: 0.05,
 } as const;

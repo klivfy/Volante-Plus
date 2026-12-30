@@ -117,3 +117,10 @@ export function popularityScore(lottery: Lottery, numbers: readonly number[]): n
   const model = POPULARITY_MODELS[lottery];
   return model ? weightSum(model, numbers) : unpopularityPenalty(lottery, numbers);
 }
+
+/** Como `popularityScore`, mas sem a heurística: na modalidade não medida, nenhum jogo é preferido. */
+export function measuredPopularityScore(lottery: Lottery, numbers: readonly number[]): number {
+  return POPULARITY_MODELS[lottery] ? popularityScore(lottery, numbers) : 0;
+}
+
+export type PopularityScore = typeof popularityScore;

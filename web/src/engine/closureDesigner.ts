@@ -3,7 +3,7 @@ import { hasTrevos, isPrized, lotteryRules } from './prizeRules';
 import { CLOSURE_TABLES } from './closureTables';
 import { quinaClosureTable } from './closureTablesQuina';
 import { defaultRandom, RandomSource } from './random';
-import { popularityScore } from './measuredPopularity';
+import { PopularityScore, popularityScore } from './measuredPopularity';
 
 /**
  * Fechamento por cobertura combinatória (covering design C(v, k, t)).
@@ -339,15 +339,18 @@ export function closureGamesCount(
   lottery: Lottery,
   pool: readonly number[],
   guarantee: number,
+  popularity: PopularityScore = popularityScore,
 ): number {
   return designClosure(pool, lotteryRules(lottery).numbersPerBet, guarantee, (numbers) =>
-    popularityScore(lottery, numbers),
+    popularity(lottery, numbers),
   ).games.length;
 }
 
 export interface ClosureOptions {
   random?: RandomSource;
   maxGames?: number;
+  /** Critério de desempate. Use o mesmo da prévia. */
+  popularity?: PopularityScore;
 }
 
 /**
@@ -363,6 +366,7 @@ export function generateClosure(
 ): GameBatch {
   const rules = lotteryRules(lottery);
   const random = options.random ?? defaultRandom;
+  const popularity = options.popularity ?? popularityScore;
 
   const invalid = pool.find(
     (n) => !Number.isInteger(n) || n < 1 || n > rules.numberUniverse,
@@ -380,7 +384,7 @@ export function generateClosure(
   }
 
   const design = designClosure(pool, rules.numbersPerBet, guarantee, (numbers) =>
-    popularityScore(lottery, numbers),
+    popularity(lottery, numbers),
   );
   if (options.maxGames !== undefined &&
     (design.games.length > options.maxGames || !verifyClosure(design, pool))) {

@@ -4,6 +4,19 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 
 ## [Unreleased]
 
+### Mudado (geração no programa do Windows)
+
+- Programa do Windows (só nele): os dados do backtesting não entram mais na geração de jogos, e a
+  +Milionária deixa de usar a popularidade estimada por estudos de outros países. A tela diz o que é
+  exato, medido, estimado ou não usado. A chance de acertar não muda.
+- O teste contra o acaso mede a velocidade do computador e ajusta a quantidade de repetições para
+  terminar em cerca de um minuto.
+
+### Registrado (rede neural)
+
+- Critério do teste de uma rede neural para as dezenas, antes de treinar
+  (`docs/estudos/rede-dezenas/protocolo.md`). Nada muda na geração.
+
 ### Adicionado (teste contra o acaso)
 
 - Programa do Windows (só nele): a Análise Avançada compara os pesos do histórico com os mesmos pesos

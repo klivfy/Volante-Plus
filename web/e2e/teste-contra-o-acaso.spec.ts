@@ -5,10 +5,10 @@ import path from 'node:path';
 import { expect, Page, test } from '@playwright/test';
 import { build } from 'esbuild';
 import { honestHistory } from '../src/engine/calibration/honestHistory';
-import { NULL_TEST, runNullTest } from '../src/engine/nullTest';
+import { runNullTest } from '../src/engine/nullTest';
 import { Lottery } from '../src/types/domain';
 import { type AdvancedResponse, type AdvancedResults, partsFor } from '../src/workers/advanced.worker';
-import type { NullTestProgress } from '../src/workers/nullTestQueue';
+import { type NullTestProgress, PACE } from '../src/workers/nullTestQueue';
 
 /**
  * Teste contra o acaso: a GPU devolve os mesmos inteiros que a CPU, e o worker
@@ -269,7 +269,9 @@ async function runCompiledWorker(page: Page, lottery: Lottery, contests: number,
     instance.postMessage(request);
   }), { url: WORKER + (acceptSoftware ? '?gpu' : ''), request: { kind: 'nullTest', lottery, draws } });
 
-  const { execution, ...result } = output.value;
+  const { execution: { milliseconds, ...execution }, ...result } = output.value;
+  // O limite de tempo só não vale para o mínimo de repetições.
+  if (result.replicates > PACE.steps[0]) expect(milliseconds).toBeLessThan(PACE.limitMs + 30_000);
   test.info().annotations.push({
     type: 'medição', description: `${JSON.stringify(execution)}, ${result.replicates} em ${output.milliseconds.toFixed(0)} ms`,
   });
@@ -281,10 +283,10 @@ async function runCompiledWorker(page: Page, lottery: Lottery, contests: number,
   return { result, execution, progress: output.progress };
 }
 
-test('worker publicado, sem GPU: 5.000 repetições, iguais às de uma thread', async ({ page }) => {
+test('worker publicado, sem GPU: repetições iguais às de uma thread', async ({ page }) => {
   // Com 1.000 concursos o trabalho se divide entre os núcleos.
   const { result, execution } = await runCompiledWorker(page, Lottery.QUINA, 1000, false);
-  expect(result.replicates).toBe(NULL_TEST.reducedReplicates);
+  expect(result.replicates).toBeGreaterThanOrEqual(PACE.steps[0]);
   expect(execution).toEqual({ gpuAvailable: false, gpuReplicates: 0, gpuStopped: null });
 });
 
@@ -294,6 +296,6 @@ test('worker publicado, com GPU: o resultado é o da CPU com as mesmas repetiç�
   expect(execution.gpuReplicates).toBeGreaterThan(0);
   expect(progress.some(({ gpu }) => gpu)).toBe(true);
   // Só a lentidão do adaptador por software pode encurtar a execução.
-  if (execution.gpuStopped === null) expect(result.replicates).toBe(NULL_TEST.replicates);
-  else expect(execution.gpuStopped).toBe('lenta');
+  if (execution.gpuStopped !== null) expect(execution.gpuStopped).toBe('lenta');
+  expect(result.replicates).toBeGreaterThanOrEqual(PACE.steps[0]);
 });

@@ -1,3 +1,4 @@
+import { GENERATION_POPULARITY } from '../config/generation';
 import { closureGamesCount } from '../engine/closureDesigner';
 import { Lottery } from '../types/domain';
 
@@ -21,7 +22,7 @@ export interface ClosurePreviewResponse {
 self.onmessage = ({ data }: MessageEvent<ClosurePreviewRequest>) => {
   let games: number | null = null;
   try {
-    games = closureGamesCount(data.lottery, data.pool, data.guarantee);
+    games = closureGamesCount(data.lottery, data.pool, data.guarantee, GENERATION_POPULARITY);
   } catch {
     // A tela mostra que não foi possível calcular; gerar continua possível.
   }

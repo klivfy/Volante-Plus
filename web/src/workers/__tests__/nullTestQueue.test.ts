@@ -2,16 +2,18 @@ import { describe, expect, it, vi } from 'vitest';
 import { analyzeBacktest } from '../../engine/backtestAnalyzer';
 import { honestHistory } from '../../engine/calibration/honestHistory';
 import { buildKernelProblem, RESULT_WORDS, runReplicates } from '../../engine/integerKernel';
-import { NULL_TEST } from '../../engine/nullTest';
 import { createSeededRandom } from '../../engine/random';
 import { Lottery } from '../../types/domain';
-import { MAX_GPU_BATCH, NullTestProgress, ReplicateEngine, runReplicateQueue, SlowGpuError } from '../nullTestQueue';
+import { MAX_GPU_BATCH, NullTestProgress, Pace, ReplicateEngine, runReplicateQueue, SlowGpuError } from '../nullTestQueue';
 
 // A própria thread devolve o controle a cada repetição, o que soma alguns segundos.
 vi.setConfig({ testTimeout: 60_000 });
 
-const FULL = NULL_TEST.replicates;
-const REDUCED = NULL_TEST.reducedReplicates;
+const FULL = 20_000;
+const REDUCED = 5_000;
+/** Quantidade fixa, para os testes que não tratam da adaptação. */
+const fixed = (replicates: number): Pace =>
+  ({ steps: [replicates], budgetMs: 60_000, measureMs: 0, limitMs: Infinity });
 
 /** Dois concursos bastam: aqui importa quem calcula o quê, não a estatística. */
 const history = honestHistory(Lottery.MEGA_SENA, 102, 1);
@@ -61,7 +63,9 @@ function fakeEngine(kind: ReplicateEngine['kind'], run: Run = correct) {
 
 type Fake = ReturnType<typeof fakeEngine>;
 
-async function runQueue(cpu: Fake[], gpu: Fake | null, creation?: Promise<ReplicateEngine | null>) {
+async function runQueue(
+  cpu: Fake[], gpu: Fake | null, creation?: Promise<ReplicateEngine | null>, pace = fixed(gpu === null ? REDUCED : FULL),
+) {
   const progress: NullTestProgress[] = [];
   const { totals, execution } = await runReplicateQueue({
     problem,
@@ -69,13 +73,12 @@ async function runQueue(cpu: Fake[], gpu: Fake | null, creation?: Promise<Replic
     gpu: creation ?? Promise.resolve(gpu),
     gpuAvailable: gpu !== null || creation !== undefined,
     onProgress: (entry) => progress.push(entry),
+    pace,
   });
-  return { totals, execution, progress, replicates: totals.length / RESULT_WORDS - 1 };
+  const { milliseconds, ...who } = execution;
+  expect(milliseconds).toBeGreaterThanOrEqual(0);
+  return { totals, execution: who, progress, replicates: totals.length / RESULT_WORDS - 1 };
 }
-
-/** Maior repetição entregue a algum motor. */
-const highest = (...engines: Fake[]) =>
-  Math.max(...engines.flatMap(({ calls }) => calls.map(({ first, count }) => first + count - 1)));
 
 describe('fila sem GPU', () => {
   it('calcula 5.000 repetições, iguais às de uma thread', async () => {
@@ -169,7 +172,7 @@ describe('fila com GPU', () => {
     const { totals, execution } = await runQueue(
       [fakeEngine('cpu')], null, new Promise((resolve) => { deliver = resolve; }),
     );
-    expect(totals).toEqual(reference);
+    expect(totals).toEqual(upTo(REDUCED));
     expect(execution).toEqual({ gpuAvailable: true, gpuReplicates: 0, gpuStopped: null });
     deliver(gpu);
     await vi.waitFor(() => expect(gpu.close).toHaveBeenCalled());
@@ -179,7 +182,7 @@ describe('fila com GPU', () => {
   it.each([0, 1, 2, 4])('conferência inicial diferente na palavra %i: nada da GPU é usado', async (word) => {
     const gpu = fakeEngine('gpu', (first, count) => corrupted(first, count, 3, word));
     const { totals, execution } = await runQueue([fakeEngine('cpu')], gpu);
-    expect(totals).toEqual(upTo(REDUCED));
+    expect(totals).toEqual(reference);
     expect(execution).toEqual({ gpuAvailable: true, gpuReplicates: 0, gpuStopped: 'conferencia' });
     expect(gpu.calls).toHaveLength(1);
     expect(gpu.close).toHaveBeenCalled();
@@ -194,23 +197,10 @@ describe('fila com GPU', () => {
       return correct(first, count, call);
     });
     const { totals, execution } = await runQueue([fakeEngine('cpu')], gpu);
-    expect(totals).toEqual(upTo(REDUCED));
+    expect(totals).toEqual(reference);
     expect(execution.gpuStopped).toBe(reason);
     expect(execution.gpuReplicates).toBe(gpu.calls.slice(1, 4).reduce((sum, { count }) => sum + count, 0));
     expect(gpu.calls).toHaveLength(5);
-  });
-
-  it('parada depois de 5.000: o alvo é a maior repetição já entregue', async () => {
-    const cpu = fakeEngine('cpu');
-    const gpu = fakeEngine('gpu', (first, count, call) => {
-      if (first > 8_000) throw new Error('dispositivo perdido');
-      return correct(first, count, call);
-    });
-    const { totals, replicates } = await runQueue([cpu], gpu);
-    expect(replicates).toBeGreaterThan(8_000);
-    expect(replicates).toBeLessThan(FULL);
-    expect(replicates).toBe(highest(cpu, gpu));
-    expect(totals).toEqual(upTo(replicates));
   });
 
   it.each<[string, Run]>([
@@ -234,6 +224,78 @@ describe('fila com GPU', () => {
   it('GPU e workers falham juntos: a própria thread termina', async () => {
     const broken: Run = () => { throw new Error('falhou'); };
     const { totals } = await runQueue([fakeEngine('cpu', broken)], fakeEngine('gpu', broken));
-    expect(totals).toEqual(upTo(REDUCED));
+    expect(totals).toEqual(reference);
+  });
+});
+
+describe('quantidade de repetições conforme a velocidade', () => {
+  const pace: Pace = { steps: [100, 1_000, 5_000, 20_000], budgetMs: 60_000, measureMs: 4_000, limitMs: 120_000 };
+
+  /** Motores que gastam tempo de um relógio falso. Um motor por vez, para o relógio ser exato. */
+  async function runTimed(
+    { cpuMs, gpuMs, gpuRun = correct, change }: { cpuMs: number; gpuMs?: number; gpuRun?: Run; change?: Partial<Pace> },
+  ) {
+    let clock = 0;
+    const now = vi.spyOn(performance, 'now').mockImplementation(() => clock);
+    const timed = (ms: number, run: Run): Run => (first, count, call) => {
+      clock += ms * count;
+      return run(first, count, call);
+    };
+    try {
+      const gpu = gpuMs === undefined ? null : fakeEngine('gpu', timed(gpuMs, gpuRun));
+      const output = await runQueue([fakeEngine('cpu', timed(cpuMs, correct))], gpu, undefined, { ...pace, ...change });
+      expect(output.totals).toEqual(upTo(output.replicates));
+      return { ...output, clock };
+    } finally {
+      now.mockRestore();
+    }
+  }
+
+  it.each([
+    ['rápido', 5, 5_000],
+    ['médio', 40, 1_000],
+    ['lento', 300, 100],
+  ])('computador %s só com CPU: a maior quantidade que cabe em 60 s', async (_, cpuMs, expected) => {
+    const { replicates, progress } = await runTimed({ cpuMs });
+    expect(replicates).toBe(expected);
+    expect(progress[0].target).toBeNull();
+    expect(progress.at(-1)).toEqual({ completed: expected, target: expected, gpu: false });
+  });
+
+  it('a GPU aumenta a quantidade', async () => {
+    const { replicates, execution } = await runTimed({ cpuMs: 100, gpuMs: 1 });
+    expect(replicates).toBe(20_000);
+    expect(execution.gpuReplicates).toBeGreaterThan(0);
+  });
+
+  it('GPU que falha depois da medição: a CPU não herda o alvo dela', async () => {
+    const { replicates, execution } = await runTimed({
+      cpuMs: 40, gpuMs: 2,
+      gpuRun: (first, count, call) => {
+        if (first > 6_000) throw new Error('dispositivo perdido');
+        return correct(first, count, call);
+      },
+    });
+    expect(execution.gpuStopped).toBe('erro');
+    // O que já foi entregue vale; o resto dos 20.000, não.
+    expect(replicates).toBeGreaterThan(6_000);
+    expect(replicates).toBeLessThan(7_000);
+  });
+
+  it('GPU que erra depois da medição: tudo dela sai, e a CPU refaz só o que alcança', async () => {
+    const { replicates, execution } = await runTimed({
+      cpuMs: 40, gpuMs: 2,
+      gpuRun: (first, count, call) => (first > 6_000 ? corrupted(first, count, 0, 4) : correct(first, count, call)),
+    });
+    expect(execution).toEqual({ gpuAvailable: true, gpuReplicates: 0, gpuStopped: 'auditoria' });
+    expect(replicates).toBeLessThanOrEqual(1_000);
+  });
+
+  it('passado o limite de tempo, termina só o que já foi entregue', async () => {
+    // Sem medição, o alvo continuaria no máximo.
+    const { replicates, clock } = await runTimed({ cpuMs: 100, change: { measureMs: Infinity } });
+    expect(replicates).toBeGreaterThanOrEqual(1_190);
+    expect(replicates).toBeLessThan(1_210);
+    expect(clock).toBeLessThan(121_000);
   });
 });

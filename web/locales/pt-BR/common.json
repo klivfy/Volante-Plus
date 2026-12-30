@@ -34,11 +34,26 @@
     "batchLimited_other": "Com {{available}} dezenas analisadas, é possível gerar até {{count}} jogos sem repetição de dezenas.",
     "batchTruncated": "Pedido de {{requested}} jogos; o lote saiu com {{delivered}} porque cada jogo usa dezenas distintas e não havia espaço para todos.",
     "strategyNote": "O motor escolhe lotes de mesmo custo pela cobertura (chance de ao menos um prêmio). Entre lotes com a mesma cobertura, prefere as dezenas menos apostadas, para dividir menos um eventual prêmio. Isso não aumenta a chance de acertar o sorteio em relação ao acaso.",
+    "strategyNoteUnmeasured": "O motor escolhe lotes de mesmo custo pela cobertura (chance de ao menos um prêmio). Nesta modalidade, a popularidade das dezenas ainda não foi medida, então ela não influi na escolha.",
     "dataSourceManual": "Os dados do seu backtesting orientam a escolha das dezenas. Isso não aumenta a chance de acertar.",
     "dataSourceAuto": "O histórico não influencia as dezenas: os pesos históricos só entram se a evidência em concursos novos, conferidos com a Caixa, atingir o critério registrado.",
     "modeAvulsos": "Jogos avulsos",
     "modeFechamento": "Fechamento",
     "modeLabel": "Modo de geração"
+  },
+  "origins": {
+    "title": "De onde vem cada número",
+    "exact": "Exato",
+    "measured": "Medido",
+    "estimated": "Estimado",
+    "unused": "Não usado",
+    "odds": "Chance de prêmio: conta sobre todos os resultados possíveis.",
+    "popularity": "Popularidade das dezenas: medida nos ganhadores de concursos anteriores. Escolhe entre lotes com a mesma chance.",
+    "popularityUnmeasured": "Popularidade das dezenas: ainda não medida nesta modalidade.",
+    "payout": "Rateio do prêmio: calculado com a popularidade medida e as apostas esperadas no concurso.",
+    "history": "Dezenas mais ou menos sorteadas: sem evidência confirmada em concursos novos.",
+    "historyConfirmed": "Dezenas mais ou menos sorteadas: evidência confirmada em concursos novos.",
+    "payoutUnmeasured": "A popularidade das dezenas ainda não foi medida nesta modalidade. Por isso, o programa não estima o rateio."
   },
   "coverage": {
     "title": "Cobertura e análise de sensibilidade",
@@ -55,11 +70,13 @@
     "validationComparisonValue": "Histórico {{historical}} · uniforme {{uniform}}",
     "validationEvidence": "Evidência pareada e ganho logarítmico médio",
     "validationEvidenceValue": "p = {{p}} · ganho {{gain}}",
-    "validationNote": "Os dois métodos usam o mesmo número de apostas. Um ganho logarítmico positivo favorece o modelo histórico ao pontuar os resultados completos. A análise desta janela é exploratória e não muda o gerador padrão. Os dados deste backtest só entram nos seus jogos se você usar o botão abaixo, e valem por 24 horas."
+    "validationNote": "Os dois métodos usam o mesmo número de apostas. Um ganho logarítmico positivo favorece o modelo histórico ao pontuar os resultados completos. A análise desta janela é exploratória e não muda o gerador padrão. Os dados deste backtest só entram nos seus jogos se você usar o botão abaixo, e valem por 24 horas.",
+    "validationNote_desktop": "Os dois métodos usam o mesmo número de apostas. Um ganho logarítmico positivo favorece o modelo histórico ao pontuar os resultados completos. A análise desta janela é exploratória, e os dados dela não entram nos seus jogos."
   },
   "backtesting": {
     "title": "Backtesting",
     "subtitle": "Escolhe dezenas pelo desempenho até a data de corte e confere os jogos nos concursos seguintes. O gerador padrão da tela inicial não usa esses dados. Isso não prevê o próximo sorteio.",
+    "subtitle_desktop": "Escolhe dezenas pelo desempenho até a data de corte e confere os jogos nos concursos seguintes. A geração de jogos não usa esses dados. Isso não prevê o próximo sorteio.",
     "generationStrategy": "Gerador medido",
     "generationStrategyProduction": "Com os dados deste backtest: faixas de desempenho, com desempate por popularidade",
     "generationStrategyFrequency": "Laboratório: só frequência, sem desempate",
@@ -165,6 +182,7 @@
       "run": "Rodar teste",
       "unsupported": "Este teste ainda não cobre a +Milionária. Ela tem poucos concursos, e o cálculo precisaria incluir os trevos.",
       "preparing": "Preparando o cálculo…",
+      "measuring": "Medindo a velocidade deste computador… {{completed}} repetições prontas",
       "progressLabel": "Andamento do teste contra o acaso",
       "progress": "{{completed}} de {{target}} repetições",
       "usingGpu": "Usando o processador e a placa de vídeo.",
@@ -177,9 +195,10 @@
       "pValue": "Valor p: {{value}} (entre {{lower}} e {{upper}}, com {{replicates}} repetições)",
       "pValueSmallest": "Valor p: {{value}}, o menor que {{replicates}} repetições permitem",
       "contests": "Pesos medidos em {{training}} concursos, até {{cutoff}}. Acertos contados nos {{validation}} concursos seguintes, até o concurso {{last}}, com {{games}} jogos em cada um.",
-      "cpuOnly": "Calculado só no processador, com {{replicates}} repetições.",
-      "widerMargin": "A margem do valor p fica cerca de duas vezes maior.",
-      "gpuStopped": "A placa de vídeo foi desligada durante o cálculo, e o restante foi feito no processador.",
+      "cpuAndGpu": "Calculado em {{seconds}} s, no processador e na placa de vídeo.",
+      "cpuOnly": "Calculado em {{seconds}} s, só no processador.",
+      "gpuStopped": "Calculado em {{seconds}} s. A placa de vídeo foi desligada durante o cálculo, e o restante foi feito no processador.",
+      "adapted": "A quantidade de repetições segue a velocidade deste computador.",
       "footnote": "Mais repetições deixam o valor p mais preciso. Não aumentam a chance de acertar. O teste só enxerga desvios grandes, e o limite é de 2,5% por modalidade porque são duas."
     },
     "fairness": {

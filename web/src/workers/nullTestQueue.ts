@@ -1,5 +1,4 @@
 import { KernelProblem, RESULT_WORDS, runReplicates } from '../engine/integerKernel';
-import { NULL_TEST } from '../engine/nullTest';
 
 /**
  * Divisão das repetições do teste contra o acaso entre a CPU e a GPU.
@@ -19,7 +18,8 @@ export interface ReplicateEngine {
 export interface NullTestProgress {
   /** Repetições com pesos trocados já calculadas. */
   completed: number;
-  target: number;
+  /** `null` enquanto a velocidade deste computador é medida. */
+  target: number | null;
   /** `true` enquanto a placa de vídeo participa, depois de conferida. */
   gpu: boolean;
 }
@@ -30,7 +30,27 @@ export interface NullTestExecution {
   gpuReplicates: number;
   /** Por que a GPU foi desligada; `null` se não foi. */
   gpuStopped: null | 'inicio' | 'conferencia' | 'erro' | 'auditoria' | 'lenta';
+  milliseconds: number;
 }
+
+/** Quanto calcular: depende só da velocidade medida, nunca do valor p parcial. */
+export interface Pace {
+  /** Quantidades possíveis, em ordem crescente. A primeira é o mínimo, mesmo fora do tempo. */
+  steps: readonly number[];
+  /** Espera desejada. */
+  budgetMs: number;
+  /** Tempo de medição antes de escolher, contado depois que a GPU entra ou é descartada. */
+  measureMs: number;
+  /** Passado este tempo, termina só o que já foi entregue. */
+  limitMs: number;
+}
+
+export const PACE: Pace = {
+  steps: [1_000, 2_000, 5_000, 10_000, 20_000, 50_000, 100_000],
+  budgetMs: 60_000,
+  measureMs: 4_000,
+  limitMs: 120_000,
+};
 
 /** O motor da GPU lança este erro quando um envio passa do tempo aceitável. */
 export class SlowGpuError extends Error {}
@@ -49,15 +69,23 @@ interface Chunk {
   count: number;
 }
 
-export function runReplicateQueue({ problem, cpu, gpu, gpuAvailable, onProgress }: {
+export function runReplicateQueue({ problem, cpu, gpu, gpuAvailable, onProgress, pace = PACE }: {
   problem: KernelProblem;
   cpu: ReplicateEngine[];
   gpu: Promise<ReplicateEngine | null>;
   gpuAvailable: boolean;
   onProgress?: (progress: NullTestProgress) => void;
+  pace?: Pace;
 }): Promise<{ totals: Uint32Array; execution: NullTestExecution }> {
   return new Promise((resolve, reject) => {
-    let target: number = gpuAvailable ? NULL_TEST.replicates : NULL_TEST.reducedReplicates;
+    const start = performance.now();
+    let target = pace.steps[pace.steps.length - 1];
+    /** `false` enquanto mede a velocidade. */
+    let decided = false;
+    /** Início da medição; `null` enquanto a GPU não entra nem é descartada. */
+    let measuringSince = gpuAvailable ? null : start;
+    /** Repetições por milissegundo no último pedido de cada motor. */
+    const speeds = new Map<ReplicateEngine, number>();
     const totals = new Uint32Array((target + 1) * RESULT_WORDS);
     /** Quem calculou cada repetição; `undefined` enquanto falta. */
     const origins = new Array<ReplicateEngine['kind'] | undefined>(target + 1).fill(undefined);
@@ -94,14 +122,54 @@ export function runReplicateQueue({ problem, cpu, gpu, gpuAvailable, onProgress 
     const store = ({ first, count }: Chunk, values: Uint32Array, kind: ReplicateEngine['kind']): void => {
       totals.set(values, first * RESULT_WORDS);
       origins.fill(kind, first, first + count);
-      completed += count;
+      // Um pedido em andamento pode passar do alvo que diminuiu.
+      completed += Math.max(0, Math.min(count, target - first + 1));
+    };
+
+    const giveBack = ({ first, count }: Chunk): void => {
+      const inside = Math.min(count, target - first + 1);
+      if (inside > 0) returned.push({ first, count: inside });
+    };
+
+    /** Só diminui. O que já foi calculado acima do alvo deixa de contar. */
+    const lowerTarget = (value: number): void => {
+      if (value >= target) return;
+      target = value;
+      next = Math.min(next, target + 1);
+      for (const chunk of returned.splice(0)) giveBack(chunk);
+      completed = 0;
+      for (let replicate = 0; replicate <= target; replicate++) {
+        if (origins[replicate] !== undefined) completed++;
+      }
+    };
+
+    /** Maior quantidade que cabe na espera desejada, na velocidade atual. */
+    const affordable = (): number => {
+      let speed = 0;
+      for (const engine of activeEngines()) speed += speeds.get(engine) ?? 0;
+      return pace.steps.reduce((best, step) => (step <= speed * pace.budgetMs ? step : best), pace.steps[0]);
+    };
+
+    const activeEngines = (): ReplicateEngine[] => [...cpuEngines, ...(gpuEngine === null ? [] : [gpuEngine])];
+
+    const adjustTarget = (): void => {
+      const now = performance.now();
+      if (!decided && measuringSince !== null && now - measuringSince >= pace.measureMs &&
+          activeEngines().every((engine) => speeds.has(engine))) {
+        decided = true;
+        lowerTarget(Math.max(affordable(), next - 1));
+      }
+      if (now - start >= pace.limitMs) {
+        decided = true;
+        lowerTarget(Math.max(pace.steps[0], next - 1));
+      }
     };
 
     const report = (): void =>
       onProgress?.({
         // A repetição observada não entra na conta mostrada.
         completed: completed - 1,
-        target,
+        target: decided ? target : null,
         gpu: gpuEngine !== null,
       });
 
@@ -115,13 +183,15 @@ export function runReplicateQueue({ problem, cpu, gpu, gpuAvailable, onProgress 
     /** Entrega trabalho a quem está parado e termina quando não falta nada. */
     const pump = (): void => {
       if (finished) return;
+      adjustTarget();
       if (completed === target + 1) {
         settle(() => resolve({
           totals: totals.slice(0, (target + 1) * RESULT_WORDS),
           execution: {
             gpuAvailable,
-            gpuReplicates: origins.filter((origin) => origin === 'gpu').length,
+            gpuReplicates: origins.slice(0, target + 1).filter((origin) => origin === 'gpu').length,
             gpuStopped,
+            milliseconds: performance.now() - start,
           },
         }));
         return;
@@ -139,17 +209,19 @@ export function runReplicateQueue({ problem, cpu, gpu, gpuAvailable, onProgress 
 
     const runCpu = async (engine: ReplicateEngine, chunk: Chunk): Promise<void> => {
       try {
+        const asked = performance.now();
         const values = await engine.run(chunk.first, chunk.count);
         if (finished) return;
         if (!isComplete(problem, values, chunk.count)) throw new Error('Resposta incompleta da CPU');
         store(chunk, values, 'cpu');
+        speeds.set(engine, chunk.count / Math.max(1, performance.now() - asked));
         idle.push(engine);
         report();
       } catch (error) {
         if (finished) return;
         engine.close();
         cpuEngines.delete(engine);
-        returned.push(chunk);
+        giveBack(chunk);
         if (engine instanceof InlineEngine) {
           settle(() => reject(error));
           return;
@@ -162,12 +234,13 @@ export function runReplicateQueue({ problem, cpu, gpu, gpuAvailable, onProgress 
     const runGpu = async (engine: ReplicateEngine, chunk: Chunk): Promise<void> => {
       let failure: NullTestExecution['gpuStopped'] = null;
       try {
-        const start = performance.now();
+        const asked = performance.now();
         const values = await engine.run(chunk.first, chunk.count);
-        const elapsed = Math.max(1, performance.now() - start);
+        const elapsed = Math.max(1, performance.now() - asked);
         if (finished) return;
         if (isComplete(problem, values, chunk.count) && sameValues(values.subarray(0, RESULT_WORDS), runReplicates(problem, chunk.first, 1))) {
           store(chunk, values, 'gpu');
+          speeds.set(engine, chunk.count / elapsed);
           idle.push(engine);
           gpuBatch = Math.max(1, Math.min(2 * chunk.count, Math.floor((chunk.count * GPU_BATCH_MS) / elapsed)));
         } else {
@@ -178,10 +251,12 @@ export function runReplicateQueue({ problem, cpu, gpu, gpuAvailable, onProgress 
         failure = failureOf(error);
       }
       if (failure !== null) {
-        returned.push(chunk);
+        giveBack(chunk);
+        stopGpu(failure);
         // Sem como saber quando a GPU começou a errar, nada do que ela fez é aproveitado.
         if (failure === 'auditoria') discardGpuResults();
-        stopGpu(failure);
+        // Com a medição concluída, o alvo volta ao que a CPU alcança sozinha.
+        if (decided) lowerTarget(failure === 'auditoria' ? affordable() : Math.max(affordable(), next - 1));
       }
       report();
       pump();
@@ -191,6 +266,7 @@ export function runReplicateQueue({ problem, cpu, gpu, gpuAvailable, onProgress 
       origins.forEach((origin, replicate) => {
         if (origin !== 'gpu') return;
         origins[replicate] = undefined;
+        if (replicate > target) return;
         completed--;
         const last = returned[returned.length - 1];
         if (last !== undefined && last.first + last.count === replicate) last.count++;
@@ -202,8 +278,6 @@ export function runReplicateQueue({ problem, cpu, gpu, gpuAvailable, onProgress 
       gpuStopped = reason;
       gpuEngine?.close();
       gpuEngine = null;
-      // Depende só do que já foi entregue, nunca do valor p parcial.
-      target = Math.min(target, Math.max(NULL_TEST.reducedReplicates, next - 1));
     };
 
     const addInlineEngine = (): void => {
@@ -233,6 +307,7 @@ export function runReplicateQueue({ problem, cpu, gpu, gpuAvailable, onProgress 
       }
       if (finished || failure !== null) engine?.close();
       if (finished) return;
+      measuringSince = performance.now();
       if (failure !== null) {
         stopGpu(failure);
       } else if (engine !== null) {

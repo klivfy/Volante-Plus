@@ -17,7 +17,7 @@ O protocolo para o histórico real está em [estudos/teste-contra-o-acaso/protoc
 | Semente | Um fluxo por par (repetição, concurso) | Qualquer trecho de uma repetição pode ser calculado em qualquer lugar |
 | Permutação dos rótulos | Só em TypeScript, enviada pronta à GPU | Custa quase nada e evita uma segunda implementação |
 | Jogos por concurso | 5 | Melhor equilíbrio entre 2 e 8 nos históricos sintéticos (seção 10) |
-| Repetições | 20.000 com GPU, 5.000 sem GPU | Seção 8 |
+| Repetições | De 1.000 a 100.000, conforme a velocidade do computador | Seção 8 |
 | Modalidades | Mega-Sena e Quina | Seção 9 |
 | Alfa | 5% no conjunto, 2,5% por modalidade | Duas modalidades testadas |
 | Rótulo do resultado | `p ≤ 0,025` | Com o centro da seção 5, o erro fica em até 2,5% para qualquer número de repetições |
@@ -315,7 +315,7 @@ O worker da Análise Avançada coordena. Ele prepara o problema, calcula as repe
 
 | Situação | O que acontece |
 |---|---|
-| Sem adaptador | Alvo de 5.000 repetições, só na CPU |
+| Sem adaptador | Só na CPU, com o alvo que ela alcança |
 | Falha ao criar dispositivo ou shader, ou nenhum motor devolvido | GPU desligada. O alvo segue a regra abaixo |
 | Conferência inicial diferente | GPU desligada. As repetições 0 a 3 da CPU valem |
 | Erro, tempo esgotado ou dispositivo perdido | O lote em andamento volta à fila. Os lotes concluídos e auditados valem |
@@ -326,11 +326,20 @@ Na divergência durante o cálculo, os lotes anteriores também saem, porque nã
 
 ### Quantas repetições
 
-A execução começa com alvo de 20.000 se `requestAdapter` devolver uma GPU, ou de 5.000 se não devolver. Quando a GPU é desligada no meio, o alvo passa a ser `max(5.000, maior índice já entregue pela fila)`. Tudo até o alvo é calculado. As 5.000 são exatamente as primeiras das 20.000. O número nunca depende do valor p parcial, e a tela não mostra o valor p antes do fim.
+A quantidade segue a velocidade do computador, medida no início de cada execução. Regras em `PACE`, em `nullTestQueue.ts`:
 
-Para p = 0,025, a margem de 95% é de ±0,43 ponto com 5.000 repetições e ±0,22 ponto com 20.000.
+1. A execução começa sem alvo, até o máximo de 100.000. A medição dura 4 s, contados depois que a GPU passa na conferência inicial ou é descartada. Todos os motores precisam ter entregado ao menos um pedido.
+2. O alvo é a maior quantidade entre 1.000, 2.000, 5.000, 10.000, 20.000, 50.000 e 100.000 que cabe em 60 s na velocidade medida. O mínimo é 1.000, mesmo que passe do tempo. O que a fila já entregou também conta.
+3. Se a GPU parar depois disso, o alvo cai para o que a CPU alcança sozinha, sem perder o que já foi entregue. Na divergência, em que tudo da GPU é refeito, vale só o que a CPU alcança.
+4. Aos 120 s, a execução termina só o que já foi entregue, com o mínimo de 1.000.
 
-Tempos do protótipo, em um núcleo de servidor: 11 ms por repetição na Mega-Sena e 22 ms na Quina, com os tamanhos atuais. `simulateValidation` levou 51 ms e 108 ms. Com o ganho de 2,8 vezes que 7 workers deram em um PC de referência, 5.000 repetições da Quina levam perto de 40 s e 20.000 levam perto de 3 minutos. O ganho da GPU neste núcleo ainda não foi medido. A simulação simples foi 10 vezes mais rápida na GPU do que em um núcleo, e este núcleo tem mais desvios de fluxo.
+O alvo só diminui e depende só do tempo, nunca do valor p parcial. A tela não mostra o valor p antes do fim. A repetição `k` é a mesma em qualquer computador: quem calcula menos usa as primeiras.
+
+A velocidade medida, e não o nome da placa, define o alvo. Assim ele acompanha também a bateria e os outros programas abertos. O estudo registrado não usa esta regra: ele tem 20.000 repetições fixas.
+
+Para p = 0,025, a margem de 95% é de ±0,97 ponto com 1.000 repetições, ±0,43 com 5.000, ±0,22 com 20.000 e ±0,10 com 100.000.
+
+Tempos do protótipo, em um núcleo de servidor: 11 ms por repetição na Mega-Sena e 22 ms na Quina, com os tamanhos atuais. `simulateValidation` levou 51 ms e 108 ms. Com o ganho de 2,8 vezes que 7 workers deram em um PC de referência, 5.000 repetições da Quina levam perto de 40 s e 20.000 levam perto de 3 minutos. A medição em GPU física está na seção 13.
 
 ## 9. +Milionária
 
@@ -459,7 +468,7 @@ export function kernelUniforms(
 // web/src/engine/nullTest.ts: puro
 export const NULL_TEST = {
   seed: 20261230, gamesPerContest: 5, trainingShare: 0.75, analysisRounds: 200,
-  replicates: 20_000, reducedReplicates: 5_000, minDraws: 400, familyAlpha: 0.05,
+  replicates: 20_000, minDraws: 400, familyAlpha: 0.05,
 } as const;
 export const NULL_TEST_LOTTERIES: readonly Lottery[]; // Mega-Sena e Quina
 export const NULL_TEST_ALPHA: number;                 // familyAlpha / NULL_TEST_LOTTERIES.length
@@ -490,7 +499,7 @@ export interface ReplicateEngine {
   run(first: number, count: number): Promise<Uint32Array>;
   close(): void;
 }
-export interface NullTestProgress { completed: number; target: number; gpu: boolean }
+export interface NullTestProgress { completed: number; target: number | null; gpu: boolean }
 export interface NullTestExecution {
   gpuAvailable: boolean; gpuReplicates: number;
   gpuStopped: null | 'inicio' | 'conferencia' | 'erro' | 'auditoria' | 'lenta';
@@ -530,12 +539,13 @@ Seção "Teste contra o acaso", em `NullTestSection.tsx`. A tela não oferece se
 A seção aparece só no programa do Windows (`IS_DESKTOP`, em `web/src/config/platform.ts`). O site e as extensões não mudam.
 
 - **Subtítulo:** "Compara os acertos dos pesos do histórico com os dos mesmos pesos trocados de dezena ao acaso."
+- **Medição:** "Medindo a velocidade deste computador… 300 repetições prontas", com barra sem valor.
 - **Andamento:** "8.400 de 20.000 repetições" e, quando for o caso, "Usando o processador e a placa de vídeo."
 - **Resultado:** acertos por jogo com os pesos do histórico, média e desvio com pesos trocados, valor p, margem, número de repetições e os concursos usados.
 - **Valor p:** "Valor p: 0,31 (entre 0,30 e 0,32, com 20.000 repetições)". Mostre duas casas significativas. No menor valor possível: "0,00005, o menor que 20.000 repetições permitem".
 - **Consistente com o acaso:** "Os pesos do histórico não se distinguiram do acaso. É o resultado esperado."
 - **Acima ou abaixo:** "Os acertos ficaram acima (ou abaixo) do que os pesos trocados produzem. Isso não confirma vantagem: estes concursos já foram usados em estudos anteriores. Só concursos novos podem confirmar."
-- **Sem GPU:** "Calculado só no processador, com 5.000 repetições. A margem do valor p fica cerca de duas vezes maior." Use o número de fato calculado e omita a segunda frase quando ele passar de 5.000.
+- **Quem calculou:** "Calculado em 41 s, no processador e na placa de vídeo." ou "só no processador", seguido de "A quantidade de repetições segue a velocidade deste computador."
 - **Rodapé, sempre no painel:** "Mais repetições deixam o valor p mais preciso. Não aumentam a chance de acertar. O teste só enxerga desvios grandes, e o limite é de 2,5% por modalidade porque são duas."
 
 Rótulo de resultado acima do acaso usa severidade `info`, nunca `success`.
@@ -544,7 +554,7 @@ A seção só entra em produção depois de publicado o resultado do protocolo. 
 
 ## 13. Medição em GPU física e pontos em aberto
 
-Worker do build, em um PC com 8 núcleos lógicos e GPU Intel integrada de 9ª geração, com históricos sintéticos do tamanho atual (`honestHistory`, semente 20261230) e 20.000 repetições:
+Worker do build, em um PC com 8 núcleos lógicos e GPU Intel integrada de 9ª geração, com históricos sintéticos do tamanho atual (`honestHistory`, semente 20261230) e 20.000 repetições fixas, antes da regra de 60 s da seção 8:
 
 | Modalidade | Tempo | Repetições pela GPU |
 |---|---:|---:|

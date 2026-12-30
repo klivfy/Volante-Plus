@@ -73,7 +73,7 @@ const RESULT = {
   nullMeanHits: { mean: 0.6001, stdDeviation: 0.0121 }, pValue: 0.31, pValueInterval: { lower: 0.3, upper: 0.32 },
   observedPrizeRate: 0, nullPrizeRate: { mean: 0, stdDeviation: 0 }, prizePValue: 1, alpha: 0.025,
   verdict: 'consistente-com-o-acaso',
-  execution: { gpuAvailable: true, gpuReplicates: 19_996, gpuStopped: null },
+  execution: { gpuAvailable: true, gpuReplicates: 19_996, gpuStopped: null, milliseconds: 41_200 },
 };
 
 async function start(page: Page): Promise<void> {
@@ -84,6 +84,8 @@ async function start(page: Page): Promise<void> {
 test('mostra o andamento e o resultado consistente com o acaso', async ({ page }) => {
   const errors = await open(page, 'megasena');
   await start(page);
+  await send(page, { ok: true, progress: { completed: 300, target: null, gpu: false } });
+  await expect(page.getByText('Medindo a velocidade deste computador… 300 repetições prontas')).toBeVisible();
   await send(page, { ok: true, progress: { completed: 8400, target: 20_000, gpu: true } });
   const bar = page.getByRole('progressbar', { name: 'Andamento do teste contra o acaso' });
   await expect(bar).toHaveAttribute('aria-valuenow', '42');
@@ -94,24 +96,24 @@ test('mostra o andamento e o resultado consistente com o acaso', async ({ page }
   await expect(page.getByRole('alert')).toHaveText(/não se distinguiram do acaso/);
   await expect(page.getByText('Valor p: 0,31 (entre 0,30 e 0,32, com 20.000 repetições)')).toBeVisible();
   await expect(page.getByText(/até 28\/02\/2006/)).toBeVisible();
-  await expect(page.getByText(/processador, com/)).toHaveCount(0);
+  await expect(page.getByText(/Calculado em 41 s, no processador e na placa de vídeo\./)).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test('desvio acima do acaso é informação, não sucesso, e sem GPU explica a margem', async ({ page }) => {
+test('desvio acima do acaso é informação, não sucesso, e sem GPU diz quem calculou', async ({ page }) => {
   await open(page, 'megasena');
   await start(page);
   await send(page, {
     ok: true,
     value: {
       ...RESULT, verdict: 'acima-do-nulo', replicates: 5000, pValue: 1 / 5001,
-      execution: { gpuAvailable: false, gpuReplicates: 0, gpuStopped: null },
+      execution: { gpuAvailable: false, gpuReplicates: 0, gpuStopped: null, milliseconds: 58_000 },
     },
   });
   await expect(page.getByRole('alert')).toHaveClass(/MuiAlert-colorInfo/);
   await expect(page.getByRole('alert')).toHaveText(/acima do que os pesos trocados produzem\. Isso não confirma vantagem/);
   await expect(page.getByText('Valor p: 0,0002, o menor que 5.000 repetições permitem')).toBeVisible();
-  await expect(page.getByText(/Calculado só no processador, com 5\.000 repetições\. A margem/)).toBeVisible();
+  await expect(page.getByText(/Calculado em 58 s, só no processador\./)).toBeVisible();
 });
 
 test('GPU desligada no meio', async ({ page }) => {
@@ -119,7 +121,7 @@ test('GPU desligada no meio', async ({ page }) => {
   await start(page);
   await send(page, {
     ok: true,
-    value: { ...RESULT, execution: { gpuAvailable: true, gpuReplicates: 512, gpuStopped: 'erro' } },
+    value: { ...RESULT, execution: { gpuAvailable: true, gpuReplicates: 512, gpuStopped: 'erro', milliseconds: 58_000 } },
   });
   await expect(page.getByText(/o restante foi feito no processador/)).toBeVisible();
 });

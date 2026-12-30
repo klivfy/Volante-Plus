@@ -7,6 +7,7 @@ import { reportDbError, reportWorkerError, addBreadcrumb } from '../services/err
 import { clearPerformances, getDraws, getLastContest, getPerformances, PerformanceRecord, savePerformances } from '../services/db';
 import { HISTORY_UPDATED_EVENT } from '../services/syncService';
 import { DEFAULT_SIMULATIONS_PER_NUMBER } from '../engine/backtestAnalyzer';
+import { MEASURED_ONLY } from '../config/generation';
 import { Lottery, NumberPerformance } from '../types/domain';
 
 export interface UsePerformanceCacheResult {
@@ -66,7 +67,12 @@ export function usePerformanceCache(lottery: Lottery): UsePerformanceCacheResult
       setError(null);
       try {
         addBreadcrumb(`Loading performances for ${lottery}`, { lottery: lottery.toString() });
-        const cachedRecord = await getPerformances(lottery);
+        let cachedRecord = await getPerformances(lottery);
+        if (MEASURED_ONLY && cachedRecord?.source === 'manual') {
+          // Gravado por uma versão anterior do programa.
+          await clearPerformances(lottery);
+          cachedRecord = undefined;
+        }
         if (cancelled) return;
 
         // Um cache `auto` gerado com menos concursos que os hoje salvos está

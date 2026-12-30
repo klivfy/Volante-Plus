@@ -8,7 +8,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import SectionAccordion from '@/components/SectionAccordion';
-import { NULL_TEST, supportsNullTest } from '@/engine/nullTest';
+import { supportsNullTest } from '@/engine/nullTest';
 import { useAdvancedWorker } from '@/hooks/useAdvancedWorker';
 import { getDraws } from '@/services/db';
 import { Lottery } from '@/types/domain';
@@ -63,18 +63,19 @@ export default function NullTestSection({ lottery }: { lottery: Lottery }) {
 /** Sem região viva no texto do andamento: o leitor de tela não anuncia cada atualização. */
 function Progress({ progress }: { progress: NullTestProgress | null }) {
   const { t } = useTranslation();
-  const text = progress
-    ? t('advanced.nullTest.progress', {
-        completed: integer.format(progress.completed),
-        target: integer.format(progress.target),
-      })
-    : t('advanced.nullTest.preparing');
+  const target = progress?.target ?? null;
+  const completed = integer.format(progress?.completed ?? 0);
+  const text = progress === null
+    ? t('advanced.nullTest.preparing')
+    : target === null
+      ? t('advanced.nullTest.measuring', { completed })
+      : t('advanced.nullTest.progress', { completed, target: integer.format(target) });
 
   return (
     <Stack spacing={1}>
       <LinearProgress
-        variant={progress ? 'determinate' : 'indeterminate'}
-        value={progress ? (100 * progress.completed) / progress.target : undefined}
+        variant={progress && target !== null ? 'determinate' : 'indeterminate'}
+        value={progress && target !== null ? (100 * progress.completed) / target : undefined}
         aria-label={t('advanced.nullTest.progressLabel')}
         aria-valuetext={text}
       />
@@ -128,23 +129,17 @@ function Result({ result }: { result: AdvancedResults['nullTest'] }) {
             games: result.gamesPerContest,
           })}
         </Typography>
-        {execution.length > 0 && (
-          <Typography variant="body2" color="text.secondary">
-            {execution.map((key) => t(key, { replicates })).join(' ')}
-          </Typography>
-        )}
+        <Typography variant="body2" color="text.secondary">
+          {t(execution, { seconds: integer.format(Math.max(1, Math.round(result.execution.milliseconds / 1000))) })}{' '}
+          {t('advanced.nullTest.adapted')}
+        </Typography>
       </Stack>
     </>
   );
 }
 
-/** O que dizer sobre quem calculou. Vazio quando a placa de vídeo foi até o fim. */
-function executionNote({ execution, replicates }: AdvancedResults['nullTest']): string[] {
-  const { gpuAvailable, gpuReplicates, gpuStopped } = execution;
-  if (gpuAvailable && gpuStopped === null) return [];
-  if (gpuReplicates > 0) return ['advanced.nullTest.gpuStopped'];
-  return [
-    'advanced.nullTest.cpuOnly',
-    ...(replicates <= NULL_TEST.reducedReplicates ? ['advanced.nullTest.widerMargin'] : []),
-  ];
+/** Quem calculou. */
+function executionNote({ execution }: AdvancedResults['nullTest']): string {
+  if (execution.gpuReplicates === 0) return 'advanced.nullTest.cpuOnly';
+  return execution.gpuStopped === null ? 'advanced.nullTest.cpuAndGpu' : 'advanced.nullTest.gpuStopped';
 }

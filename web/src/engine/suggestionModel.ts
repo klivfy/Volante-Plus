@@ -11,7 +11,7 @@ import { confirmedWeights } from './evidence/prospectiveEvidence';
 import { FROZEN_EVIDENCE_MODELS } from './evidence/preregistration';
 import { generateGames } from './gameGenerator';
 import { binomial } from './hypergeometric';
-import { POPULARITY_MODELS, popularityScore } from './measuredPopularity';
+import { POPULARITY_MODELS, PopularityScore, popularityScore } from './measuredPopularity';
 import { classifyHits, lotteryRules } from './prizeRules';
 import { createSeededRandom, defaultRandom, RandomSource } from './random';
 
@@ -96,7 +96,11 @@ function candidateBatches(
     }));
 }
 
-function selectBatch(batches: readonly GameBatch[], weights?: DrawWeights) {
+function selectBatch(
+  batches: readonly GameBatch[],
+  weights?: DrawWeights,
+  score: PopularityScore = popularityScore,
+) {
   const softWeights = weights && {
     numbers: weights.numbers.map(Math.sqrt),
     trevos: weights.trevos.map(Math.sqrt),
@@ -115,7 +119,7 @@ function selectBatch(batches: readonly GameBatch[], weights?: DrawWeights) {
       historical,
       minimum: Math.min(uniform.minimum, mild ?? Infinity, historical ?? Infinity),
       payoutPenalty: batch.games.reduce(
-        (sum, game) => sum + popularityScore(batch.lottery, game.numbers), 0,
+        (sum, game) => sum + score(batch.lottery, game.numbers), 0,
       ),
     };
   });
@@ -232,6 +236,8 @@ export function suggestCoveredBatch(
   options: {
     random?: RandomSource;
     manual?: { numbers: NumberPerformance[]; trevos: NumberPerformance[] };
+    /** Desempate entre lotes de mesma cobertura. */
+    popularity?: PopularityScore;
   } = {},
 ) {
   const weights = options.manual ? undefined : confirmedWeights(lottery, draws);
@@ -239,7 +245,7 @@ export function suggestCoveredBatch(
     lottery, count, options.random ?? defaultRandom, TrevoStrategy.ECONOMICO, options.manual,
     options.manual || weights || !POPULARITY_MODELS[lottery] ? CANDIDATE_BATCHES : MEASURED_CANDIDATE_BATCHES,
   );
-  const selected = selectBatch(candidates, weights);
+  const selected = selectBatch(candidates, weights, options.popularity);
   // Cenários de sensibilidade: os mesmos pesos que a trava pode ligar, mesmo
   // enquanto ela está desligada.
   const frozen = FROZEN_EVIDENCE_MODELS[lottery].weights;
