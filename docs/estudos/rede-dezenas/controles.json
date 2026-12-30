@@ -1,0 +1,31 @@
+{
+ "protocolo": "8bf6d1da254551f1e6d14f7294f3a6c2a19067ce0345c8a4df27691f01b697af",
+ "codigo": "66ff3e89717f06e3e19f2164365e217ee64da487a8667081204de6b0c43c4eb9",
+ "vazamento": "passou",
+ "megasena": {
+  "negativo": {
+   "n": 100,
+   "alcancaram": 0,
+   "sem_rede": 16
+  },
+  "positivo": {
+   "n": 30,
+   "alcancaram": 30,
+   "concursos_ate_o_limite_mediana": 72.5
+  },
+  "aprovado": true
+ },
+ "quina": {
+  "negativo": {
+   "n": 100,
+   "alcancaram": 0,
+   "sem_rede": 21
+  },
+  "positivo": {
+   "n": 30,
+   "alcancaram": 30,
+   "concursos_ate_o_limite_mediana": 139.0
+  },
+  "aprovado": true
+ }
+}

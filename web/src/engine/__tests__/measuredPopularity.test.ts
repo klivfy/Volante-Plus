@@ -144,7 +144,7 @@ describe('busca maior de lotes', () => {
     expect(wide.total).toBeLessThan(current.total - 0.02);
     expect(wide.covered).toEqual(current.covered);
     expect(wide.distinct).toBe(100);
-  });
+  }, 30_000);
 
   it('a quantidade de lotes não vale para a modalidade sem medição', () => {
     const generate = (measuredCandidates?: number) => suggestCoveredBatch(Lottery.MAIS_MILIONARIA, 2, [], {

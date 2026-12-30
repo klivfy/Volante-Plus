@@ -12,6 +12,7 @@ import TableCell from '@mui/material/TableCell';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import EvidenceChart from '@/components/EvidenceChart';
@@ -38,6 +39,11 @@ const percent = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFracti
 const integer = new Intl.NumberFormat('pt-BR');
 
 const RECENT_ROWS = 10;
+
+// A variável direta, e não `IS_DESKTOP`: assim o build do site nem gera o arquivo com os pesos.
+const NetworkEvidenceSection = process.env.NEXT_PUBLIC_DESKTOP === '1'
+  ? dynamic(() => import('./NetworkEvidenceSection'), { ssr: false })
+  : null;
 
 /**
  * Placar de previsões: o modelo registrado, o que saiu depois do ajuste dele e o
@@ -85,6 +91,8 @@ export default function PlacarPage() {
             <CircularProgress aria-label={t('scoreboard.loading')} />
           </Box>
         )}
+
+        {NetworkEvidenceSection && board && <NetworkEvidenceSection lottery={lottery} />}
       </Stack>
     </Container>
   );

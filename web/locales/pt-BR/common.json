@@ -308,7 +308,14 @@
     "chartTitle": "Evidência por concurso, {{first}} a {{last}}",
     "chartReadout": "Concurso {{contest}}, {{date}}: {{evidence}}",
     "chartLabel": "Gráfico da evidência por concurso. O limite é {{threshold}}. Use as setas para percorrer.",
-    "chartThreshold": "Limite: {{threshold}}"
+    "chartThreshold": "Limite: {{threshold}}",
+    "network": {
+      "title": "Rede neural em teste",
+      "about": "Cinco redes pequenas, treinadas uma vez em {{date}} com os resultados até o concurso {{contest}}. Elas não mudam durante o teste e não entram nos seus jogos.",
+      "unavailable": "A +Milionária não tem rede: há poucos concursos para treinar.",
+      "interrupted": "Contagem interrompida: falta um concurso no histórico ou há um resultado inválido. Ela volta quando a sincronização corrigir o histórico.",
+      "help": "O treino não mostrou sinal de previsão: com sorteios simulados ao acaso, a maioria dos treinos também teve alguma rede um pouco acima do acaso. Só concursos novos podem confirmar ou não."
+    }
   },
   "payoutShare": {
     "title": "Rateio do prêmio",

@@ -116,6 +116,9 @@ const nextConfig: NextConfig = {
   // Com DSN real no ambiente, o valor real é inlineado e os chunks voltam.
   env: {
     NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN ?? "",
+    // Mesmo motivo: sem isso, o site geraria o arquivo da rede das dezenas,
+    // que só o programa de Windows usa, e o service worker o baixaria.
+    NEXT_PUBLIC_DESKTOP: process.env.NEXT_PUBLIC_DESKTOP ?? "",
   },
   // PERF (P1, docs/PROPOSTAS-PERF-A11Y.md): switch de auditoria —
   // `SOURCE_MAPS=1 bun run build` gera .map para source-map-explorer
