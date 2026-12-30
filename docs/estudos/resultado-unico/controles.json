@@ -1,0 +1,323 @@
+{
+  "versao": 1,
+  "semente": 20261231,
+  "grupoHonesto": 4999,
+  "aprovado": true,
+  "git": "ce123a45d127e31f82635fe29d4031e97dfdf2d5",
+  "motorSha256": "e6eb72e533060e788be1fe5c95afa8419ea1ec3715688f59f4f3e7819c851d03",
+  "modalidades": {
+    "Mega-Sena": {
+      "Máximo possível": {
+        "concursos": 3099,
+        "treino": 104,
+        "itens": {
+          "negativoResultadoUnico": {
+            "contagem": 501,
+            "historicos": 10000,
+            "taxa": 0.0501,
+            "wilson95": {
+              "lower": 0.04599440546592007,
+              "upper": 0.05455111626801472
+            },
+            "criterio": "taxa até 6.00%",
+            "aprovado": true
+          },
+          "negativoSinalNoPassado": {
+            "contagem": 101,
+            "historicos": 10000,
+            "taxa": 0.0101,
+            "wilson95": {
+              "lower": 0.008319720104246149,
+              "upper": 0.012256521499342778
+            },
+            "criterio": "taxa até 5.00%",
+            "aprovado": true
+          },
+          "positivoResultadoUnico": {
+            "contagem": 1000,
+            "historicos": 1000,
+            "taxa": 1,
+            "wilson95": {
+              "lower": 0.996173241514445,
+              "upper": 1
+            },
+            "criterio": "ao menos 80.00%",
+            "aprovado": true
+          },
+          "positivoSinalNoPassado": {
+            "contagem": 1000,
+            "historicos": 1000,
+            "taxa": 1,
+            "wilson95": {
+              "lower": 0.996173241514445,
+              "upper": 1
+            },
+            "criterio": "ao menos 80.00%",
+            "aprovado": true
+          }
+        },
+        "aprovado": true
+      },
+      "Há 1 ano": {
+        "concursos": 3099,
+        "treino": 2954,
+        "itens": {
+          "negativoResultadoUnico": {
+            "contagem": 496,
+            "historicos": 10000,
+            "taxa": 0.0496,
+            "wilson95": {
+              "lower": 0.04551483891184551,
+              "upper": 0.054031066820459946
+            },
+            "criterio": "taxa até 6.00%",
+            "aprovado": true
+          },
+          "negativoSinalNoPassado": {
+            "contagem": 100,
+            "historicos": 10000,
+            "taxa": 0.01,
+            "wilson95": {
+              "lower": 0.008229336148148417,
+              "upper": 0.012146982255114645
+            },
+            "criterio": "taxa até 5.00%",
+            "aprovado": true
+          },
+          "positivoResultadoUnico": {
+            "contagem": 1000,
+            "historicos": 1000,
+            "taxa": 1,
+            "wilson95": {
+              "lower": 0.996173241514445,
+              "upper": 1
+            },
+            "criterio": "ao menos 80.00%",
+            "aprovado": true
+          },
+          "positivoSinalNoPassado": {
+            "contagem": 1000,
+            "historicos": 1000,
+            "taxa": 1,
+            "wilson95": {
+              "lower": 0.996173241514445,
+              "upper": 1
+            },
+            "criterio": "ao menos 80.00%",
+            "aprovado": true
+          }
+        },
+        "aprovado": true
+      }
+    },
+    "+Milionária": {
+      "Máximo possível": {
+        "concursos": 417,
+        "treino": 104,
+        "itens": {
+          "negativoResultadoUnico": {
+            "contagem": 463,
+            "historicos": 10000,
+            "taxa": 0.0463,
+            "wilson95": {
+              "lower": 0.04235277568717738,
+              "upper": 0.05059566443437455
+            },
+            "criterio": "taxa até 6.00%",
+            "aprovado": true
+          },
+          "negativoSinalNoPassado": {
+            "contagem": 100,
+            "historicos": 10000,
+            "taxa": 0.01,
+            "wilson95": {
+              "lower": 0.008229336148148417,
+              "upper": 0.012146982255114645
+            },
+            "criterio": "taxa até 5.00%",
+            "aprovado": true
+          },
+          "positivoResultadoUnico": {
+            "contagem": 943,
+            "historicos": 1000,
+            "taxa": 0.943,
+            "wilson95": {
+              "lower": 0.9268629323405141,
+              "upper": 0.9557465596412841
+            },
+            "criterio": "ao menos 80.00%",
+            "aprovado": true
+          },
+          "positivoSinalNoPassado": {
+            "contagem": 796,
+            "historicos": 1000,
+            "taxa": 0.796,
+            "wilson95": {
+              "lower": 0.769913574238833,
+              "upper": 0.8198209847377185
+            },
+            "criterio": "só informado",
+            "aprovado": null
+          }
+        },
+        "aprovado": true
+      },
+      "Há 1 ano": {
+        "concursos": 417,
+        "treino": 315,
+        "itens": {
+          "negativoResultadoUnico": {
+            "contagem": 465,
+            "historicos": 10000,
+            "taxa": 0.0465,
+            "wilson95": {
+              "lower": 0.042544258319017675,
+              "upper": 0.05080402820318598
+            },
+            "criterio": "taxa até 6.00%",
+            "aprovado": true
+          },
+          "negativoSinalNoPassado": {
+            "contagem": 102,
+            "historicos": 10000,
+            "taxa": 0.0102,
+            "wilson95": {
+              "lower": 0.008410152377830622,
+              "upper": 0.01236601242608417
+            },
+            "criterio": "taxa até 5.00%",
+            "aprovado": true
+          },
+          "positivoResultadoUnico": {
+            "contagem": 942,
+            "historicos": 1000,
+            "taxa": 0.942,
+            "wilson95": {
+              "lower": 0.9257504237337675,
+              "upper": 0.9548667217650018
+            },
+            "criterio": "ao menos 80.00%",
+            "aprovado": true
+          },
+          "positivoSinalNoPassado": {
+            "contagem": 796,
+            "historicos": 1000,
+            "taxa": 0.796,
+            "wilson95": {
+              "lower": 0.769913574238833,
+              "upper": 0.8198209847377185
+            },
+            "criterio": "só informado",
+            "aprovado": null
+          }
+        },
+        "aprovado": true
+      }
+    },
+    "Quina": {
+      "Máximo possível": {
+        "concursos": 7192,
+        "treino": 104,
+        "itens": {
+          "negativoResultadoUnico": {
+            "contagem": 513,
+            "historicos": 10000,
+            "taxa": 0.0513,
+            "wilson95": {
+              "lower": 0.047145842042160484,
+              "upper": 0.05579875809568468
+            },
+            "criterio": "taxa até 6.00%",
+            "aprovado": true
+          },
+          "negativoSinalNoPassado": {
+            "contagem": 145,
+            "historicos": 10000,
+            "taxa": 0.0145,
+            "wilson95": {
+              "lower": 0.012336538166067392,
+              "upper": 0.017036324251859584
+            },
+            "criterio": "taxa até 5.00%",
+            "aprovado": true
+          },
+          "positivoResultadoUnico": {
+            "contagem": 1000,
+            "historicos": 1000,
+            "taxa": 1,
+            "wilson95": {
+              "lower": 0.996173241514445,
+              "upper": 1
+            },
+            "criterio": "ao menos 80.00%",
+            "aprovado": true
+          },
+          "positivoSinalNoPassado": {
+            "contagem": 1000,
+            "historicos": 1000,
+            "taxa": 1,
+            "wilson95": {
+              "lower": 0.996173241514445,
+              "upper": 1
+            },
+            "criterio": "ao menos 80.00%",
+            "aprovado": true
+          }
+        },
+        "aprovado": true
+      },
+      "Há 1 ano": {
+        "concursos": 7192,
+        "treino": 6915,
+        "itens": {
+          "negativoResultadoUnico": {
+            "contagem": 553,
+            "historicos": 10000,
+            "taxa": 0.0553,
+            "wilson95": {
+              "lower": 0.050988580601897746,
+              "upper": 0.059952947548982005
+            },
+            "criterio": "taxa até 6.00%",
+            "aprovado": true
+          },
+          "negativoSinalNoPassado": {
+            "contagem": 148,
+            "historicos": 10000,
+            "taxa": 0.0148,
+            "wilson95": {
+              "lower": 0.01261275780745284,
+              "upper": 0.01735987421145173
+            },
+            "criterio": "taxa até 5.00%",
+            "aprovado": true
+          },
+          "positivoResultadoUnico": {
+            "contagem": 1000,
+            "historicos": 1000,
+            "taxa": 1,
+            "wilson95": {
+              "lower": 0.996173241514445,
+              "upper": 1
+            },
+            "criterio": "ao menos 80.00%",
+            "aprovado": true
+          },
+          "positivoSinalNoPassado": {
+            "contagem": 1000,
+            "historicos": 1000,
+            "taxa": 1,
+            "wilson95": {
+              "lower": 0.996173241514445,
+              "upper": 1
+            },
+            "criterio": "ao menos 80.00%",
+            "aprovado": true
+          }
+        },
+        "aprovado": true
+      }
+    }
+  },
+  "geradoEm": "2026-12-30T17:51:59.096Z"
+}
