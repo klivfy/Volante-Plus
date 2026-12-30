@@ -542,8 +542,18 @@ Rótulo de resultado acima do acaso usa severidade `info`, nunca `success`.
 
 A seção só entra em produção depois de publicado o resultado do protocolo. Até lá, confira a tela com histórico sintético: abrir o teste com o histórico embutido seria olhar o resultado antes da hora.
 
-## 13. Em aberto
+## 13. Medição em GPU física e pontos em aberto
 
-- Desempenho e tempo de compilação do shader em GPU Intel integrada. A paridade foi conferida só em adaptador por software. Meça no instalador antes de publicar.
-- `navigator.gpu` dentro do worker, na origem `app://volante`. O esquema é registrado como seguro, condição do WebGPU, mas falta abrir no Windows.
+Worker do build, em um PC com 8 núcleos lógicos e GPU Intel integrada de 9ª geração, com históricos sintéticos do tamanho atual (`honestHistory`, semente 20261230) e 20.000 repetições:
+
+| Modalidade | Tempo | Repetições pela GPU |
+|---|---:|---:|
+| Mega-Sena | 41 s | 13.817 (69%) |
+| Quina | 106 s | 14.430 (72%) |
+
+Os resultados foram iguais aos do cálculo só na CPU, em outra máquina: p = 0,25398730 e p = 0,47042648. A GPU não foi desligada em nenhuma das duas.
+
+Em aberto:
+
+- Placa de vídeo dedicada não foi medida, nem a tela completa dentro do instalador com GPU física. No CI, o programa instalado expõe `navigator.gpu` na página e no worker, mas a máquina não tem GPU.
 - Gerar vários lotes por concurso reduz o ruído da repetição 0. Quatro vezes mais cálculo levou o desvio médio observado de cerca de 1,8 para 2,3 desvios-padrão em um caso da Mega-Sena. Basta repetir a lista de sorteios em `draws`. Uma mudança dessas exige protocolo novo.
