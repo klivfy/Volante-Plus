@@ -36,7 +36,9 @@ import { shuffleArray } from './statUtils';
  * validação) R vezes com rótulos permutados e comparamos a estatística
  * observada com a distribuição nula empírica:
  *
- *   p̂ = (1 + #{|μ_r − μ̄_null| ≥ |μ_obs − μ̄_null|}) / (R + 1)
+ *   p̂ = (1 + #{|μ_r − μ̄| ≥ |μ_obs − μ̄|}) / (R + 1)
+ *
+ * em que μ̄ é a média das R + 1 cópias, com a observada incluída.
  *
  * O "+1" é o estimador conservador padrão (Phipson & Smyth 2010): a cópia
  * observada conta como uma réplica implícita da permutação.
@@ -115,21 +117,24 @@ export function permutePerformances(
  * P-valor empírico bicaudal com o estimador aditivo conservador:
  * `(1 + #{réplicas tão extremas quanto a observada}) / (R + 1)`.
  *
- * O centro é a MÉDIA DAS RÉPLICAS (não o valor teórico): o teste compara a
- * cópia real com o que o próprio pipeline produz sob H0 — inclusive o ruído
- * Monte Carlo da análise — e não com um modelo idealizado.
+ * O centro é a média das R + 1 cópias, com a observada incluída: sob H0 todas
+ * são tratadas do mesmo modo. Fora do centro, a observada pareceria mais
+ * distante do que é, e o teste acusaria acima do alfa quando há poucas réplicas.
+ * As distâncias são comparadas multiplicadas por R + 1, o que mantém a conta
+ * exata quando os valores são totais inteiros.
  */
 export function empiricalTwoSidedPValue(
   observed: number,
   nullValues: readonly number[],
 ): number {
   if (nullValues.length === 0) return 1;
-  const center = nullValues.reduce((sum, value) => sum + value, 0) / nullValues.length;
-  const deviation = Math.abs(observed - center);
+  const copies = nullValues.length + 1;
+  const sum = nullValues.reduce((total, value) => total + value, observed);
+  const deviation = Math.abs(observed * copies - sum);
   const extremes = nullValues.filter(
-    (value) => Math.abs(value - center) >= deviation,
+    (value) => Math.abs(value * copies - sum) >= deviation,
   ).length;
-  return (1 + extremes) / (nullValues.length + 1);
+  return (1 + extremes) / copies;
 }
 
 /**

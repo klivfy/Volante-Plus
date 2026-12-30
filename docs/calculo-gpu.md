@@ -290,13 +290,13 @@ O shader não calcula a permutação. Ele recebe os rótulos de `replicateLabels
 - Alvo de 60 ms por envio e teto de 200 ms. O alvo menor deixa a GPU livre para desenhar a tela.
 - Um envio por vez. O tempo vai de `queue.submit` até `queue.onSubmittedWorkDone()`.
 - Primeiro envio: 64 unidades.
-- Depois de cada envio com duração `t` ms: `unidades × min(2, max(0,25, 60 / t))`, arredondado para baixo a múltiplo de 64, entre 64 e 65.535 × 64. O valor continua no lote seguinte.
+- Depois de cada envio com duração `t` ms: `unidades × min(2, max(0,25, 60 / t))`, arredondado para baixo a múltiplo de 64, entre 64 e 65.535 × 64. `unidades` é o tamanho vigente. A sobra do fim do lote, menor que ele, pode reduzi-lo, mas não aumentá-lo: ela termina rápido por ser pequena. O valor continua no lote seguinte.
 - Envio de 64 unidades acima de 200 ms, ou qualquer envio acima de 1 s: desligue a GPU.
 - Sem resposta em 5 s: trate como dispositivo perdido.
 
 ### Início
 
-1. `navigator.gpu` ausente, `requestAdapter({ powerPreference: 'high-performance' })` nulo ou adaptador por software (`adapter.info.isFallbackAdapter`): sem GPU. Só o teste automatizado aceita adaptador por software.
+1. `navigator.gpu` ausente, `requestAdapter({ powerPreference: 'high-performance' })` nulo ou adaptador por software (`adapter.info.isFallbackAdapter`): sem GPU. Só o teste automatizado aceita adaptador por software. `requestAdapter` sem resposta em 5 s também conta como sem GPU.
 2. `requestDevice()`, `createComputePipelineAsync` com limite de 15 s, e escopos de erro `validation` e `out-of-memory`.
 3. **Conferência inicial.** As repetições 0 a 3, com todos os concursos e os pesos reais da execução. Os 20 inteiros precisam ser iguais aos da CPU.
 
@@ -316,7 +316,7 @@ O worker da Análise Avançada coordena. Ele prepara o problema, calcula as repe
 | Situação | O que acontece |
 |---|---|
 | Sem adaptador | Alvo de 5.000 repetições, só na CPU |
-| Falha ao criar dispositivo ou shader | GPU desligada. O alvo segue a regra abaixo |
+| Falha ao criar dispositivo ou shader, ou nenhum motor devolvido | GPU desligada. O alvo segue a regra abaixo |
 | Conferência inicial diferente | GPU desligada. As repetições 0 a 3 da CPU valem |
 | Erro, tempo esgotado ou dispositivo perdido | O lote em andamento volta à fila. Os lotes concluídos e auditados valem |
 | Auditoria diferente ou contagem de concursos errada | Todos os resultados da GPU nesta execução são descartados e voltam à fila |
@@ -417,7 +417,8 @@ A escolha de 5 jogos veio dessas simulações, antes de qualquer uso no históri
 ### Paridade e falhas
 
 - **CPU contra vetores.** Tabela da seção 4, em `vitest`.
-- **CPU contra GPU.** Playwright com `--enable-unsafe-webgpu --use-webgpu-adapter=swiftshader`. Mega-Sena e Quina, G = 2, 5 e 8, pesos reais e pesos iguais, M que não seja múltiplo de 4, primeira repetição diferente de 0. Os 5 inteiros precisam ser iguais em todas.
+- **CPU contra GPU.** Playwright com `--enable-unsafe-webgpu --use-webgpu-adapter=swiftshader`. Mega-Sena e Quina, G = 2, 5 e 8, pesos reais e pesos iguais, M que não seja múltiplo de 4, primeira repetição diferente de 0. Os 5 inteiros precisam ser iguais em todas. O pacote do teste afrouxa só os limites de tempo de `nullTestGpu.ts`, que um adaptador por software pode estourar.
+- **Worker publicado.** O arquivo do build, com histórico sintético, termina com e sem GPU por software. O resultado é igual ao de `runNullTest` com as mesmas repetições.
 - **O teste de paridade reprova.** Retire o vai-um de `mulhi` no WGSL. Com pesos medidos, a comparação precisa falhar.
 - **Fatias.** O mesmo lote com envios de 64 unidades e de tamanho adaptado dá os mesmos totais.
 - **Fila com motores falsos.** GPU que falha no início, no meio e na auditoria, e worker de CPU que falha. O resultado final é idêntico ao da execução só na CPU com o mesmo número de repetições.
@@ -494,6 +495,9 @@ export interface NullTestExecution {
   gpuAvailable: boolean; gpuReplicates: number;
   gpuStopped: null | 'inicio' | 'conferencia' | 'erro' | 'auditoria' | 'lenta';
 }
+/** O motor da GPU lança este erro quando um envio passa do tempo: vira `gpuStopped: 'lenta'`. */
+export class SlowGpuError extends Error {}
+export const MAX_GPU_BATCH = 256;
 export function runReplicateQueue(options: {
   problem: KernelProblem; cpu: ReplicateEngine[];
   gpu: Promise<ReplicateEngine | null>; gpuAvailable: boolean;

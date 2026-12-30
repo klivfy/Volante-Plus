@@ -243,7 +243,7 @@ function leastPopularCandidate(taken: Uint8Array, context: BuildContext): number
 }
 
 /** Dezenas de um tier e seus pesos, na mesma ordem do ranking. */
-interface Tier {
+export interface Tier {
   numbers: readonly number[];
   weights: Float64Array;
 }
@@ -350,7 +350,7 @@ function weightedPick(
  * disputada de todas. Sem informação que ordene as dezenas, o único sorteio
  * defensável é o uniforme, e é o que um tier único produz.
  */
-function tiersOf(performances: NumberPerformance[]): Tier[] {
+export function tiersOf(performances: NumberPerformance[]): Tier[] {
   const weights = performances.map((performance) => performance.weight);
   const spread = Math.max(...weights) - Math.min(...weights);
   if (spread <= UNINFORMATIVE_WEIGHT_SPREAD) {

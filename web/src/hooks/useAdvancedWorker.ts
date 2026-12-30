@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AdvancedKind, AdvancedRequest, AdvancedResponse, AdvancedResults } from '../workers/advanced.worker';
+import type { NullTestProgress } from '../workers/nullTestQueue';
 
 type State<T> =
-  | { key: string; status: 'running' }
+  | { key: string; status: 'running'; progress: NullTestProgress | null }
   | { key: string; status: 'done'; value: T }
   | { key: string; status: 'failed'; message: string };
 
@@ -15,6 +16,8 @@ type State<T> =
  * muda, o cálculo em andamento é cancelado e o resultado anterior some. Cada
  * execução usa um worker próprio, criado só no clique e encerrado ao responder,
  * então uma resposta atrasada não tem como chegar à tela.
+ *
+ * `progress` só existe no teste contra o acaso e enquanto ele calcula.
  */
 export function useAdvancedWorker<K extends AdvancedKind>(kind: K, key: string) {
   const [state, setState] = useState<State<AdvancedResults[K]> | null>(null);
@@ -48,17 +51,17 @@ export function useAdvancedWorker<K extends AdvancedKind>(kind: K, key: string) 
       const fail = (error: unknown): void =>
         finish({ key, status: 'failed', message: error instanceof Error ? error.message : String(error) });
 
-      setState({ key, status: 'running' });
+      setState({ key, status: 'running', progress: null });
       prepare()
         .then((input) => {
           if (cancelled) return;
           worker = new Worker(new URL('../workers/advanced.worker.ts', import.meta.url));
-          worker.onmessage = ({ data }: MessageEvent<AdvancedResponse>) =>
-            finish(
-              data.ok
-                ? { key, status: 'done', value: data.value as AdvancedResults[K] }
-                : { key, status: 'failed', message: data.message },
-            );
+          worker.onmessage = ({ data }: MessageEvent<AdvancedResponse>) => {
+            if (cancelled) return;
+            if (!data.ok) finish({ key, status: 'failed', message: data.message });
+            else if ('value' in data) finish({ key, status: 'done', value: data.value as AdvancedResults[K] });
+            else setState({ key, status: 'running', progress: data.progress });
+          };
           worker.onerror = (event) => fail(event.message);
           worker.postMessage({ kind, ...input });
         })
@@ -70,6 +73,7 @@ export function useAdvancedWorker<K extends AdvancedKind>(kind: K, key: string) 
   const current = state?.key === key ? state : null;
   return {
     loading: current?.status === 'running',
+    progress: current?.status === 'running' ? current.progress : null,
     result: current?.status === 'done' ? current.value : null,
     error: current?.status === 'failed' ? current.message : null,
     run,

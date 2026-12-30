@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { analyzeBacktest } from '../../engine/backtestAnalyzer';
 import { monteCarloBankroll } from '../../engine/bankrollSimulation';
+import { honestHistory } from '../../engine/calibration/honestHistory';
 import { frequencyFairnessTest, serialCorrelationTest } from '../../engine/fairnessTests';
+import { runReplicates } from '../../engine/integerKernel';
+import { planNullTest } from '../../engine/nullTest';
 import { lotteryRules } from '../../engine/prizeRules';
 import { createSeededRandom } from '../../engine/random';
 import { runStrategyBenchmark } from '../../engine/strategyBenchmark';
@@ -105,4 +108,11 @@ describe('fairness dividido entre workers', () => {
     expect(partsFor(3099, 32)).toBe(8);
     expect(partsFor(3099, 1)).toBe(1);
   });
+});
+
+it('nullTestPart devolve os totais das repetições pedidas', () => {
+  const { problem } = planNullTest(Lottery.QUINA, honestHistory(Lottery.QUINA, 400, SEED));
+  expect(computeAdvanced<'nullTestPart'>({ kind: 'nullTestPart', problem, first: 3, count: 2 })).toEqual(
+    runReplicates(problem, 0, 5).slice(15),
+  );
 });
