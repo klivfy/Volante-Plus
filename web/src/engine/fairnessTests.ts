@@ -161,7 +161,9 @@ export function serialCorrelationTest(
   // Teste t para correlação (aproximado via normal para n grande).
   const tStat = Math.abs(r) >= 1 ? Infinity : (r * Math.sqrt(n - 2)) / Math.sqrt(1 - r * r);
   // Cauda bicaudal estável — `2 · (1 − CDF(|t|))` zerava para |t| grande.
-  const pValue = tStat === Infinity ? 0 : 2 * normalUpperTail(tStat);
+  // `normalUpperTail` só vale para z ≥ 0: sem o módulo, a correlação negativa
+  // recebia um valor errado, que passava de 1.
+  const pValue = tStat === Infinity ? 0 : 2 * normalUpperTail(Math.abs(tStat));
 
   return { lag1Correlation: r, pValue, isRandom: pValue > 0.05 };
 }
