@@ -1,0 +1,147 @@
+{
+  "conteudo": {
+    "sintetico": false,
+    "commit": "f7b13a53505f689343217c5981b7c178f916f82d",
+    "motorSha256": "a8e2084b921fc44f40b790347bd03456cc6861ff25427d200090f8a3952d3576",
+    "semente": 20261230,
+    "repeticoes": 20000,
+    "modalidades": {
+      "Mega-Sena": {
+        "sha256": "f88207b42cdb9d87a7d65d186b5bfaa78942a74c57f6b238dea4cec3b82b88c4",
+        "corte": "2020-12-05",
+        "treino": {
+          "concursos": 2324,
+          "primeiro": 1,
+          "ultimo": 2324,
+          "de": "1996-03-11",
+          "ate": "2020-12-05"
+        },
+        "validacao": {
+          "concursos": 775,
+          "primeiro": 2325,
+          "ultimo": 3099,
+          "de": "2020-12-08",
+          "ate": "2026-12-15"
+        },
+        "apostas": 3875,
+        "observado": {
+          "acertos": 2387,
+          "apostasPremiadas": 2,
+          "concursosPremiados": 2
+        },
+        "permutadas": {
+          "acertosPorJogo": {
+            "mean": 0.600009935483871,
+            "stdDeviation": 0.008220269226496664
+          },
+          "taxaDePremiadas": {
+            "mean": 0.0004328774193548096,
+            "stdDeviation": 0.0003346818442925633
+          }
+        },
+        "resultado": {
+          "lottery": "megasena",
+          "replicates": 20000,
+          "gamesPerContest": 5,
+          "trainingDraws": 2324,
+          "validationDraws": 775,
+          "cutoffDate": "2020-12-05",
+          "lastContest": 3099,
+          "observedMeanHits": 0.616,
+          "expectedMeanHits": 0.6,
+          "nullMeanHits": {
+            "mean": 0.600009935483871,
+            "stdDeviation": 0.008220269226496664
+          },
+          "pValue": 0.05324733763311834,
+          "pValueInterval": {
+            "lower": 0.050174504232808705,
+            "upper": 0.05639709918692639
+          },
+          "observedPrizeRate": 0.0005161290322580645,
+          "nullPrizeRate": {
+            "mean": 0.0004328774193548096,
+            "stdDeviation": 0.0003346818442925633
+          },
+          "prizePValue": 1,
+          "alpha": 0.025,
+          "verdict": "consistente-com-o-acaso"
+        },
+        "margemPremiadas": {
+          "lower": 0.9998079639438954,
+          "upper": 0.9999999999999999
+        },
+        "noLimite": false
+      },
+      "Quina": {
+        "sha256": "573e642526b6ddb6ab178d5f2d4f83b4bda82cd723aac09376de30e53d0457ba",
+        "corte": "2020-10-19",
+        "treino": {
+          "concursos": 5394,
+          "primeiro": 1,
+          "ultimo": 5394,
+          "de": "1994-03-13",
+          "ate": "2020-10-19"
+        },
+        "validacao": {
+          "concursos": 1798,
+          "primeiro": 5395,
+          "ultimo": 7192,
+          "de": "2020-10-20",
+          "ate": "2026-12-21"
+        },
+        "apostas": 8990,
+        "observado": {
+          "acertos": 2809,
+          "apostasPremiadas": 282,
+          "concursosPremiados": 274
+        },
+        "permutadas": {
+          "acertosPorJogo": {
+            "mean": 0.31042056173526306,
+            "stdDeviation": 0.004389459865765057
+          },
+          "taxaDePremiadas": {
+            "mean": 0.028864766407118783,
+            "stdDeviation": 0.0016575798771107963
+          }
+        },
+        "resultado": {
+          "lottery": "quina",
+          "replicates": 20000,
+          "gamesPerContest": 5,
+          "trainingDraws": 5394,
+          "validationDraws": 1798,
+          "cutoffDate": "2020-10-19",
+          "lastContest": 7192,
+          "observedMeanHits": 0.3124582869855395,
+          "expectedMeanHits": 0.3125,
+          "nullMeanHits": {
+            "mean": 0.31042056173526306,
+            "stdDeviation": 0.004389459865765057
+          },
+          "pValue": 0.6449677516124194,
+          "pValueInterval": {
+            "lower": 0.638290798389847,
+            "upper": 0.6515535303574883
+          },
+          "observedPrizeRate": 0.03136818687430478,
+          "nullPrizeRate": {
+            "mean": 0.028864766407118783,
+            "stdDeviation": 0.0016575798771107963
+          },
+          "prizePValue": 0.13179341032948352,
+          "alpha": 0.025,
+          "verdict": "consistente-com-o-acaso"
+        },
+        "margemPremiadas": {
+          "lower": 0.12713324701524534,
+          "upper": 0.13650818754007568
+        },
+        "noLimite": false
+      }
+    }
+  },
+  "conteudoSha256": "16859e8f1c5d9079012ff3aac1e74a7e52dd76e39a610a12e78d122de2459e29",
+  "geradoEm": "2026-12-30T03:19:30.885Z"
+}
