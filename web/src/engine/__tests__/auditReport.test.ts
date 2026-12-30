@@ -87,11 +87,12 @@ describe('critério numérico', () => {
   });
 });
 
+const DEFERRED = ['walkForwardMulti (stabilityAnalysis)', 'nullTest (Mega-Sena)', 'nullTest (Quina)'];
+
 describe('estrutura do relatório', () => {
   it('cobre todos os métodos smoke + sonda + adidos + exatos', () => {
     expect(report.monteCarlo.length).toBe(smokeEntries().length);
-    expect(report.deferred).toHaveLength(1);
-    expect(report.deferred[0].method).toBe('walkForwardMulti (stabilityAnalysis)');
+    expect(report.deferred.map((d) => d.method)).toEqual(DEFERRED);
     expect(report.exact).toHaveLength(2);
 
     for (const result of report.monteCarlo) {
@@ -169,20 +170,18 @@ describe('modo gate (Fase 3)', () => {
     expect(gateIncludesDeferred(100, true)).toBe(true);
   });
 
-  it('abaixo do gate sem override, o walk-forward segue declarado em deferred[]', () => {
-    expect(report.summary.deferred).toBe(1);
-    expect(report.deferred.map((d) => d.method)).toEqual([
-      'walkForwardMulti (stabilityAnalysis)',
-    ]);
+  it('abaixo do gate sem override, os métodos custosos seguem declarados em deferred[]', () => {
+    expect(report.summary.deferred).toBe(DEFERRED.length);
+    expect(report.deferred.map((d) => d.method)).toEqual(DEFERRED);
   });
 
-  it('com override, o relatório mede o walk-forward e deferred nasce vazio', () => {
+  it('com override, o relatório mede os métodos custosos e deferred nasce vazio', () => {
     const gate = buildAuditReport({ runs: 50, includeDeferred: true, now: FIXED_NOW });
     const methods = gate.monteCarlo.map((r) => r.method);
-    expect(methods).toContain('walkForwardMulti (stabilityAnalysis)');
-    expect(methods).toHaveLength(smokeEntries().length + 1);
+    expect(methods).toEqual(expect.arrayContaining(DEFERRED));
+    expect(methods).toHaveLength(smokeEntries().length + DEFERRED.length);
     expect(gate.deferred).toHaveLength(0);
-    expect(gate.summary.measured).toBe(smokeEntries().length + 1);
+    expect(gate.summary.measured).toBe(smokeEntries().length + DEFERRED.length);
     expect(gate.summary.deferred).toBe(0);
     for (const result of gate.monteCarlo) {
       expect(result.runs).toBe(50);

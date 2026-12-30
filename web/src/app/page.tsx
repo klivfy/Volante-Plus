@@ -45,6 +45,9 @@ import { numberEvidence } from '@/engine/numberEvidence';
 import { estimateTickets, isMegaDaVirada } from '@/engine/contestEconomics';
 import { evaluatePayoutBatch } from '@/engine/payoutShare';
 import { hasTrevos, lotteryRules } from '@/engine/prizeRules';
+import NumberOrigins from '@/components/NumberOrigins';
+import { GENERATION_POPULARITY, MEASURED_ONLY } from '@/config/generation';
+import { POPULARITY_MODELS } from '@/engine/measuredPopularity';
 import { BatchCoverage, suggestCoveredBatch } from '@/engine/suggestionModel';
 import { createStoredBatch } from '@/services/batches';
 import { getDraws } from '@/services/db';
@@ -197,15 +200,16 @@ export default function VolantePage() {
   const alreadyDrawn = Boolean(generated?.contest && contest && generated.contest < contest.contestNumber);
   // Na Virada, o retorno sai do painel dela, que conta a descida do prêmio.
   const returnContest = contest && !alreadyDrawn && !isMegaDaVirada(contest) ? contest : null;
+  const payoutMeasured = !MEASURED_ONLY || POPULARITY_MODELS[lottery] !== undefined;
   // Memoizado: sem isso, `evaluatePayoutBatch` recria o objeto a cada render
   // e quebraria o React.memo de <GameCard>/<PayoutSharePanel> a cada tecla
   // digitada no campo de apostas.
   const payoutAssessment = useMemo(
     () =>
-      generatedBatch && tickets !== undefined && !alreadyDrawn
+      generatedBatch && tickets !== undefined && !alreadyDrawn && payoutMeasured
         ? evaluatePayoutBatch(generatedBatch, tickets)
         : null,
-    [generatedBatch, tickets, alreadyDrawn],
+    [generatedBatch, tickets, alreadyDrawn, payoutMeasured],
   );
 
   // A prévia mede o arranjo do gerador. Após a geração, o painel mede
@@ -269,9 +273,13 @@ export default function VolantePage() {
         dataSource: source === 'manual' ? 'manual' : source === 'auto' ? 'auto' : 'worker-computed',
       });
       const result: { batch: GameBatch; coverage?: BatchCoverage } = closureMode
-        ? { batch: generateClosure(lottery, pool, guarantee, { maxGames: limitClosure ? MAX_GAMES : undefined }) }
+        ? { batch: generateClosure(lottery, pool, guarantee, {
+          maxGames: limitClosure ? MAX_GAMES : undefined,
+          popularity: GENERATION_POPULARITY,
+        }) }
         : suggestCoveredBatch(lottery, batchCount, await getDraws(lottery), {
           manual: source === 'manual' ? { numbers: performances, trevos: trevoPerformances } : undefined,
+          popularity: GENERATION_POPULARITY,
         });
       trackGameGeneration({
         lottery: lottery.toString(),
@@ -540,7 +548,10 @@ export default function VolantePage() {
 
               <SectionAccordion headingLevel="h3" title={t('understand.choice')} subtitle={t('understand.choiceHint')}>
                 <Stack spacing={1}>
-                  <Typography variant="body2">{t('volante.strategyNote')}</Typography>
+                  <Typography variant="body2">
+                    {t(payoutMeasured ? 'volante.strategyNote' : 'volante.strategyNoteUnmeasured')}
+                  </Typography>
+                  {MEASURED_ONLY && <NumberOrigins lottery={lottery} historyConfirmed={generated?.coverage?.historyEnabled} />}
                   <Typography variant="body2" data-testid="data-source-indicator">
                     {t(source === 'manual' ? 'volante.dataSourceManual' : 'volante.dataSourceAuto')}
                   </Typography>
@@ -577,6 +588,7 @@ export default function VolantePage() {
 
               <SectionAccordion headingLevel="h3" title={t('payoutShare.title')} subtitle={t('understand.payoutHint')}>
                 <Stack spacing={2}>
+                  {!payoutMeasured && <Typography variant="body2">{t('origins.payoutUnmeasured')}</Typography>}
                   {payoutAssessment && <PayoutSharePanel assessment={payoutAssessment} />}
                   <TextField
                     label={t('payoutShare.ticketsInput')}

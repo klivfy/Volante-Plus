@@ -1,8 +1,9 @@
+import { closureGamesCount, generateClosure } from '../closureDesigner';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { Lottery } from '../../types/domain';
-import { POPULARITY_MODELS, measuredPopularity, popularityScore } from '../measuredPopularity';
+import { POPULARITY_MODELS, measuredPopularity, measuredPopularityScore, popularityScore } from '../measuredPopularity';
 import { lotteryRules } from '../prizeRules';
 import { createSeededRandom } from '../random';
 import { suggestCoveredBatch } from '../suggestionModel';
@@ -73,5 +74,36 @@ describe('+Milionária', () => {
     expect(measuredPopularity(Lottery.MAIS_MILIONARIA, game, 1)).toBeNull();
     expect(popularityScore(Lottery.MAIS_MILIONARIA, game))
       .toBe(unpopularityPenalty(Lottery.MAIS_MILIONARIA, game));
+  });
+});
+
+describe('só popularidade medida', () => {
+  it('usa os pesos medidos e ignora a heurística da +Milionária', () => {
+    const game = [1, 2, 3, 4, 5, 6];
+    expect(measuredPopularityScore(Lottery.MEGA_SENA, game)).toBe(popularityScore(Lottery.MEGA_SENA, game));
+    expect(popularityScore(Lottery.MAIS_MILIONARIA, game)).toBeGreaterThan(0);
+    expect(measuredPopularityScore(Lottery.MAIS_MILIONARIA, game)).toBe(0);
+  });
+
+  it('sem medição, o lote da +Milionária não foge das dezenas populares', () => {
+    const share = (popularity: typeof popularityScore) => {
+      let low = 0;
+      for (let seed = 1; seed <= 200; seed++) {
+        const { batch } = suggestCoveredBatch(Lottery.MAIS_MILIONARIA, 2, [], {
+          random: createSeededRandom(seed), popularity,
+        });
+        low += batch.games.flatMap(({ numbers }) => numbers).filter((number) => number <= 12).length;
+      }
+      return low / (200 * 12);
+    };
+    expect(share(popularityScore)).toBeLessThan(0.2);
+    // 12 de 50 dezenas; erro padrão perto de 0,009.
+    expect(Math.abs(share(measuredPopularityScore) - 0.24)).toBeLessThan(0.035);
+  });
+
+  it('a prévia do fechamento e o fechamento gerado têm a mesma quantidade', () => {
+    const pool = [1, 5, 9, 14, 20, 27, 33, 41, 50];
+    const batch = generateClosure(Lottery.MAIS_MILIONARIA, pool, 4, { popularity: measuredPopularityScore });
+    expect(batch.games).toHaveLength(closureGamesCount(Lottery.MAIS_MILIONARIA, pool, 4, measuredPopularityScore));
   });
 });

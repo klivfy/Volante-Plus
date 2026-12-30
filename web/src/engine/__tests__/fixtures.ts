@@ -1,4 +1,5 @@
 import { Draw, Lottery } from '../../types/domain';
+import { lotteryRules } from '../prizeRules';
 import { createSeededRandom } from '../random';
 
 /**
@@ -45,4 +46,35 @@ export function generateSyntheticHistory(
   }
 
   return draws;
+}
+
+/**
+ * Sorteio sequencial sem reposição em que as dezenas 1 a 6 têm peso `bias` e
+ * as outras têm peso 1. Controle positivo do teste contra o acaso.
+ */
+export function generateBiasedHistory(lottery: Lottery, count: number, seed: number, bias: number): Draw[] {
+  const { numberUniverse, numbersDrawn } = lotteryRules(lottery);
+  const random = createSeededRandom(seed);
+  const weightOf = (number: number): number => (number <= 6 ? bias : 1);
+  return Array.from({ length: count }, (_, index) => {
+    const numbers: number[] = [];
+    let total = 6 * bias + numberUniverse - 6;
+    while (numbers.length < numbersDrawn) {
+      let threshold = random.nextFloat() * total;
+      let picked = 0;
+      for (let number = 1; number <= numberUniverse && threshold >= 0; number++) {
+        if (numbers.includes(number)) continue;
+        threshold -= weightOf(number);
+        picked = number;
+      }
+      numbers.push(picked);
+      total -= weightOf(picked);
+    }
+    return {
+      lottery,
+      contestNumber: index + 1,
+      date: new Date(Date.UTC(2000, 0, 1 + index * 3)).toISOString().slice(0, 10),
+      numbers: numbers.sort((a, b) => a - b),
+    };
+  });
 }

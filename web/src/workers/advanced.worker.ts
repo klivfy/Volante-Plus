@@ -1,6 +1,8 @@
 import { analyzeBacktest } from '../engine/backtestAnalyzer';
 import { MonteCarloBankrollResult, monteCarloBankroll } from '../engine/bankrollSimulation';
 import { frequencyFairnessTest, gapTest, serialCorrelationTest } from '../engine/fairnessTests';
+import { KernelProblem, runReplicates } from '../engine/integerKernel';
+import { NullTestResult, planNullTest, summarizeNullTest } from '../engine/nullTest';
 import { createSeededRandom } from '../engine/random';
 import { BenchmarkResult, runStrategyBenchmark } from '../engine/strategyBenchmark';
 import {
@@ -11,6 +13,8 @@ import {
   WalkForwardPart,
 } from '../engine/walkForwardMulti';
 import { Draw, Lottery } from '../types/domain';
+import { createGpuEngine, requestNullTestAdapter } from './nullTestGpu';
+import { NullTestExecution, NullTestProgress, ReplicateEngine, runReplicateQueue } from './nullTestQueue';
 
 /**
  * Web Worker dos cálculos pesados da Análise Avançada.
@@ -26,6 +30,8 @@ export const RECENT_CONTESTS = 20;
 /** Histórico a partir do qual vale dividir a validação por períodos entre os núcleos. */
 const PARALLEL_MIN_DRAWS = 1000;
 const MAX_PARTS = 8;
+/** No máximo 4 mensagens de andamento por segundo. */
+const PROGRESS_INTERVAL_MS = 250;
 
 interface RequestBase {
   lottery: Lottery;
@@ -44,7 +50,9 @@ export type AdvancedRequest =
       initialBankroll: number;
       ticketCost: number;
       prizeTable: Record<string, number>;
-    });
+    })
+  | (RequestBase & { kind: 'nullTest' })
+  | { kind: 'nullTestPart'; problem: KernelProblem; first: number; count: number };
 
 export interface FairnessResult {
   frequency: ReturnType<typeof frequencyFairnessTest>;
@@ -60,19 +68,30 @@ export interface AdvancedResults {
   walkForward: WalkForwardCutResult[];
   benchmark: BenchmarkResult;
   bankroll: MonteCarloBankrollResult;
+  nullTest: NullTestResult & { execution: NullTestExecution };
+  /** Totais de algumas repetições: uso interno de `nullTestInWorkers`. */
+  nullTestPart: Uint32Array;
 }
 
 export type AdvancedKind = keyof AdvancedResults;
 
+/** `nullTest` fica de fora: ele coordena outros workers e a GPU. */
+type DirectKind = Exclude<AdvancedKind, 'nullTest'>;
+type DirectRequest = Exclude<AdvancedRequest, { kind: 'nullTest' }>;
+
 export type AdvancedResponse =
+  | { ok: true; progress: NullTestProgress }
   | { ok: true; value: AdvancedResults[AdvancedKind] }
   | { ok: false; message: string };
 
 /** Núcleo puro do worker, testável sem `self`. */
-export function computeAdvanced<K extends AdvancedKind>(
-  request: Extract<AdvancedRequest, { kind: K }>,
+export function computeAdvanced<K extends DirectKind>(
+  request: Extract<DirectRequest, { kind: K }>,
 ): AdvancedResults[K];
-export function computeAdvanced(request: AdvancedRequest): AdvancedResults[AdvancedKind] {
+export function computeAdvanced(
+  request: DirectRequest,
+): AdvancedResults[DirectKind] {
+  if (request.kind === 'nullTestPart') return runReplicates(request.problem, request.first, request.count);
   const { lottery, draws, seed } = request;
   switch (request.kind) {
     case 'fairness':
@@ -163,20 +182,92 @@ export async function fairnessInParts(
  * Calcula uma parte em outro worker deste mesmo arquivo. Eles nascem dentro
  * deste, então cancelar na tela encerra todos.
  */
-function runInOwnWorker(part: WalkForwardRequest): Promise<WalkForwardCutResult[]> {
+async function runInOwnWorker(part: WalkForwardRequest): Promise<WalkForwardCutResult[]> {
+  const worker = new Worker(self.location.href);
+  try {
+    return await ask<'walkForward'>(worker, part);
+  } finally {
+    worker.terminate();
+  }
+}
+
+/** Um pedido por vez para um worker filho. */
+function ask<K extends DirectKind>(
+  worker: Worker,
+  request: Extract<DirectRequest, { kind: K }>,
+): Promise<AdvancedResults[K]> {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(self.location.href);
     worker.onmessage = ({ data }: MessageEvent<AdvancedResponse>) => {
-      worker.terminate();
-      if (data.ok) resolve(data.value as WalkForwardCutResult[]);
-      else reject(new Error(data.message));
+      if (!data.ok) reject(new Error(data.message));
+      else if ('value' in data) resolve(data.value as AdvancedResults[K]);
     };
-    worker.onerror = (event) => {
-      worker.terminate();
-      reject(new Error(event.message));
-    };
-    worker.postMessage(part);
+    worker.onerror = (event) => reject(new Error(event.message));
+    worker.postMessage(request);
   });
+}
+
+/** Quantos workers filhos abrir. O Safari antigo não cria um worker dentro de outro. */
+function childWorkers(draws: number): number {
+  return typeof Worker === 'undefined' ? 0 : partsFor(draws, navigator.hardwareConcurrency || 1);
+}
+
+type NullTestRequest = Extract<AdvancedRequest, { kind: 'nullTest' }>;
+
+/** O teste contra o acaso dividido entre workers filhos e, quando houver, a placa de vídeo. */
+async function nullTestInWorkers(
+  { lottery, draws, seed }: NullTestRequest,
+  onProgress: (progress: NullTestProgress) => void,
+): Promise<AdvancedResults['nullTest']> {
+  const plan = planNullTest(lottery, draws, seed);
+  const adapter = await requestNullTestAdapter();
+  const { totals, execution } = await runReplicateQueue({
+    problem: plan.problem,
+    cpu: openCpuEngines(plan.problem, childWorkers(draws.length)),
+    gpu: adapter === null ? Promise.resolve(null) : createGpuEngine(adapter, plan.problem),
+    gpuAvailable: adapter !== null,
+    onProgress,
+  });
+  return { ...summarizeNullTest(plan, totals), execution };
+}
+
+/** Workers que ficam abertos entre os pedidos. Sem nenhum, a fila calcula nesta thread. */
+function openCpuEngines(problem: KernelProblem, count: number): ReplicateEngine[] {
+  const engines: ReplicateEngine[] = [];
+  try {
+    while (engines.length < count) {
+      const worker = new Worker(self.location.href);
+      engines.push({
+        kind: 'cpu',
+        run: (first, size) => ask<'nullTestPart'>(worker, { kind: 'nullTestPart', problem, first, count: size }),
+        close: () => worker.terminate(),
+      });
+    }
+  } catch {
+    // Segue com os que abriram.
+  }
+  return engines;
+}
+
+/** Deixa passar no máximo uma mensagem por `PROGRESS_INTERVAL_MS`. */
+function throttledProgress(): (progress: NullTestProgress) => void {
+  let last = -Infinity;
+  return (progress) => {
+    const now = performance.now();
+    if (now - last < PROGRESS_INTERVAL_MS) return;
+    last = now;
+    self.postMessage({ ok: true, progress } satisfies AdvancedResponse);
+  };
+}
+
+function respond(request: AdvancedRequest): AdvancedResults[AdvancedKind] | Promise<AdvancedResults[AdvancedKind]> {
+  switch (request.kind) {
+    case 'fairness':
+      return fairnessInParts(request, childWorkers(request.draws.length), runInOwnWorker);
+    case 'nullTest':
+      return nullTestInWorkers(request, throttledProgress());
+    default:
+      return computeAdvanced(request);
+  }
 }
 
 // Só registra o listener dentro de um worker de verdade; o teste importa o módulo no Node.
@@ -184,15 +275,7 @@ if (typeof self !== 'undefined' && typeof self.postMessage === 'function') {
   self.onmessage = async ({ data: request }: MessageEvent<AdvancedRequest>) => {
     let response: AdvancedResponse;
     try {
-      const value = request.kind === 'fairness'
-        ? await fairnessInParts(
-            request,
-            // O Safari antigo não cria um worker dentro de outro.
-            typeof Worker === 'undefined' ? 1 : partsFor(request.draws.length, navigator.hardwareConcurrency || 1),
-            runInOwnWorker,
-          )
-        : computeAdvanced(request);
-      response = { ok: true, value };
+      response = { ok: true, value: await respond(request) };
     } catch (error) {
       response = { ok: false, message: error instanceof Error ? error.message : String(error) };
     }

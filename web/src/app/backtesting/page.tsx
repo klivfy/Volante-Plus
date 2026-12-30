@@ -36,6 +36,8 @@ import { getDrawsAfter, getDrawsUpTo, savePerformances } from '@/services/db';
 import { BACKTEST_REPORT_SEED } from '@/engine/backtestEngine';
 import { CUTOFF_SHORTCUT_MONTHS, cutoffBounds, cutoffMonthsAgo, todayUtcIso, validateCutoffDate } from '@/engine/backtestCutoff';
 import { BacktestReport, Lottery, MIN_GAMES, TrevoStrategy } from '@/types/domain';
+import { MEASURED_ONLY } from '@/config/generation';
+import { I18N_PLATFORM } from '@/config/platform';
 import { formatIsoDate } from '@/lib/formatDate';
 import ScrollTableContainer from '@/components/ScrollTableContainer';
 
@@ -226,7 +228,7 @@ export default function BacktestingPage() {
             {t('backtesting.title')}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            {t('backtesting.subtitle')}
+            {t('backtesting.subtitle', I18N_PLATFORM)}
           </Typography>
         </Box>
 
@@ -460,15 +462,17 @@ export default function BacktestingPage() {
                     </Table>
                   </ScrollTableContainer>
                   <Typography variant="caption" color="text.secondary">
-                    {t('coverage.validationNote')}
+                    {t('coverage.validationNote', I18N_PLATFORM)}
                   </Typography>
                 </Stack>
               </AccordionDetails>
             </Accordion>
 
-            <Button variant="outlined" size="large" disabled={running} onClick={handleUseForGeneration}>
-              {t('backtesting.useForGeneration')}
-            </Button>
+            {!MEASURED_ONLY && (
+              <Button variant="outlined" size="large" disabled={running} onClick={handleUseForGeneration}>
+                {t('backtesting.useForGeneration')}
+              </Button>
+            )}
           </>
         )}
       </Stack>
