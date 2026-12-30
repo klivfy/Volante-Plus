@@ -90,6 +90,14 @@ function weightSum(model: PopularityModel, numbers: readonly number[]): number {
   return numbers.reduce((sum, number) => sum + model.numberWeights[number - 1], 0);
 }
 
+/** Menor e maior soma de pesos dentro da faixa que o estudo observou (`bounds`). */
+function measuredRange(lottery: Lottery, model: PopularityModel): [number, number] {
+  const { theoretical } = model.exponents;
+  const mean = meanPopularity(lottery, model, theoretical);
+  const sum = (bound: number) => Math.log(bound * mean) / theoretical;
+  return [sum(model.bounds.low), sum(model.bounds.high)];
+}
+
 /**
  * Popularidade do jogo frente à média de todos os jogos possíveis (1 = média),
  * dentro da faixa `bounds`, ou `null` na modalidade sem pesos medidos.
@@ -101,10 +109,7 @@ export function measuredPopularity(
 ): number | null {
   const model = POPULARITY_MODELS[lottery];
   if (!model) return null;
-  const { theoretical } = model.exponents;
-  const theoreticalMean = meanPopularity(lottery, model, theoretical);
-  const [lowest, highest] = [model.bounds.low, model.bounds.high]
-    .map((bound) => Math.log(bound * theoreticalMean) / theoretical);
+  const [lowest, highest] = measuredRange(lottery, model);
   const sum = Math.min(highest, Math.max(lowest, weightSum(model, numbers)));
   return Math.exp(exponent * sum) / meanPopularity(lottery, model, exponent);
 }
@@ -121,6 +126,16 @@ export function popularityScore(lottery: Lottery, numbers: readonly number[]): n
 /** Como `popularityScore`, mas sem a heurística: na modalidade não medida, nenhum jogo é preferido. */
 export function measuredPopularityScore(lottery: Lottery, numbers: readonly number[]): number {
   return POPULARITY_MODELS[lottery] ? popularityScore(lottery, numbers) : 0;
+}
+
+/**
+ * Como `measuredPopularityScore`, mas para no 1% de jogos menos disputados. Abaixo
+ * dele o estudo não mediu ganho, então dois jogos empatam e o acaso decide: fugir
+ * mais ainda das mesmas dezenas só concentraria os usuários nos mesmos jogos.
+ */
+export function cappedPopularityScore(lottery: Lottery, numbers: readonly number[]): number {
+  const model = POPULARITY_MODELS[lottery];
+  return model ? Math.max(measuredRange(lottery, model)[0], weightSum(model, numbers)) : 0;
 }
 
 export type PopularityScore = typeof popularityScore;

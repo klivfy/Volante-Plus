@@ -238,12 +238,15 @@ export function suggestCoveredBatch(
     manual?: { numbers: NumberPerformance[]; trevos: NumberPerformance[] };
     /** Desempate entre lotes de mesma cobertura. */
     popularity?: PopularityScore;
+    /** Lotes comparados quando só a popularidade medida os distingue. */
+    measuredCandidates?: number;
   } = {},
 ) {
   const weights = options.manual ? undefined : confirmedWeights(lottery, draws);
   const candidates = candidateBatches(
     lottery, count, options.random ?? defaultRandom, TrevoStrategy.ECONOMICO, options.manual,
-    options.manual || weights || !POPULARITY_MODELS[lottery] ? CANDIDATE_BATCHES : MEASURED_CANDIDATE_BATCHES,
+    options.manual || weights || !POPULARITY_MODELS[lottery] ? CANDIDATE_BATCHES
+      : options.measuredCandidates ?? MEASURED_CANDIDATE_BATCHES,
   );
   const selected = selectBatch(candidates, weights, options.popularity);
   // Cenários de sensibilidade: os mesmos pesos que a trava pode ligar, mesmo

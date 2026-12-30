@@ -46,7 +46,7 @@ import { estimateTickets, isMegaDaVirada } from '@/engine/contestEconomics';
 import { evaluatePayoutBatch } from '@/engine/payoutShare';
 import { hasTrevos, lotteryRules } from '@/engine/prizeRules';
 import NumberOrigins from '@/components/NumberOrigins';
-import { GENERATION_POPULARITY, MEASURED_ONLY } from '@/config/generation';
+import { BATCH_POPULARITY, GENERATION_POPULARITY, MEASURED_ONLY, measuredCandidates } from '@/config/generation';
 import { POPULARITY_MODELS } from '@/engine/measuredPopularity';
 import { BatchCoverage, suggestCoveredBatch } from '@/engine/suggestionModel';
 import { createStoredBatch } from '@/services/batches';
@@ -279,7 +279,8 @@ export default function VolantePage() {
         }) }
         : suggestCoveredBatch(lottery, batchCount, await getDraws(lottery), {
           manual: source === 'manual' ? { numbers: performances, trevos: trevoPerformances } : undefined,
-          popularity: GENERATION_POPULARITY,
+          popularity: BATCH_POPULARITY,
+          measuredCandidates: measuredCandidates(batchCount),
         });
       trackGameGeneration({
         lottery: lottery.toString(),
