@@ -34,9 +34,12 @@ export function approxNormalCDF(z: number): number {
  */
 export function normalUpperTail(z: number): number {
   const t = 1 / (1 + 0.2316419 * z);
+  // O polinômio da 26.2.17 começa em `t`, não em 1. Sem esse fator, a cauda em
+  // 1,96 saía 0,036 em vez de 0,025.
   const poly =
-    0.31938153 +
-    t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)));
+    t *
+    (0.31938153 +
+      t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
   return 0.39894228 * Math.exp((-z * z) / 2) * poly;
 }
 

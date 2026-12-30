@@ -14,8 +14,10 @@ import { Lottery } from '@/types/domain';
 import { trackLotterySelection } from '@/services/analytics';
 import { pageLottery, useLotteryTheme } from '@/context/LotteryThemeContext';
 import BenchmarkSection from './BenchmarkSection';
+import CoverageSection from './CoverageSection';
 import ExpectedValueSection from './ExpectedValueSection';
 import FairnessSection from './FairnessSection';
+import NextContestValueSection from './NextContestValueSection';
 import NullTestSection from './NullTestSection';
 import PowerAnalysisSection from './PowerAnalysisSection';
 import WheelingSection from './WheelingSection';
@@ -72,8 +74,12 @@ export default function AnaliseAvancadaPage() {
         <FairnessSection lottery={lottery} />
         {IS_DESKTOP && <NullTestSection lottery={lottery} />}
         <BenchmarkSection key={lottery} lottery={lottery} />
-        <WheelingSection />
-        <ExpectedValueSection lottery={lottery} />
+        {IS_DESKTOP ? <CoverageSection key={lottery} lottery={lottery} /> : <WheelingSection />}
+        {IS_DESKTOP ? (
+          <NextContestValueSection lottery={lottery} />
+        ) : (
+          <ExpectedValueSection lottery={lottery} />
+        )}
       </Stack>
     </Container>
   );

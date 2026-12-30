@@ -1,5 +1,7 @@
 import { Lottery, NextDrawInfo } from '../types/domain';
 import { POPULARITY_MODELS, measuredPopularity } from './measuredPopularity';
+import type { PrizeAverage } from './expectedValue';
+import { prizeProbabilities } from './hypergeometric';
 import { crowdingFactor, uniformSelectionProbability } from './payoutShare';
 import { lotteryRules } from './prizeRules';
 
@@ -26,6 +28,20 @@ const VIRADA_MIN_PRIZE = 500_000_000;
  * 43,79% da época, a conta reproduz o que o concurso 2.955 pagou.
  */
 const VIRADA_LOWER_TIERS_SHARE = 0.4168 * (0.05 * 0.7 + 0.05);
+
+/**
+ * Prêmio médio líquido da quina e da quadra na Virada. Somadas pelas chances,
+ * as duas faixas devolvem `VIRADA_LOWER_TIERS_SHARE` do preço da aposta.
+ */
+export function viradaLowerTierAverages(): PrizeAverage[] {
+  const lottery = Lottery.MEGA_SENA;
+  const probabilities = prizeProbabilities(lottery);
+  const tierPool = lotteryRules(lottery).betPriceBrl * 0.4168 * 0.05;
+  return [
+    { tier: '5', averagePrize: (tierPool * 0.7) / probabilities['5'] },
+    { tier: '4', averagePrize: tierPool / probabilities['4'] },
+  ];
+}
 
 export function isMegaDaVirada(draw: NextDrawInfo): boolean {
   return draw.lottery === Lottery.MEGA_SENA &&

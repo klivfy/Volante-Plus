@@ -240,11 +240,13 @@ export function suggestCoveredBatch(
     popularity?: PopularityScore;
     /** Lotes comparados quando só a popularidade medida os distingue. */
     measuredCandidates?: number;
+    /** Cobertura de trevos da +Milionária; padrão `ECONOMICO`. */
+    trevoStrategy?: TrevoStrategy;
   } = {},
 ) {
   const weights = options.manual ? undefined : confirmedWeights(lottery, draws);
   const candidates = candidateBatches(
-    lottery, count, options.random ?? defaultRandom, TrevoStrategy.ECONOMICO, options.manual,
+    lottery, count, options.random ?? defaultRandom, options.trevoStrategy ?? TrevoStrategy.ECONOMICO, options.manual,
     options.manual || weights || !POPULARITY_MODELS[lottery] ? CANDIDATE_BATCHES
       : options.measuredCandidates ?? MEASURED_CANDIDATE_BATCHES,
   );

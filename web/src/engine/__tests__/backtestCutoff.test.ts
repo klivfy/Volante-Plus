@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { cutoffBounds, cutoffMonthsAgo, todayUtcIso, validateCutoffDate } from '../backtestCutoff';
+import {
+  cutoffBounds,
+  cutoffMonthsAgo,
+  cutoffShortcuts,
+  MIN_TRAINING_CONTESTS,
+  MIN_TRAINING_CUTOFF_DATES,
+  todayUtcIso,
+  validateCutoffDate,
+} from '../backtestCutoff';
+import megaHistory from '../../data/history/megasena.json';
+import milionariaHistory from '../../data/history/maismilionaria.json';
+import quinaHistory from '../../data/history/quina.json';
 import { MIN_CUTOFF_DATES } from '../backtestEngine';
 import { Lottery } from '../../types/domain';
 
@@ -90,5 +101,54 @@ describe('cutoffMonthsAgo', () => {
 
   it('não passa do primeiro sorteio', () => {
     expect(cutoffMonthsAgo(Lottery.MAIS_MILIONARIA, '2023-01-10', 24)).toBe(MIN_CUTOFF_DATES[Lottery.MAIS_MILIONARIA]);
+  });
+});
+
+describe('atalhos do programa de Windows', () => {
+  const byId = (lottery: Lottery, today: string, id: string) =>
+    cutoffShortcuts(lottery, today).find((shortcut) => shortcut.id === id)!;
+
+  it('a data mínima é a do concurso de número 104 do histórico', () => {
+    const histories = {
+      [Lottery.MEGA_SENA]: megaHistory,
+      [Lottery.MAIS_MILIONARIA]: milionariaHistory,
+      [Lottery.QUINA]: quinaHistory,
+    };
+    for (const lottery of ALL_LOTTERIES) {
+      const contest = histories[lottery].find((row) => row[0] === MIN_TRAINING_CONTESTS)!;
+      expect(contest[1]).toBe(MIN_TRAINING_CUTOFF_DATES[lottery]);
+    }
+  });
+
+  it('mostra cinco atalhos, e o máximo é a data mínima de treino', () => {
+    for (const lottery of ALL_LOTTERIES) {
+      const shortcuts = cutoffShortcuts(lottery, TODAY);
+      expect(shortcuts.map((shortcut) => shortcut.id)).toEqual(['6', '12', '24', '60', 'max']);
+      expect(shortcuts.at(-1)).toEqual({ id: 'max', date: MIN_TRAINING_CUTOFF_DATES[lottery], availableFrom: null });
+    }
+  });
+
+  it('5 anos vale na Mega-Sena e na Quina', () => {
+    for (const lottery of [Lottery.MEGA_SENA, Lottery.QUINA]) {
+      expect(byId(lottery, TODAY, '60')).toEqual({ id: '60', date: '2021-10-28', availableFrom: null });
+    }
+  });
+
+  it('na +Milionária, 5 anos fica desligado até 16/12/2028', () => {
+    expect(byId(Lottery.MAIS_MILIONARIA, '2028-12-15', '60').availableFrom).toBe('2028-12-16');
+    expect(byId(Lottery.MAIS_MILIONARIA, '2028-12-16', '60')).toEqual({
+      id: '60',
+      date: '2023-12-16',
+      availableFrom: null,
+    });
+    for (const id of ['6', '12', '24']) {
+      expect(byId(Lottery.MAIS_MILIONARIA, TODAY, id).availableFrom).toBeNull();
+    }
+  });
+
+  it('em 29 de fevereiro cai no último dia do mês mais curto', () => {
+    expect(byId(Lottery.MEGA_SENA, '2028-02-29', '12').date).toBe('2027-02-28');
+    expect(byId(Lottery.QUINA, '2028-02-29', '60').date).toBe('2023-02-28');
+    expect(byId(Lottery.MAIS_MILIONARIA, '2028-02-29', '60').availableFrom).toBe('2028-12-16');
   });
 });

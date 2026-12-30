@@ -1,0 +1,174 @@
+{
+  "conteudo": {
+    "sintetico": false,
+    "versao": 1,
+    "git": "3b13b92fedc3bf60e80cd97ac09806f52df94cb8",
+    "motorSha256": "e6eb72e533060e788be1fe5c95afa8419ea1ec3715688f59f4f3e7819c851d03",
+    "semente": 20261231,
+    "modalidades": {
+      "Mega-Sena": {
+        "sha256": "f88207b42cdb9d87a7d65d186b5bfaa78942a74c57f6b238dea4cec3b82b88c4",
+        "limite": 0.0167,
+        "passaDoLimite": true,
+        "resultado": {
+          "protocolVersion": 1,
+          "lottery": "megasena",
+          "contests": 3099,
+          "training": 104,
+          "validation": 2995,
+          "cutoffDate": "1998-03-01",
+          "lastContest": 3099,
+          "replicates": 4999,
+          "measures": [
+            {
+              "measure": "frequencia",
+              "value": 93.6245025276971,
+              "pValue": 0.0026
+            },
+            {
+              "measure": "sequencia",
+              "value": -1.263308798558667,
+              "pValue": 0.2018
+            },
+            {
+              "measure": "intervalos",
+              "value": 3.44690070904167,
+              "pValue": 0.041
+            },
+            {
+              "measure": "pesos-no-corte",
+              "value": 1.0678828695526892,
+              "pValue": 0.2898
+            },
+            {
+              "measure": "estrategias",
+              "value": 1.5221664602587266,
+              "pValue": 0.5166
+            },
+            {
+              "measure": "pesos-refeitos",
+              "value": 1.9138504000823677,
+              "pValue": 0.0494
+            }
+          ],
+          "unified": 0.015,
+          "direction": 0.0276,
+          "reading": "sinal-no-passado",
+          "reach": 0.66,
+          "shortWindow": false
+        }
+      },
+      "+Milionária": {
+        "sha256": "03149616518f01c7ebea3c179b2723559565bd0acf9cbeabbb02798aa90bd94b",
+        "limite": 0.0167,
+        "passaDoLimite": false,
+        "resultado": {
+          "protocolVersion": 1,
+          "lottery": "maismilionaria",
+          "contests": 417,
+          "training": 104,
+          "validation": 313,
+          "cutoffDate": "2023-12-16",
+          "lastContest": 417,
+          "replicates": 4999,
+          "measures": [
+            {
+              "measure": "frequencia",
+              "value": 61.421808008138946,
+              "pValue": 0.1052
+            },
+            {
+              "measure": "sequencia",
+              "value": 0.18119767802835887,
+              "pValue": 0.8614
+            },
+            {
+              "measure": "intervalos",
+              "value": 2.6344881588721436,
+              "pValue": 0.3764
+            },
+            {
+              "measure": "pesos-no-corte",
+              "value": -0.5647596180127075,
+              "pValue": 0.5698
+            },
+            {
+              "measure": "estrategias",
+              "value": 1.1606039558850696,
+              "pValue": 0.817
+            },
+            {
+              "measure": "pesos-refeitos",
+              "value": 0.7841164452463583,
+              "pValue": 0.4318
+            },
+            {
+              "measure": "trevos",
+              "value": 1.70863309352518,
+              "pValue": 0.8902
+            }
+          ],
+          "unified": 0.4986,
+          "direction": 0.2138,
+          "reading": "sem-sinal",
+          "reach": 0.305,
+          "shortWindow": true
+        }
+      },
+      "Quina": {
+        "sha256": "573e642526b6ddb6ab178d5f2d4f83b4bda82cd723aac09376de30e53d0457ba",
+        "limite": 0.0167,
+        "passaDoLimite": false,
+        "resultado": {
+          "protocolVersion": 1,
+          "lottery": "quina",
+          "contests": 7192,
+          "training": 104,
+          "validation": 7088,
+          "cutoffDate": "1995-04-27",
+          "lastContest": 7192,
+          "replicates": 4999,
+          "measures": [
+            {
+              "measure": "frequencia",
+              "value": 101.41526140155727,
+              "pValue": 0.0408
+            },
+            {
+              "measure": "sequencia",
+              "value": -1.4225102222276493,
+              "pValue": 0.166
+            },
+            {
+              "measure": "intervalos",
+              "value": 2.829811997747592,
+              "pValue": 0.3194
+            },
+            {
+              "measure": "pesos-no-corte",
+              "value": 1.225356813620792,
+              "pValue": 0.2158
+            },
+            {
+              "measure": "estrategias",
+              "value": 1.7041922637152938,
+              "pValue": 0.3918
+            },
+            {
+              "measure": "pesos-refeitos",
+              "value": 1.7914154766146972,
+              "pValue": 0.0696
+            }
+          ],
+          "unified": 0.2062,
+          "direction": 0.035,
+          "reading": "sem-sinal",
+          "reach": 0.51,
+          "shortWindow": false
+        }
+      }
+    }
+  },
+  "conteudoSha256": "3826029e23a480a2e82d76bc17598cd7c7ec59a27e2b2fc98d60879fd552f796",
+  "geradoEm": "2026-12-30T17:54:16.908Z"
+}

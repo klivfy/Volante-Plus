@@ -18,6 +18,15 @@ repetição. A quantidade de repetições segue a velocidade do computador, para
 terminar em cerca de um minuto. Detalhes em
 [`docs/calculo-gpu.md`](../docs/calculo-gpu.md).
 
+## Backtesting completo
+
+No programa do Windows, "Executar backtest" roda os seis testes da Análise
+Avançada na modalidade, na data de corte e na quantidade de jogos escolhidas, e
+mostra uma conclusão única que desconta a quantidade de testes. A regra está em
+[`docs/estudos/resultado-unico/protocolo.md`](../docs/estudos/resultado-unico/protocolo.md).
+Depois, o Volante abre com a mesma modalidade, quantidade de jogos e modo dos
+trevos. O resultado descreve o passado e não muda os pesos dos jogos.
+
 ## O que influi nos jogos
 
 No programa do Windows, só o que foi medido influi na geração. Os dados do

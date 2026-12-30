@@ -5,9 +5,11 @@ import { lotteryRules } from '../prizeRules';
 import {
   approxChi2CDF,
   approxChi2Survival,
+  approxNormalCDF,
   binomialExactTest,
   chiSquareGoodnessOfFit,
 } from '../statisticalTests';
+import { normalUpperTail } from '../statUtils';
 import { anyPrizeProbability } from '../powerAnalysis';
 
 describe('binomialExactTest', () => {
@@ -113,6 +115,17 @@ describe('chiSquareGoodnessOfFit', () => {
     // O caminho antigo (1 - CDF) devolvia 0 por cancelamento catastrófico.
     expect(result.pValue).toBeLessThan(1e-10);
     expect(result.pValue).toBeGreaterThanOrEqual(0);
+  });
+
+  it('cauda normal bate com os valores tabelados, com erro abaixo de 1e-7', () => {
+    const tail: [number, number][] = [
+      [0, 0.5], [0.5, 0.3085375387], [1, 0.1586552539], [1.959964, 0.025], [3, 0.0013498980],
+    ];
+    for (const [z, expected] of tail) {
+      expect(Math.abs(normalUpperTail(z) - expected)).toBeLessThan(1e-7);
+      expect(Math.abs(approxNormalCDF(z) - (1 - expected))).toBeLessThan(1e-7);
+      expect(Math.abs(approxNormalCDF(-z) - expected)).toBeLessThan(1e-7);
+    }
   });
 
   it('approxChi2Survival mantém a magnitude onde 1 - CDF colapsa em zero', () => {

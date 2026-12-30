@@ -22,24 +22,42 @@ import TableCell from '@mui/material/TableCell';
 import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import GameCountControl from '@/components/GameCountControl';
 import LotterySelector from '@/components/LotterySelector';
 import SegmentedControl from '@/components/SegmentedControl';
 import { useBacktestWorker } from '@/hooks/useBacktestWorker';
+import { useUnifiedResult } from '@/hooks/useUnifiedResult';
 import { pageLottery, useLotteryTheme } from '@/context/LotteryThemeContext';
+import { useBacktestHandoff } from '@/context/BacktestHandoffContext';
+import { previewBatchOdds, recordBacktest } from '@/lib/volanteHandoff';
 import { trackLotterySelection } from '@/services/analytics';
 import { reportDbError } from '@/services/errorReporter';
 import { getDrawsAfter, getDrawsUpTo, savePerformances } from '@/services/db';
 import { BACKTEST_REPORT_SEED } from '@/engine/backtestEngine';
-import { CUTOFF_SHORTCUT_MONTHS, cutoffBounds, cutoffMonthsAgo, todayUtcIso, validateCutoffDate } from '@/engine/backtestCutoff';
+import {
+  CUTOFF_SHORTCUT_MONTHS,
+  CutoffShortcut,
+  cutoffBounds,
+  cutoffMonthsAgo,
+  cutoffShortcuts,
+  MIN_TRAINING_CONTESTS,
+  todayUtcIso,
+  validateCutoffDate,
+} from '@/engine/backtestCutoff';
 import { BacktestReport, Lottery, MIN_GAMES, TrevoStrategy } from '@/types/domain';
 import { MEASURED_ONLY } from '@/config/generation';
-import { I18N_PLATFORM } from '@/config/platform';
+import { I18N_PLATFORM, IS_DESKTOP } from '@/config/platform';
 import { formatIsoDate } from '@/lib/formatDate';
 import ScrollTableContainer from '@/components/ScrollTableContainer';
+import type { Execution } from './execution';
+import { onePlace } from './numbers';
+import TestBlocks from './TestBlocks';
+import UnifiedConclusion from './UnifiedConclusion';
+import UnifiedProgress from './UnifiedProgress';
 
 const percentFormatter = new Intl.NumberFormat('pt-BR', {
   style: 'percent',
@@ -49,6 +67,12 @@ const percentFormatter = new Intl.NumberFormat('pt-BR', {
 
 const decimalFormatter = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
 const evidenceFormatter = new Intl.NumberFormat('pt-BR', { maximumSignificantDigits: 4 });
+
+const LOTTERY_NAME_KEY: Record<Lottery, string> = {
+  [Lottery.MEGA_SENA]: 'lottery.megaSena',
+  [Lottery.MAIS_MILIONARIA]: 'lottery.maisMilionaria',
+  [Lottery.QUINA]: 'lottery.quina',
+};
 
 interface TrendProps {
   observed: number;
@@ -104,6 +128,23 @@ export default function BacktestingPage() {
   const { report, reportLottery, loading: workerLoading, error: workerError, run } =
     useBacktestWorker();
 
+  // Só no Windows: o resultado único roda junto com o relatório.
+  const unified = useUnifiedResult(lottery);
+  const [execution, setExecution] = useState<Execution | null>(null);
+  const freshReport =
+    execution !== null && report !== null && report !== execution.previousReport &&
+    reportLottery === execution.run.lottery;
+  const succeeded = freshReport && unified.outcome !== null;
+
+  // Passagem para o Volante: quando os dois terminam, com os valores da execução.
+  const { update: updateHandoff } = useBacktestHandoff();
+  const handedRef = useRef<Execution | null>(null);
+  useEffect(() => {
+    if (!IS_DESKTOP || !succeeded || !execution || handedRef.current === execution) return;
+    handedRef.current = execution;
+    updateHandoff((state) => recordBacktest(state, execution.run));
+  }, [succeeded, execution, updateHandoff]);
+
   // Sincroniza a modalidade com o tema global
   const handleLotteryChange = (newLottery: Lottery) => {
     setLottery(newLottery);
@@ -120,6 +161,7 @@ export default function BacktestingPage() {
   if (lottery !== trackedLottery) {
     setTrackedLottery(lottery);
     setReportStale(true);
+    setExecution(null);
     setLocalError(null);
     setCutoffError(null);
   }
@@ -128,14 +170,24 @@ export default function BacktestingPage() {
   // (concurso 1) até o dia atual — datas anteriores ao primeiro sorteio não
   // ocorreram e datas futuras só produziriam janela de validação vazia.
   const cutoffLimits = cutoffBounds(lottery, todayUtcIso());
-  const running = submitting || workerLoading;
+  const running = submitting || workerLoading || unified.loading;
+  const shortcuts: CutoffShortcut[] = IS_DESKTOP
+    ? cutoffShortcuts(lottery, cutoffLimits.max)
+    : CUTOFF_SHORTCUT_MONTHS.map((months) => ({
+        id: `${months}`,
+        date: cutoffMonthsAgo(lottery, cutoffLimits.max, months),
+        availableFrom: null,
+      }));
+  const unavailableShortcuts = shortcuts.filter((shortcut) => shortcut.availableFrom !== null);
   const errorMessage = localError ?? workerError;
   // Cinto e suspensório: `reportStale` cobre a troca de modalidade e o gate do
   // worker cobre respostas de pedidos antigos; conferir a modalidade ecoada no
   // relatório fecha o contrato por completo — nunca exibir um relatório de
   // outra modalidade (ou de um pedido obsoleto) como se fosse o atual.
+  // No Windows, o relatório da execução anterior some enquanto a nova calcula.
   const showReport =
-    report !== null && !reportStale && (reportLottery === null || reportLottery === lottery);
+    report !== null && !reportStale && (reportLottery === null || reportLottery === lottery) &&
+    (!IS_DESKTOP || freshReport);
 
   async function handleRun(): Promise<void> {
     setLocalError(null);
@@ -172,6 +224,14 @@ export default function BacktestingPage() {
       }
 
       setReportStale(false);
+      if (IS_DESKTOP) {
+        setExecution({
+          run: { lottery, gamesPerContest, trevoStrategy, cutoffDate },
+          validationDraws: validation.length,
+          previousReport: report,
+        });
+        unified.run({ lottery, draws: [...training, ...validation], cutoffDate });
+      }
       // Cálculo pesado (Monte Carlo + geração contra cada concurso de
       // validação) fora da thread principal — a UI segue responsiva.
       run({
@@ -260,25 +320,36 @@ export default function BacktestingPage() {
                 fullWidth
               />
               <Box role="group" aria-label={t('backtesting.shortcutsLabel')} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                {CUTOFF_SHORTCUT_MONTHS.map((months) => {
-                  const date = cutoffMonthsAgo(lottery, cutoffLimits.max, months);
+                {shortcuts.map(({ id, date, availableFrom }) => {
+                  const selected = availableFrom === null && cutoffDate === date;
                   return (
                     <Button
-                      key={months}
-                      variant={cutoffDate === date ? 'contained' : 'outlined'}
-                      aria-pressed={cutoffDate === date}
-                      disabled={running}
+                      key={id}
+                      variant={selected ? 'contained' : 'outlined'}
+                      aria-pressed={selected}
+                      aria-describedby={availableFrom ? `atalho-indisponivel-${id}` : undefined}
+                      disabled={running || availableFrom !== null}
                       onClick={() => {
                         setCutoffDate(date);
                         setCutoffError(null);
                       }}
                       sx={{ minHeight: 44 }}
                     >
-                      {t(`backtesting.shortcut.${months}`)}
+                      {t(`backtesting.shortcut.${id}`)}
                     </Button>
                   );
                 })}
               </Box>
+              {unavailableShortcuts.map(({ id, availableFrom }) => (
+                <Typography key={id} id={`atalho-indisponivel-${id}`} variant="body2" color="text.secondary">
+                  {t('backtesting.shortcutUnavailable', {
+                    shortcut: t(`backtesting.shortcut.${id}`),
+                    lottery: t(LOTTERY_NAME_KEY[lottery]),
+                    date: formatIsoDate(availableFrom!),
+                    minimum: MIN_TRAINING_CONTESTS,
+                  })}
+                </Typography>
+              ))}
 
               <GameCountControl
                 label={t('backtesting.gamesPerContest')}
@@ -309,18 +380,45 @@ export default function BacktestingPage() {
                 idleLabel={t('backtesting.run')}
                 busyLabel={t('backtesting.running')}
               />
+              {IS_DESKTOP && running && (
+                <UnifiedProgress progress={unified.progress} testing={submitting || unified.loading} />
+              )}
             </Stack>
           </CardContent>
         </Card>
 
         {errorMessage && <Alert severity="error">{errorMessage}</Alert>}
+        {IS_DESKTOP && unified.error && (
+          <Alert severity="error">{t('backtesting.unified.failed', { message: unified.error })}</Alert>
+        )}
+
+        {IS_DESKTOP && execution && unified.outcome && (
+          <>
+            <UnifiedConclusion outcome={unified.outcome} />
+            {succeeded && (
+              <Button component={NextLink} href="/" prefetch={false} variant="outlined" size="large">
+                {t('backtesting.generateWithBacktest')}
+              </Button>
+            )}
+            <TestBlocks
+              run={execution.run}
+              validationDraws={execution.validationDraws}
+              outcome={unified.outcome}
+            />
+          </>
+        )}
 
         {showReport && report && (
           <>
-            <Box role="status" data-testid="backtest-conclusion">
+            <Box role={IS_DESKTOP ? undefined : 'status'} data-testid="backtest-conclusion">
               <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
-                {t('backtesting.resultTitle')}
+                {t(IS_DESKTOP ? 'backtesting.unified.reportTitle' : 'backtesting.resultTitle')}
               </Typography>
+              {IS_DESKTOP && (
+                <Typography variant="body2" sx={{ mb: 0.5 }}>
+                  {t('backtesting.unified.reportNote')}
+                </Typography>
+              )}
               <Typography variant="body1">
                 {t('backtesting.conclusion', {
                   mean: decimalFormatter.format(report.stats.mean),
@@ -360,6 +458,20 @@ export default function BacktestingPage() {
                         total: report.validationDraws,
                         rate: percentFormatter.format(report.prizedContests / report.validationDraws),
                       })}
+                      {IS_DESKTOP && execution && (
+                        <Typography variant="body2" color="text.secondary">
+                          {t('backtesting.unified.volanteExpected', {
+                            value: onePlace.format(
+                              report.validationDraws *
+                                previewBatchOdds(
+                                  execution.run.lottery,
+                                  execution.run.gamesPerContest,
+                                  execution.run.trevoStrategy,
+                                ).anyPrizeProbability,
+                            ),
+                          })}
+                        </Typography>
+                      )}
                     </TableCell>
                   </TableRow>
                   <TableRow>

@@ -49,6 +49,17 @@ describe('serialCorrelationTest', () => {
     expect(Math.abs(result.lag1Correlation)).toBeLessThan(0.2);
   });
 
+  it('correlação negativa recebe valor p entre 0 e 1', () => {
+    const results = Array.from({ length: 20 }, (_, seed) =>
+      serialCorrelationTest(generateSyntheticHistory(Lottery.MEGA_SENA, 200, { seed }), Lottery.MEGA_SENA));
+    const negative = results.filter((result) => result.lag1Correlation < 0);
+    expect(negative.length).toBeGreaterThan(5);
+    for (const { pValue } of negative) {
+      expect(pValue).toBeGreaterThan(0);
+      expect(pValue).toBeLessThanOrEqual(1);
+    }
+  });
+
   it('degenera com segurança para histórico curto demais', () => {
     const history = generateSyntheticHistory(Lottery.MEGA_SENA, 1, { seed: 24 });
     const result = serialCorrelationTest(history, Lottery.MEGA_SENA);

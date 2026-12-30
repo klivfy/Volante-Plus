@@ -2,19 +2,16 @@
 
 import { useState } from 'react';
 import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
-import GameCountControl from '@/components/GameCountControl';
-import { getDraws } from '@/services/db';
-import { Lottery, MIN_GAMES } from '@/types/domain';
+import { Lottery } from '@/types/domain';
 import { calculateEV, kellySimulation, PrizeAverage } from '@/engine/expectedValue';
 import { prizeProbabilities } from '@/engine/hypergeometric';
 import { MAIS_MILIONARIA_FIXED_PRIZES, lotteryRules } from '@/engine/prizeRules';
-import { useAdvancedWorker } from '@/hooks/useAdvancedWorker';
-import { MIN_HISTORY, currency, decimal, percent } from './format';
+import BankrollSimulation, { useBankrollSimulation } from './BankrollSimulation';
+import { currency, decimal, percent } from './format';
 import SectionAccordion from '@/components/SectionAccordion';
 
 /** Valor esperado e Kelly Criterion, com entrada manual de prêmios médios. */
@@ -29,7 +26,6 @@ export default function ExpectedValueSection({ lottery }: { lottery: Lottery }) 
   // por inteiro a quem acertar, o que é um teto, não uma estimativa — a faixa
   // máxima é rateada entre todos os acertadores.
   const [tickets, setTickets] = useState('');
-  const [gamesPerContest, setGamesPerContest] = useState(MIN_GAMES);
   // Troca de modalidade: o preço da aposta é dado oficial de cada uma, o valor
   // digitado para a anterior não faz sentido continuar em tela. Ajuste durante
   // a renderização (mesmo padrão de page.tsx), não em efeito.
@@ -67,17 +63,9 @@ export default function ExpectedValueSection({ lottery }: { lottery: Lottery }) 
 
   const ev = calculateEV(lottery, prizeAverages, cost, acc, bets);
   const kelly = kellySimulation(bank, lottery, prizeAverages, cost, acc, bets);
-  const simulationKey = JSON.stringify([lottery, cost, acc, bank, bets, gamesPerContest]);
-  const simulation = useAdvancedWorker('bankroll', simulationKey);
-
-  const simulate = (): void =>
-    simulation.run(async () => {
-      const draws = await getDraws(lottery);
-      if (draws.length < MIN_HISTORY) throw new Error(t('advanced.benchmark.notEnoughData'));
-      const prizeTable = Object.fromEntries(prizeAverages.map(({ tier, averagePrize }) => [tier, averagePrize]));
-      prizeTable[topTierKey] = ev.accumulatedContribution / prizeProbabilities(lottery)[topTierKey];
-      return { lottery, draws, gamesPerContest, initialBankroll: bank, ticketCost: cost, prizeTable };
-    });
+  const prizeTable = Object.fromEntries(prizeAverages.map(({ tier, averagePrize }) => [tier, averagePrize]));
+  prizeTable[topTierKey] = ev.accumulatedContribution / prizeProbabilities(lottery)[topTierKey];
+  const bankrollState = useBankrollSimulation({ lottery, ticketCost: cost, bankroll: bank, prizeTable });
 
   return (
     <SectionAccordion title={t('advanced.ev.title')} subtitle={t('advanced.ev.subtitle')}>
@@ -144,34 +132,11 @@ export default function ExpectedValueSection({ lottery }: { lottery: Lottery }) 
           {t('advanced.ev.footnote')}
         </Typography>
 
-        <GameCountControl
-          label={t('backtesting.gamesPerContest')}
-          value={gamesPerContest}
-          onChange={setGamesPerContest}
-          disabled={simulation.loading}
+        <BankrollSimulation
+          state={bankrollState}
+          ev={ev.ev}
+          assumptions={t('advanced.ev.bankrollAssumptions')}
         />
-        <Typography variant="body2">
-          {t('advanced.ev.lotValue', {
-            cost: currency.format(cost * gamesPerContest),
-            ev: currency.format(ev.ev * gamesPerContest),
-          })}
-        </Typography>
-        <Button variant="outlined" onClick={simulate} disabled={simulation.loading || cost <= 0 || bank <= 0}>
-          {simulation.loading ? t('advanced.running') : t('advanced.ev.simulateBankroll')}
-        </Button>
-        <Typography variant="caption" color="text.secondary">
-          {t('advanced.ev.bankrollAssumptions')}
-        </Typography>
-        {simulation.error && <Alert severity="error">{simulation.error}</Alert>}
-        {simulation.result && (
-          <Alert severity="info">
-            {t('advanced.ev.bankrollResult', {
-              balance: currency.format(simulation.result.medianFinalBankroll),
-              profit: percent.format(simulation.result.probProfit),
-              insufficient: percent.format(simulation.result.bankruptcyRate),
-            })}
-          </Alert>
-        )}
       </Stack>
     </SectionAccordion>
   );

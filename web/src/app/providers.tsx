@@ -12,6 +12,7 @@ import { createLotteryTheme } from '@/theme';
 import AppErrorBoundary from '@/components/AppErrorBoundary';
 import PwaLifecycle from '@/components/PwaLifecycle';
 import { LotteryThemeProvider, useLotteryTheme } from '@/context/LotteryThemeContext';
+import { BacktestHandoffProvider } from '@/context/BacktestHandoffContext';
 import { ConsentProvider } from '@/components/consent/ConsentContext';
 import ConsentBanner from '@/components/consent/ConsentBanner';
 import ConsentPreferencesDialog from '@/components/consent/ConsentPreferencesDialog';
@@ -62,7 +63,9 @@ export default function Providers({ children }: { children: ReactNode }) {
             é usado ainda; o MUI segue sendo a UI. */}
         <AstryxTheme theme={neutralTheme}>
           <LotteryThemeProvider>
-            <DynamicThemeProvider>{children}</DynamicThemeProvider>
+            <BacktestHandoffProvider>
+              <DynamicThemeProvider>{children}</DynamicThemeProvider>
+            </BacktestHandoffProvider>
           </LotteryThemeProvider>
         </AstryxTheme>
       </AppRouterCacheProvider>
