@@ -1,0 +1,100 @@
+{
+  "source": "loteriascaixa-api.herokuapp.com",
+  "lotteries": {
+    "MEGA_SENA": {
+      "firstContest": 3073,
+      "lastContest": 3099,
+      "contests": 27,
+      "firstDate": "2026-10-22",
+      "lastDate": "2026-12-15",
+      "averages": {
+        "4": {
+          "averagePrize": 618.36,
+          "winners": 118118
+        },
+        "5": {
+          "averagePrize": 29794.71,
+          "winners": 1716
+        }
+      }
+    },
+    "MAIS_MILIONARIA": {
+      "firstContest": 212,
+      "lastContest": 419,
+      "contests": 208,
+      "firstDate": "2025-01-02",
+      "lastDate": "2026-12-27",
+      "averages": {
+        "6+1": {
+          "averagePrize": 123241.69,
+          "winners": 31
+        },
+        "6+0": {
+          "averagePrize": 123241.69,
+          "winners": 31
+        },
+        "5+2": {
+          "averagePrize": 126750.4,
+          "winners": 400
+        },
+        "5+1": {
+          "averagePrize": 9368.93,
+          "winners": 4980
+        },
+        "5+0": {
+          "averagePrize": 9368.93,
+          "winners": 4980
+        },
+        "4+2": {
+          "averagePrize": 1655.83,
+          "winners": 19288
+        },
+        "4+1": {
+          "averagePrize": 124.49,
+          "winners": 267926
+        },
+        "4+0": {
+          "averagePrize": 124.49,
+          "winners": 267926
+        },
+        "3+2": {
+          "averagePrize": 50,
+          "winners": 356887
+        },
+        "3+1": {
+          "averagePrize": 24,
+          "winners": 2863536
+        },
+        "2+2": {
+          "averagePrize": 12,
+          "winners": 2753009
+        },
+        "2+1": {
+          "averagePrize": 6,
+          "winners": 22092895
+        }
+      }
+    },
+    "QUINA": {
+      "firstContest": 6620,
+      "lastContest": 7198,
+      "contests": 576,
+      "firstDate": "2024-12-31",
+      "lastDate": "2026-12-29",
+      "averages": {
+        "2": {
+          "averagePrize": 4.38,
+          "winners": 57097396
+        },
+        "3": {
+          "averagePrize": 106.02,
+          "winners": 2363260
+        },
+        "4": {
+          "averagePrize": 8303.57,
+          "winners": 31698
+        }
+      }
+    }
+  }
+}
