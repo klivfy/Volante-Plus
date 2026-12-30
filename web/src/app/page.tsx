@@ -38,7 +38,7 @@ import { trackGameGeneration, trackLotterySelection, trackBacktestDataUsage } fr
 import { reportUserError, addBreadcrumb } from '@/services/errorReporter';
 import { generateClosure, offeredGuarantees } from '@/engine/closureDesigner';
 import { maxDistinctGames } from '@/engine/gameGenerator';
-import { BatchOdds, concreteBatchOdds, disjointBatchOdds } from '@/engine/batchOdds';
+import { BatchOdds, concreteBatchOdds } from '@/engine/batchOdds';
 import { bayesEvidenceFromPerformances } from '@/engine/bayesEvidence';
 import { guaranteeProbability } from '@/engine/betPlanning';
 import { numberEvidence } from '@/engine/numberEvidence';
@@ -59,7 +59,11 @@ import { useNextDraw } from '@/hooks/useNextDraw';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { usePerformanceCache } from '@/hooks/usePerformanceCache';
 import { pageLottery, useLotteryTheme } from '@/context/LotteryThemeContext';
-import { GameBatch, GameMode, Lottery, MAX_GAMES, MIN_GAMES } from '@/types/domain';
+import { useBacktestHandoff } from '@/context/BacktestHandoffContext';
+import { IS_DESKTOP } from '@/config/platform';
+import { formatIsoDate } from '@/lib/formatDate';
+import { chooseSettings, dismissNotice, openVolante, previewBatchOdds } from '@/lib/volanteHandoff';
+import { GameBatch, GameMode, Lottery, MAX_GAMES, MIN_GAMES, TrevoStrategy } from '@/types/domain';
 
 // PERF (docs/PROPOSTAS-PERF-A11Y.md, P2): estes painéis só aparecem depois de
 // gerar, na Virada ou com "Entenda a conta" aberto. `ssr: false` não muda o
@@ -94,9 +98,23 @@ export default function VolantePage() {
   // Abre na modalidade do tema global: chegar do backtesting de outra
   // modalidade ("Usar estes dados") não pode aterrissar aqui preso na
   // Mega-Sena — senão os pesos salvos daquela modalidade parecem ignorados.
-  const [lottery, setLottery] = useState<Lottery>(pageLottery(themeLottery));
+  // No Windows, um backtest terminado ajusta modalidade, quantidade e trevos.
+  const { state: handoff, update: updateHandoff } = useBacktestHandoff();
+  const [lottery, setLottery] = useState<Lottery>(pageLottery(handoff.pending?.lottery ?? themeLottery));
   const [generating, setGenerating] = useState(false);
-  const [batchCount, setBatchCount] = useState<number>(MIN_GAMES);
+  const opened = openVolante(handoff, lottery);
+  useEffect(() => {
+    if (!IS_DESKTOP || opened === handoff) return;
+    if (handoff.pending) setThemeLottery(handoff.pending.lottery);
+    updateHandoff(opened);
+  }, [opened, handoff, setThemeLottery, updateHandoff]);
+  const [siteBatchCount, setSiteBatchCount] = useState<number>(MIN_GAMES);
+  const batchCount = IS_DESKTOP ? opened.batchCount : siteBatchCount;
+  const trevoStrategy = IS_DESKTOP ? opened.trevoStrategy : TrevoStrategy.ECONOMICO;
+  const setBatchCount = (count: number) => {
+    if (IS_DESKTOP) updateHandoff((state) => chooseSettings(openVolante(state, lottery), { batchCount: count }));
+    else setSiteBatchCount(count);
+  };
   const { current: generated, previous: replaced, show: showBatch, undo } = useCurrentBatch(lottery);
   const generatedBatch = generated?.batch ?? null;
   const [toast, setToast] = useState<string | null>(null);
@@ -144,6 +162,9 @@ export default function VolantePage() {
     [lottery, trevoPerformances],
   );
   const rules = lotteryRules(lottery);
+  const lotteryName = t(lottery === Lottery.MEGA_SENA
+    ? 'lottery.megaSena'
+    : lottery === Lottery.QUINA ? 'lottery.quina' : 'lottery.maisMilionaria');
   const guarantees = offeredGuarantees(lottery);
   const closureMode = mode === GameMode.FECHAMENTO;
   const minPool = rules.numbersPerBet + 1;
@@ -152,6 +173,7 @@ export default function VolantePage() {
   const handleLotteryChange = (newLottery: Lottery) => {
     setLottery(newLottery);
     setThemeLottery(newLottery);
+    if (IS_DESKTOP) updateHandoff((state) => dismissNotice(openVolante(state, lottery)));
     trackLotterySelection(newLottery);
   };
 
@@ -236,8 +258,8 @@ export default function VolantePage() {
     const previewCount = Math.min(batchCount, gamesAvailable);
     return closureMode || previewCount === 0
       ? null
-      : { odds: disjointBatchOdds(lottery, previewCount), scope: 'model' };
-  }, [generatedBatch, closureMode, lottery, batchCount, gamesAvailable]);
+      : { odds: previewBatchOdds(lottery, previewCount, trevoStrategy), scope: 'model' };
+  }, [generatedBatch, closureMode, lottery, batchCount, gamesAvailable, trevoStrategy]);
 
   // Lote novo: a tela e o foco vão até os jogos, que ficam abaixo da dobra.
   // Só ao gerar: um lote restaurado não rouba o foco de quem abriu a tela.
@@ -281,6 +303,7 @@ export default function VolantePage() {
           manual: source === 'manual' ? { numbers: performances, trevos: trevoPerformances } : undefined,
           popularity: BATCH_POPULARITY,
           measuredCandidates: measuredCandidates(batchCount),
+          trevoStrategy,
         });
       trackGameGeneration({
         lottery: lottery.toString(),
@@ -347,6 +370,26 @@ export default function VolantePage() {
         */}
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 3 }}>
           <Stack spacing={3} sx={{ flex: '1 1 min(100%, 20rem)', minWidth: 0 }}>
+            {IS_DESKTOP && !closureMode && opened.notice && (
+              <Alert
+                severity="info"
+                variant="outlined"
+                role="status"
+                data-testid="backtest-handoff"
+                onClose={() => updateHandoff((state) => dismissNotice(openVolante(state, lottery)))}
+                closeText={t('volante.dismissBacktestNotice')}
+              >
+                {t(hasTrevos(lottery) ? 'volante.fromBacktestTrevos' : 'volante.fromBacktest', {
+                  lottery: lotteryName,
+                  count: opened.notice.gamesPerContest,
+                  trevos: t(opened.notice.trevoStrategy === TrevoStrategy.COBERTURA_TOTAL
+                    ? 'backtesting.trevoFull'
+                    : 'backtesting.trevoEconomic'),
+                  date: formatIsoDate(opened.notice.cutoffDate),
+                })}
+              </Alert>
+            )}
+
             <LotterySelector value={lottery} onChange={handleLotteryChange} disabled={isBusy} />
 
             <HistoryStatus
@@ -405,7 +448,24 @@ export default function VolantePage() {
                     />
                   </>
                 ) : (
-                  <GameCountControl value={batchCount} onChange={setBatchCount} disabled={isBusy} />
+                  <>
+                    <GameCountControl value={batchCount} onChange={setBatchCount} disabled={isBusy} />
+                    {IS_DESKTOP && hasTrevos(lottery) && (
+                      <Box sx={{ mt: 2 }}>
+                        <SegmentedControl
+                          ariaLabel={t('backtesting.trevoMode')}
+                          value={trevoStrategy}
+                          options={[
+                            { value: TrevoStrategy.ECONOMICO, label: t('backtesting.trevoEconomic') },
+                            { value: TrevoStrategy.COBERTURA_TOTAL, label: t('backtesting.trevoFull') },
+                          ]}
+                          onChange={(next) => updateHandoff((state) =>
+                            chooseSettings(openVolante(state, lottery), { trevoStrategy: next }))}
+                          disabled={isBusy}
+                        />
+                      </Box>
+                    )}
+                  </>
                 )}
                 {!closureMode && batchLimited && (
                   <Alert severity="info" sx={{ mt: 2 }} data-testid="batch-limited">

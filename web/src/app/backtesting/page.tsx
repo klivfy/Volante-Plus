@@ -22,22 +22,34 @@ import TableCell from '@mui/material/TableCell';
 import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import GameCountControl from '@/components/GameCountControl';
 import LotterySelector from '@/components/LotterySelector';
 import SegmentedControl from '@/components/SegmentedControl';
 import { useBacktestWorker } from '@/hooks/useBacktestWorker';
 import { pageLottery, useLotteryTheme } from '@/context/LotteryThemeContext';
+import { useBacktestHandoff } from '@/context/BacktestHandoffContext';
+import { BacktestRun, recordBacktest } from '@/lib/volanteHandoff';
 import { trackLotterySelection } from '@/services/analytics';
 import { reportDbError } from '@/services/errorReporter';
 import { getDrawsAfter, getDrawsUpTo, savePerformances } from '@/services/db';
 import { BACKTEST_REPORT_SEED } from '@/engine/backtestEngine';
-import { CUTOFF_SHORTCUT_MONTHS, cutoffBounds, cutoffMonthsAgo, todayUtcIso, validateCutoffDate } from '@/engine/backtestCutoff';
+import {
+  CUTOFF_SHORTCUT_MONTHS,
+  CutoffShortcut,
+  cutoffBounds,
+  cutoffMonthsAgo,
+  cutoffShortcuts,
+  MIN_TRAINING_CONTESTS,
+  todayUtcIso,
+  validateCutoffDate,
+} from '@/engine/backtestCutoff';
 import { BacktestReport, Lottery, MIN_GAMES, TrevoStrategy } from '@/types/domain';
 import { MEASURED_ONLY } from '@/config/generation';
-import { I18N_PLATFORM } from '@/config/platform';
+import { I18N_PLATFORM, IS_DESKTOP } from '@/config/platform';
 import { formatIsoDate } from '@/lib/formatDate';
 import ScrollTableContainer from '@/components/ScrollTableContainer';
 
@@ -49,6 +61,12 @@ const percentFormatter = new Intl.NumberFormat('pt-BR', {
 
 const decimalFormatter = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
 const evidenceFormatter = new Intl.NumberFormat('pt-BR', { maximumSignificantDigits: 4 });
+
+const LOTTERY_NAME_KEY: Record<Lottery, string> = {
+  [Lottery.MEGA_SENA]: 'lottery.megaSena',
+  [Lottery.MAIS_MILIONARIA]: 'lottery.maisMilionaria',
+  [Lottery.QUINA]: 'lottery.quina',
+};
 
 interface TrendProps {
   observed: number;
@@ -104,6 +122,17 @@ export default function BacktestingPage() {
   const { report, reportLottery, loading: workerLoading, error: workerError, run } =
     useBacktestWorker();
 
+  // Passagem para o Volante (só no Windows): valem os valores do pedido em
+  // execução, não os do formulário quando o relatório chega.
+  const { update: updateHandoff } = useBacktestHandoff();
+  const runningRef = useRef<BacktestRun | null>(null);
+  useEffect(() => {
+    const finished = runningRef.current;
+    if (!IS_DESKTOP || !report || !finished || reportLottery !== finished.lottery) return;
+    runningRef.current = null;
+    updateHandoff((state) => recordBacktest(state, finished));
+  }, [report, reportLottery, updateHandoff]);
+
   // Sincroniza a modalidade com o tema global
   const handleLotteryChange = (newLottery: Lottery) => {
     setLottery(newLottery);
@@ -129,6 +158,14 @@ export default function BacktestingPage() {
   // ocorreram e datas futuras só produziriam janela de validação vazia.
   const cutoffLimits = cutoffBounds(lottery, todayUtcIso());
   const running = submitting || workerLoading;
+  const shortcuts: CutoffShortcut[] = IS_DESKTOP
+    ? cutoffShortcuts(lottery, cutoffLimits.max)
+    : CUTOFF_SHORTCUT_MONTHS.map((months) => ({
+        id: `${months}`,
+        date: cutoffMonthsAgo(lottery, cutoffLimits.max, months),
+        availableFrom: null,
+      }));
+  const unavailableShortcuts = shortcuts.filter((shortcut) => shortcut.availableFrom !== null);
   const errorMessage = localError ?? workerError;
   // Cinto e suspensório: `reportStale` cobre a troca de modalidade e o gate do
   // worker cobre respostas de pedidos antigos; conferir a modalidade ecoada no
@@ -172,6 +209,7 @@ export default function BacktestingPage() {
       }
 
       setReportStale(false);
+      runningRef.current = { lottery, gamesPerContest, trevoStrategy, cutoffDate };
       // Cálculo pesado (Monte Carlo + geração contra cada concurso de
       // validação) fora da thread principal — a UI segue responsiva.
       run({
@@ -260,25 +298,36 @@ export default function BacktestingPage() {
                 fullWidth
               />
               <Box role="group" aria-label={t('backtesting.shortcutsLabel')} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                {CUTOFF_SHORTCUT_MONTHS.map((months) => {
-                  const date = cutoffMonthsAgo(lottery, cutoffLimits.max, months);
+                {shortcuts.map(({ id, date, availableFrom }) => {
+                  const selected = availableFrom === null && cutoffDate === date;
                   return (
                     <Button
-                      key={months}
-                      variant={cutoffDate === date ? 'contained' : 'outlined'}
-                      aria-pressed={cutoffDate === date}
-                      disabled={running}
+                      key={id}
+                      variant={selected ? 'contained' : 'outlined'}
+                      aria-pressed={selected}
+                      aria-describedby={availableFrom ? `atalho-indisponivel-${id}` : undefined}
+                      disabled={running || availableFrom !== null}
                       onClick={() => {
                         setCutoffDate(date);
                         setCutoffError(null);
                       }}
                       sx={{ minHeight: 44 }}
                     >
-                      {t(`backtesting.shortcut.${months}`)}
+                      {t(`backtesting.shortcut.${id}`)}
                     </Button>
                   );
                 })}
               </Box>
+              {unavailableShortcuts.map(({ id, availableFrom }) => (
+                <Typography key={id} id={`atalho-indisponivel-${id}`} variant="body2" color="text.secondary">
+                  {t('backtesting.shortcutUnavailable', {
+                    shortcut: t(`backtesting.shortcut.${id}`),
+                    lottery: t(LOTTERY_NAME_KEY[lottery]),
+                    date: formatIsoDate(availableFrom!),
+                    minimum: MIN_TRAINING_CONTESTS,
+                  })}
+                </Typography>
+              ))}
 
               <GameCountControl
                 label={t('backtesting.gamesPerContest')}
@@ -467,6 +516,12 @@ export default function BacktestingPage() {
                 </Stack>
               </AccordionDetails>
             </Accordion>
+
+            {IS_DESKTOP && (
+              <Button component={NextLink} href="/" prefetch={false} variant="outlined" size="large">
+                {t('backtesting.generateWithBacktest')}
+              </Button>
+            )}
 
             {!MEASURED_ONLY && (
               <Button variant="outlined" size="large" disabled={running} onClick={handleUseForGeneration}>

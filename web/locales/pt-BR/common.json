@@ -39,7 +39,12 @@
     "dataSourceAuto": "O histórico não influencia as dezenas: os pesos históricos só entram se a evidência em concursos novos, conferidos com a Caixa, atingir o critério registrado.",
     "modeAvulsos": "Jogos avulsos",
     "modeFechamento": "Fechamento",
-    "modeLabel": "Modo de geração"
+    "modeLabel": "Modo de geração",
+    "fromBacktest_one": "Ajustado pelo backtest: {{lottery}}, {{count}} jogo, corte em {{date}}.",
+    "fromBacktest_other": "Ajustado pelo backtest: {{lottery}}, {{count}} jogos, corte em {{date}}.",
+    "fromBacktestTrevos_one": "Ajustado pelo backtest: {{lottery}}, {{count}} jogo, {{trevos}}, corte em {{date}}.",
+    "fromBacktestTrevos_other": "Ajustado pelo backtest: {{lottery}}, {{count}} jogos, {{trevos}}, corte em {{date}}.",
+    "dismissBacktestNotice": "Dispensar aviso"
   },
   "origins": {
     "title": "De onde vem cada número",
@@ -98,8 +103,12 @@
     "shortcut": {
       "6": "Há 6 meses",
       "12": "Há 1 ano",
-      "24": "Há 2 anos"
+      "24": "Há 2 anos",
+      "60": "Há 5 anos",
+      "max": "Máximo possível"
     },
+    "shortcutUnavailable": "\"{{shortcut}}\" fica disponível na {{lottery}} a partir de {{date}}: antes disso sobram menos de {{minimum}} concursos para treinar.",
+    "generateWithBacktest": "Gerar jogos com este backtest",
     "details": "Ver detalhes",
     "contests": "Concursos",
     "contestsValue": "treino {{training}} · validação {{validation}}",
