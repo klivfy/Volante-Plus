@@ -132,7 +132,83 @@
     "useForGeneration": "Usar estes dados por 24 horas",
     "useForGenerationError": "Não foi possível gravar o desempenho deste backtest para a geração — o armazenamento local recusou a gravação. Tente novamente; se persistir, os jogos usarão a análise automática do histórico completo.",
     "resultTitle": "Resultado",
-    "conclusion": "Com estes dados, o gerador acertou em média {{mean}} dezenas por jogo. Ao acaso, o esperado é {{expected}}."
+    "conclusion": "Com estes dados, o gerador acertou em média {{mean}} dezenas por jogo. Ao acaso, o esperado é {{expected}}.",
+    "unified": {
+      "progressLabel": "Andamento do backtest",
+      "preparing": "Preparando os testes…",
+      "progress": "{{completed}} de {{total}} históricos simulados",
+      "finishing": "Terminando o relatório…",
+      "failed": "Os testes não terminaram: {{message}}",
+      "conclusionTitle": "Conclusão",
+      "reading": {
+        "sem-sinal": "Sem sinal. Os testes, lidos em conjunto, são compatíveis com sorteios honestos.",
+        "desvio-nao-acompanhado": "Há um desvio nas dezenas, mas os pesos do histórico não o acompanham.",
+        "sinal-no-passado": "Sinal no passado. As dezenas saíram de forma desigual e os pesos do histórico acompanharam esse desvio nos concursos seguintes."
+      },
+      "value": "Resultado único: {{value}}",
+      "meaning": "Entre os históricos honestos simulados, {{share}} têm algum teste tão ou mais fora do comum que os daqui. Até 5% conta como desvio.",
+      "direction": "Direção: {{value}}. Até 0,05, os pesos acompanham o desvio.",
+      "weights": "Os pesos do histórico não entram nos jogos do Volante. Só entram se concursos novos confirmarem o sinal.",
+      "manyDates": "Testar várias datas de corte aumenta a chance de um alarme por sorte.",
+      "shortWindow": "A janela é curta: nesta data, o teste acharia só {{reach}} dos desvios de referência (6 dezenas com 50% mais chance).",
+      "refusal": {
+        "treino-curto": "Sem conclusão única nesta data: há {{training}} concursos até o corte, e os testes pedem {{minTraining}}.",
+        "validacao-curta": "Sem conclusão única nesta data: há {{validation}} concursos depois do corte, e os testes pedem {{minValidation}}.",
+        "modalidade-misturada": "Sem conclusão única: o histórico local mistura modalidades ({{total}} concursos).",
+        "concurso-invalido": "Sem conclusão única: há concurso repetido ou com dezenas fora da regra entre os {{total}} do histórico local."
+      },
+      "testsTitle": "Testes desta execução",
+      "pValueNote": "Valor p: fração dos sorteios honestos com número igual ou mais fora do comum. Os valores abaixo são só informação. Só o resultado único desconta a quantidade de testes.",
+      "unavailable": "Sem medida nesta data, pelo motivo dito na conclusão.",
+      "measure": {
+        "frequencia": "Frequência das dezenas",
+        "sequencia": "Sequência entre concursos",
+        "intervalos": "Intervalos entre aparições",
+        "trevos": "Trevos",
+        "pesos-no-corte": "Pesos no corte",
+        "estrategias": "Melhor de seis estratégias",
+        "pesos-refeitos": "Pesos refeitos a cada {{block}} concursos"
+      },
+      "pValue": "{{name}}: valor p {{value}}",
+      "power": {
+        "summary": "Com {{games}} jogos em {{contests}} concursos, esta validação detectaria com 80% de poder uma vantagem média a partir de {{edge}} acerto por jogo.",
+        "reach": "Alcance do corte: {{reach}} dos desvios de referência seriam achados."
+      },
+      "fairness": {
+        "summary": "O menor valor p deste grupo é o de {{name}}: {{value}}."
+      },
+      "chance": {
+        "above": "Depois do corte, saíram mais as dezenas com mais peso.",
+        "below": "Depois do corte, saíram menos as dezenas com mais peso.",
+        "none": "Depois do corte, o peso das dezenas não fez diferença.",
+        "direction": "Direção (pesos refeitos, com sinal): {{value}}"
+      },
+      "benchmark": {
+        "summary": "A estratégia que mais se afastou do acaso, para mais ou para menos, tem valor p {{value}}, já descontada a escolha entre seis."
+      },
+      "coverage": {
+        "better": "O lote sem repetição, que é o que o Volante monta, tem mais chance de algum prêmio que o fechamento.",
+        "worse": "O fechamento tem mais chance de algum prêmio que o lote sem repetição.",
+        "equal": "O lote sem repetição e o fechamento têm a mesma chance de algum prêmio.",
+        "none": "Nenhum fechamento cabe nesta quantidade de jogos.",
+        "disjoint": "Sem repetição: {{chance}} de algum prêmio, {{games}} jogos, {{cost}}.",
+        "closure": "Melhor fechamento: {{chance}} de algum prêmio, {{games}} jogos, {{cost}}."
+      },
+      "ev": {
+        "loading": "Buscando o próximo concurso…",
+        "offline": "Sem conexão: não há prêmio estimado do próximo concurso, então o valor esperado não foi calculado.",
+        "noPrize": "O próximo concurso veio sem prêmio estimado, então o valor esperado não foi calculado.",
+        "below": "Em média, o lote devolve menos do que custa.",
+        "above": "Em média, o retorno estimado passa do custo, por causa do prêmio acumulado.",
+        "numbers": "Próximo concurso ({{contest}}): retorno esperado de {{back}} para um lote de {{cost}} ({{bets}} apostas). Saldo médio: {{balance}}.",
+        "upperBound": "Sem o número de apostas, este retorno é um teto.",
+        "kellyZero": "Critério de Kelly: apostar zero.",
+        "kelly": "Critério de Kelly: no máximo {{fraction}} da banca por aposta. É um teto teórico, não uma recomendação."
+      },
+      "reportTitle": "Jogos com os pesos do histórico",
+      "reportNote": "Este relatório mede jogos com os pesos do histórico. Os jogos do Volante usam pesos iguais.",
+      "volanteExpected": "Esperado para os jogos do Volante: cerca de {{value}}"
+    }
   },
   "notifications": {
     "enable": "Ativar notificações",
