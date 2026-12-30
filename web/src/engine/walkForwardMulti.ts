@@ -27,6 +27,12 @@ export interface WalkForwardCutResult {
   significant: boolean;
 }
 
+/** Fatia dos cortes: os de posição `index`, `index + count`, `index + 2·count`... */
+export interface WalkForwardPart {
+  index: number;
+  count: number;
+}
+
 /**
  * Adiciona `months` meses mantendo TODA a aritmética em UTC.
  *
@@ -57,14 +63,24 @@ export function toUTCDateString(date: Date): string {
  * iteração, a partir de `firstCutoffYears` anos após o primeiro concurso
  * disponível (janela mínima de treino) até `stepMonths` antes do último
  * concurso (garante ao menos `minValidation` concursos de validação).
+ *
+ * `part` calcula só uma fatia dos cortes, para dividir o trabalho entre
+ * processos. As fatias são intercaladas porque os cortes antigos validam mais
+ * concursos e demoram mais. Cada corte usa a própria sequência aleatória: com
+ * semente, juntar as fatias em ordem de corte dá o resultado inteiro.
  */
 export function multiCutWalkForward(
   draws: Draw[],
   lottery: Lottery,
   options: BacktestOptions = {},
-  config: { stepMonths?: number; minValidation?: number; firstCutoffYears?: number } = {},
+  config: {
+    stepMonths?: number;
+    minValidation?: number;
+    firstCutoffYears?: number;
+    part?: WalkForwardPart;
+  } = {},
 ): WalkForwardCutResult[] {
-  const { stepMonths = 3, minValidation = 20, firstCutoffYears = 4 } = config;
+  const { stepMonths = 3, minValidation = 20, firstCutoffYears = 4, part = { index: 0, count: 1 } } = config;
 
   const sorted = [...draws]
     .filter((draw) => draw.lottery === lottery)
@@ -81,6 +97,7 @@ export function multiCutWalkForward(
   const currentCutoff = addMonthsUTC(firstDate, firstCutoffYears * 12);
 
   const results: WalkForwardCutResult[] = [];
+  let position = 0;
 
   while (currentCutoff.getTime() <= lastDate.getTime()) {
     const cutoffStr = toUTCDateString(currentCutoff);
@@ -88,6 +105,10 @@ export function multiCutWalkForward(
     const validation = sorted.filter((d) => d.date > cutoffStr);
 
     if (validation.length < minValidation || training.length === 0) {
+      currentCutoff.setTime(addMonthsUTC(currentCutoff, stepMonths).getTime());
+      continue;
+    }
+    if (position++ % part.count !== part.index) {
       currentCutoff.setTime(addMonthsUTC(currentCutoff, stepMonths).getTime());
       continue;
     }

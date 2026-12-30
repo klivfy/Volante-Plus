@@ -3,7 +3,13 @@ import { MonteCarloBankrollResult, monteCarloBankroll } from '../engine/bankroll
 import { frequencyFairnessTest, gapTest, serialCorrelationTest } from '../engine/fairnessTests';
 import { createSeededRandom } from '../engine/random';
 import { BenchmarkResult, runStrategyBenchmark } from '../engine/strategyBenchmark';
-import { multiCutWalkForward, StabilityAnalysis, stabilityAnalysis } from '../engine/walkForwardMulti';
+import {
+  multiCutWalkForward,
+  StabilityAnalysis,
+  stabilityAnalysis,
+  WalkForwardCutResult,
+  WalkForwardPart,
+} from '../engine/walkForwardMulti';
 import { Draw, Lottery } from '../types/domain';
 
 /**
@@ -17,6 +23,10 @@ import { Draw, Lottery } from '../types/domain';
 /** Concursos finais usados na validação do benchmark e da simulação de banca. */
 export const RECENT_CONTESTS = 20;
 
+/** Histórico a partir do qual vale dividir a validação por períodos entre os núcleos. */
+const PARALLEL_MIN_DRAWS = 1000;
+const MAX_PARTS = 8;
+
 interface RequestBase {
   lottery: Lottery;
   draws: Draw[];
@@ -26,6 +36,7 @@ interface RequestBase {
 
 export type AdvancedRequest =
   | (RequestBase & { kind: 'fairness' })
+  | (RequestBase & { kind: 'walkForward'; part?: WalkForwardPart })
   | (RequestBase & { kind: 'benchmark'; gamesPerContest: number })
   | (RequestBase & {
       kind: 'bankroll';
@@ -45,6 +56,8 @@ export interface FairnessResult {
 
 export interface AdvancedResults {
   fairness: FairnessResult;
+  /** Cortes de uma fatia da validação por períodos: uso interno de `fairnessInParts`. */
+  walkForward: WalkForwardCutResult[];
   benchmark: BenchmarkResult;
   bankroll: MonteCarloBankrollResult;
 }
@@ -63,16 +76,11 @@ export function computeAdvanced(request: AdvancedRequest): AdvancedResults[Advan
   const { lottery, draws, seed } = request;
   switch (request.kind) {
     case 'fairness':
-      return {
-        frequency: frequencyFairnessTest(draws, lottery),
-        serial: serialCorrelationTest(draws, lottery),
-        gaps: gapTest(draws, lottery)
-          .sort((a, b) => Math.abs(b.zScore) - Math.abs(a.zScore))
-          .slice(0, 5),
-        stability: stabilityAnalysis(
-          multiCutWalkForward(draws, lottery, { seed }, { stepMonths: 6, minValidation: 15 }),
-        ),
-      };
+      return fairnessResult(request, computeAdvanced<'walkForward'>({ ...request, kind: 'walkForward' }));
+    case 'walkForward':
+      return multiCutWalkForward(
+        draws, lottery, { seed }, { stepMonths: 6, minValidation: 15, part: request.part },
+      );
     case 'benchmark': {
       const history = [...draws].sort((a, b) => a.date.localeCompare(b.date));
       const validationSize = Math.min(RECENT_CONTESTS, Math.floor(history.length * 0.1));
@@ -111,12 +119,80 @@ export function computeAdvanced(request: AdvancedRequest): AdvancedResults[Advan
   }
 }
 
+function fairnessResult({ draws, lottery }: RequestBase, cuts: WalkForwardCutResult[]): FairnessResult {
+  return {
+    frequency: frequencyFairnessTest(draws, lottery),
+    serial: serialCorrelationTest(draws, lottery),
+    gaps: gapTest(draws, lottery)
+      .sort((a, b) => Math.abs(b.zScore) - Math.abs(a.zScore))
+      .slice(0, 5),
+    stability: stabilityAnalysis(cuts),
+  };
+}
+
+type FairnessRequest = Extract<AdvancedRequest, { kind: 'fairness' }>;
+type WalkForwardRequest = Extract<AdvancedRequest, { kind: 'walkForward' }>;
+
+/** Em quantas partes dividir: deixa um núcleo livre para a tela. */
+export function partsFor(draws: number, cores: number): number {
+  return draws < PARALLEL_MIN_DRAWS ? 1 : Math.min(MAX_PARTS, Math.max(1, cores - 1));
+}
+
+/**
+ * Os testes de aleatoriedade com a validação por períodos dividida em `parts`.
+ * Se alguma parte falhar, refaz tudo aqui mesmo, sem dividir.
+ */
+export async function fairnessInParts(
+  request: FairnessRequest,
+  parts: number,
+  runPart: (part: WalkForwardRequest) => Promise<WalkForwardCutResult[]>,
+): Promise<FairnessResult> {
+  if (parts <= 1) return computeAdvanced<'fairness'>(request);
+  try {
+    const cuts = await Promise.all(
+      Array.from({ length: parts }, (_, index) =>
+        runPart({ ...request, kind: 'walkForward', part: { index, count: parts } })),
+    );
+    return fairnessResult(request, cuts.flat().sort((a, b) => a.cutoff.localeCompare(b.cutoff)));
+  } catch {
+    return computeAdvanced<'fairness'>(request);
+  }
+}
+
+/**
+ * Calcula uma parte em outro worker deste mesmo arquivo. Eles nascem dentro
+ * deste, então cancelar na tela encerra todos.
+ */
+function runInOwnWorker(part: WalkForwardRequest): Promise<WalkForwardCutResult[]> {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(self.location.href);
+    worker.onmessage = ({ data }: MessageEvent<AdvancedResponse>) => {
+      worker.terminate();
+      if (data.ok) resolve(data.value as WalkForwardCutResult[]);
+      else reject(new Error(data.message));
+    };
+    worker.onerror = (event) => {
+      worker.terminate();
+      reject(new Error(event.message));
+    };
+    worker.postMessage(part);
+  });
+}
+
 // Só registra o listener dentro de um worker de verdade; o teste importa o módulo no Node.
 if (typeof self !== 'undefined' && typeof self.postMessage === 'function') {
-  self.onmessage = (event: MessageEvent<AdvancedRequest>) => {
+  self.onmessage = async ({ data: request }: MessageEvent<AdvancedRequest>) => {
     let response: AdvancedResponse;
     try {
-      response = { ok: true, value: computeAdvanced(event.data) };
+      const value = request.kind === 'fairness'
+        ? await fairnessInParts(
+            request,
+            // O Safari antigo não cria um worker dentro de outro.
+            typeof Worker === 'undefined' ? 1 : partsFor(request.draws.length, navigator.hardwareConcurrency || 1),
+            runInOwnWorker,
+          )
+        : computeAdvanced(request);
+      response = { ok: true, value };
     } catch (error) {
       response = { ok: false, message: error instanceof Error ? error.message : String(error) };
     }

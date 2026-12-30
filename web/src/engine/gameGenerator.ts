@@ -113,6 +113,23 @@ export function generateGames(
   performances: NumberPerformance[],
   options: GenerateOptions = {},
 ): GameBatch {
+  return createBatchGenerator(lottery, count, performances, options)();
+}
+
+/**
+ * Prepara a geração uma vez e devolve uma função que sorteia um lote por
+ * chamada. É o mesmo gerador de `generateGames`, para quem precisa de milhares
+ * de lotes com as mesmas entradas (validação do backtesting): validar as
+ * entradas e fatiar os tiers a cada lote não muda o resultado.
+ *
+ * @throws RangeError nas mesmas condições de `generateGames`.
+ */
+export function createBatchGenerator(
+  lottery: Lottery,
+  count: number,
+  performances: NumberPerformance[],
+  options: GenerateOptions = {},
+): () => GameBatch {
   const rules = lotteryRules(lottery);
   const random = options.random ?? defaultRandom;
   const trevoStrategy = options.trevoStrategy ?? TrevoStrategy.ECONOMICO;
@@ -165,53 +182,57 @@ export function generateGames(
     lottery,
     random,
   };
-  const usedNumbers = new Set<number>();
-  const games: GeneratedGame[] = [];
+  const trevoTiers =
+    hasTrevos(lottery) && trevoStrategy !== TrevoStrategy.COBERTURA_TOTAL
+      ? buildTrevoTiers(lottery, options.trevoPerformances ?? [])
+      : null;
 
-  for (let index = 0; index < effectiveCount; index++) {
-    const numbers =
-      strategy === 'BACKTEST_TIERS'
-        ? leastPopularCandidate(usedNumbers, context)
-        : pickNumbers(context, usedNumbers);
-    numbers.forEach((number) => usedNumbers.add(number));
-    games.push({ numbers });
-  }
+  return () => {
+    /** 1 na posição de cada dezena já usada no lote. */
+    const taken = new Uint8Array(rules.numberUniverse + 1);
+    const games: GeneratedGame[] = [];
 
-  if (hasTrevos(lottery)) {
-    if (trevoStrategy === TrevoStrategy.COBERTURA_TOTAL) {
-      for (const game of games) game.trevoDuplas = allTrevoPairs(lottery);
-    } else {
-      const tiers = buildTrevoTiers(lottery, options.trevoPerformances ?? []);
-      const trevos = new Set<number>();
-      while (trevos.size < rules.trevoUniverse) {
-        const trevo = pickFromTiers(tiers, trevos, random);
+    for (let index = 0; index < effectiveCount; index++) {
+      const numbers =
+        strategy === 'BACKTEST_TIERS'
+          ? leastPopularCandidate(taken, context)
+          : pickNumbers(context, taken);
+      for (const number of numbers) taken[number] = 1;
+      games.push({ numbers });
+    }
+
+    if (trevoTiers !== null) {
+      const trevos: number[] = [];
+      const takenTrevos = new Uint8Array(rules.trevoUniverse + 1);
+      while (trevos.length < rules.trevoUniverse) {
+        const trevo = pickFromTiers(trevoTiers, takenTrevos, random);
         if (trevo === null) throw new Error('Universo de trevos incompleto');
-        trevos.add(trevo);
+        takenTrevos[trevo] = 1;
+        trevos.push(trevo);
       }
-      optimalTrevoPairs(effectiveCount, [...trevos]).forEach((pair, index) => {
+      optimalTrevoPairs(effectiveCount, trevos).forEach((pair, index) => {
         games[index].trevoDuplas = [pair];
       });
+    } else if (hasTrevos(lottery)) {
+      for (const game of games) game.trevoDuplas = allTrevoPairs(lottery);
     }
-  }
 
-  return {
-    lottery,
-    games,
-    strategyLabel: STRATEGY_LABEL,
-    performancesSnapshot: eligible,
-    ...(pool === null ? {} : { sourcePool: [...pool].sort((a, b) => a - b) }),
+    return {
+      lottery,
+      games,
+      strategyLabel: STRATEGY_LABEL,
+      performancesSnapshot: eligible,
+      ...(pool === null ? {} : { sourcePool: [...pool].sort((a, b) => a - b) }),
+    };
   };
 }
 
 /** Desempate por rateio entre jogos com a mesma cobertura do lote. */
-function leastPopularCandidate(
-  usedGlobally: Set<number>,
-  context: BuildContext,
-): number[] {
+function leastPopularCandidate(taken: Uint8Array, context: BuildContext): number[] {
   let best: number[] = [];
   let bestPenalty = Infinity;
   for (let i = 0; i < PAYOUT_CANDIDATES; i++) {
-    const candidate = pickNumbers(context, usedGlobally);
+    const candidate = pickNumbers(context, taken);
     const penalty = popularityScore(context.lottery, candidate);
     if (penalty < bestPenalty) {
       bestPenalty = penalty;
@@ -221,23 +242,35 @@ function leastPopularCandidate(
   return best;
 }
 
+/** Dezenas de um tier e seus pesos, na mesma ordem do ranking. */
+interface Tier {
+  numbers: readonly number[];
+  weights: Float64Array;
+}
+
 interface BuildContext {
   gameSize: number;
-  numberTiers: NumberPerformance[][];
+  numberTiers: Tier[];
   lottery: Lottery;
   random: RandomSource;
 }
 
-function pickNumbers(context: BuildContext, usedGlobally: Set<number>): number[] {
-  const taken = new Set(usedGlobally);
+/** Um jogo em ordem crescente. `taken` volta como entrou: quem aceita o jogo é que o marca. */
+function pickNumbers(context: BuildContext, taken: Uint8Array): number[] {
   const picked: number[] = [];
   while (picked.length < context.gameSize) {
     const number = pickFromTiers(context.numberTiers, taken, context.random);
     if (number === null) throw new Error('Dezenas elegíveis esgotadas');
-    taken.add(number);
-    picked.push(number);
+    taken[number] = 1;
+    let slot = picked.length;
+    while (slot > 0 && picked[slot - 1] > number) {
+      picked[slot] = picked[slot - 1];
+      slot--;
+    }
+    picked[slot] = number;
   }
-  return picked.sort((a, b) => a - b);
+  for (const number of picked) taken[number] = 0;
+  return picked;
 }
 
 /**
@@ -246,8 +279,8 @@ function pickNumbers(context: BuildContext, usedGlobally: Set<number>): number[]
  * nunca devolve um jogo incompleto enquanto houver dezena disponível.
  */
 function pickFromTiers(
-  tiers: NumberPerformance[][],
-  taken: Set<number>,
+  tiers: readonly Tier[],
+  taken: Uint8Array,
   random: RandomSource,
 ): number | null {
   const roll = random.nextFloat();
@@ -259,33 +292,49 @@ function pickFromTiers(
         : LOW_TIER_INDEX;
 
   for (let offset = 0; offset < tiers.length; offset++) {
-    const candidates = tiers[(start + offset) % tiers.length].filter(
-      (performance) => !taken.has(performance.number),
-    );
-    if (candidates.length > 0) {
-      return weightedPick(candidates, random);
-    }
+    const number = weightedPick(tiers[(start + offset) % tiers.length], taken, random);
+    if (number !== null) return number;
   }
   return null;
 }
 
-/** Roleta proporcional ao peso; pesos todos nulos degeneram em uniforme. */
-function weightedPick(candidates: NumberPerformance[], random: RandomSource): number {
-  const total = candidates.reduce(
-    (sum, candidate) => sum + Math.max(0, candidate.weight),
-    0,
-  );
-  if (total <= 0) {
-    return candidates[random.nextInt(candidates.length)].number;
-  }
-  let threshold = random.nextFloat() * total;
-  for (const candidate of candidates) {
-    threshold -= Math.max(0, candidate.weight);
-    if (threshold <= 0) {
-      return candidate.number;
+/**
+ * Roleta proporcional ao peso entre as dezenas livres do tier; pesos todos
+ * nulos degeneram em uniforme. `null` quando o tier não tem dezena livre.
+ *
+ * WHY (laços sem listas intermediárias): é o ponto mais quente do backtesting,
+ * chamado milhões de vezes. A soma dos pesos percorre as livres em ordem, e não
+ * por subtração: a ordem das contas faz parte da paridade com o Kotlin.
+ */
+function weightedPick(
+  { numbers, weights }: Tier,
+  taken: Uint8Array,
+  random: RandomSource,
+): number | null {
+  let total = 0;
+  let free = 0;
+  for (let i = 0; i < numbers.length; i++) {
+    if (taken[numbers[i]] === 0) {
+      total += weights[i];
+      free++;
     }
   }
-  return candidates[candidates.length - 1].number;
+  if (free === 0) return null;
+
+  const uniform = total <= 0;
+  let threshold = uniform ? random.nextInt(free) : random.nextFloat() * total;
+  let last: number | null = null;
+  for (let i = 0; i < numbers.length; i++) {
+    if (taken[numbers[i]] !== 0) continue;
+    last = numbers[i];
+    if (uniform) {
+      if (threshold-- === 0) return last;
+    } else {
+      threshold -= weights[i];
+      if (threshold <= 0) return last;
+    }
+  }
+  return last;
 }
 
 /**
@@ -301,11 +350,11 @@ function weightedPick(candidates: NumberPerformance[], random: RandomSource): nu
  * disputada de todas. Sem informação que ordene as dezenas, o único sorteio
  * defensável é o uniforme, e é o que um tier único produz.
  */
-function tiersOf(performances: NumberPerformance[]): NumberPerformance[][] {
+function tiersOf(performances: NumberPerformance[]): Tier[] {
   const weights = performances.map((performance) => performance.weight);
   const spread = Math.max(...weights) - Math.min(...weights);
   if (spread <= UNINFORMATIVE_WEIGHT_SPREAD) {
-    return [performances];
+    return [tierOf(performances)];
   }
 
   const ranked = [...performances].sort(
@@ -313,10 +362,17 @@ function tiersOf(performances: NumberPerformance[]): NumberPerformance[][] {
   );
   const [topCut, midCut] = tierCuts(ranked.length);
   return [
-    ranked.slice(0, topCut),
-    ranked.slice(topCut, midCut),
-    ranked.slice(midCut),
+    tierOf(ranked.slice(0, topCut)),
+    tierOf(ranked.slice(topCut, midCut)),
+    tierOf(ranked.slice(midCut)),
   ];
+}
+
+function tierOf(performances: readonly NumberPerformance[]): Tier {
+  return {
+    numbers: performances.map((performance) => performance.number),
+    weights: Float64Array.from(performances, (performance) => Math.max(0, performance.weight)),
+  };
 }
 
 /**
@@ -327,7 +383,7 @@ function tiersOf(performances: NumberPerformance[]): NumberPerformance[][] {
 function buildTrevoTiers(
   lottery: Lottery,
   trevoPerformances: NumberPerformance[],
-): NumberPerformance[][] {
+): Tier[] {
   const universe = trevoUniverse(lottery);
   const covered = trevoPerformances.filter((performance) =>
     universe.includes(performance.number),

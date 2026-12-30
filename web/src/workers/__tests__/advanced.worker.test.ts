@@ -7,7 +7,7 @@ import { createSeededRandom } from '../../engine/random';
 import { runStrategyBenchmark } from '../../engine/strategyBenchmark';
 import { multiCutWalkForward, stabilityAnalysis } from '../../engine/walkForwardMulti';
 import { Draw, Lottery } from '../../types/domain';
-import { computeAdvanced } from '../advanced.worker';
+import { computeAdvanced, fairnessInParts, partsFor } from '../advanced.worker';
 
 const SEED = 20261223;
 
@@ -73,5 +73,36 @@ describe.each(Object.values(Lottery))('computeAdvanced em %s', (lottery) => {
         kind: 'bankroll', lottery, draws, gamesPerContest: 2, initialBankroll: 1000, ticketCost: 6, prizeTable, seed: SEED,
       }),
     ).toEqual(expected);
+  });
+});
+
+describe('fairness dividido entre workers', () => {
+  const request = { kind: 'fairness', lottery: Lottery.QUINA, draws: history(Lottery.QUINA), seed: SEED } as const;
+  const whole = computeAdvanced<'fairness'>(request);
+
+  it('dá o mesmo resultado que o cálculo inteiro, com as partes fora de ordem', async () => {
+    const seen: number[] = [];
+    const result = await fairnessInParts(request, 3, async (part) => {
+      await new Promise((resolve) => setTimeout(resolve, (3 - part.part!.index) * 5));
+      seen.push(part.part!.index);
+      return computeAdvanced<'walkForward'>(part);
+    });
+    expect(seen).toEqual([2, 1, 0]);
+    expect(result).toEqual(whole);
+  });
+
+  it('refaz tudo sem dividir quando uma parte falha', async () => {
+    const result = await fairnessInParts(request, 3, async (part) => {
+      if (part.part!.index === 1) throw new Error('worker não abriu');
+      return computeAdvanced<'walkForward'>(part);
+    });
+    expect(result).toEqual(whole);
+  });
+
+  it('divide só históricos longos e deixa um núcleo livre', () => {
+    expect(partsFor(417, 8)).toBe(1);
+    expect(partsFor(3099, 8)).toBe(7);
+    expect(partsFor(3099, 32)).toBe(8);
+    expect(partsFor(3099, 1)).toBe(1);
   });
 });
