@@ -1,0 +1,163 @@
+{
+  "aprovado": true,
+  "commit": "8b798954dc3f45d3cef34390486d2778466851ff",
+  "motorSha256": "a8e2084b921fc44f40b790347bd03456cc6861ff25427d200090f8a3952d3576",
+  "semente": 20261230,
+  "modalidades": {
+    "Mega-Sena": {
+      "chanceExata": [
+        {
+          "caso": "A",
+          "concursos": 200,
+          "repeticoes": 500,
+          "medidas": [
+            {
+              "medida": "acertos",
+              "total": 300181,
+              "esperado": 300000,
+              "z": 0.48849719157108723
+            },
+            {
+              "medida": "apostasPremiadas",
+              "total": 234,
+              "esperado": 217.6220531137642,
+              "z": 1.1114273557991956
+            },
+            {
+              "medida": "concursosPremiados",
+              "total": 234,
+              "esperado": 217.62205311398608,
+              "z": 1.1114273557830079
+            }
+          ],
+          "aprovado": true
+        },
+        {
+          "caso": "B",
+          "concursos": 100000,
+          "repeticoes": 1,
+          "medidas": [
+            {
+              "medida": "acertos",
+              "total": 300581,
+              "esperado": 300000,
+              "z": 1.5680489961480757
+            },
+            {
+              "medida": "apostasPremiadas",
+              "total": 211,
+              "esperado": 217.6220531137642,
+              "z": -0.44938056236939755
+            },
+            {
+              "medida": "concursosPremiados",
+              "total": 211,
+              "esperado": 217.62205311398608,
+              "z": -0.4493805623839982
+            }
+          ],
+          "aprovado": true
+        }
+      ],
+      "controleNegativo": {
+        "historicos": 2000,
+        "concursos": 400,
+        "repeticoes": 39,
+        "alarmes": 58,
+        "taxa": 0.029,
+        "wilson95": {
+          "lower": 0.022500401616129873,
+          "upper": 0.03730545692281039
+        },
+        "aprovado": true
+      },
+      "controlePositivo": {
+        "historicos": 100,
+        "concursos": 3099,
+        "repeticoes": 199,
+        "peso": 3,
+        "acima": 100,
+        "abaixo": 0,
+        "aprovado": true
+      }
+    },
+    "Quina": {
+      "chanceExata": [
+        {
+          "caso": "A",
+          "concursos": 200,
+          "repeticoes": 500,
+          "medidas": [
+            {
+              "medida": "acertos",
+              "total": 156117,
+              "esperado": 156250,
+              "z": -0.4164742844111237
+            },
+            {
+              "medida": "apostasPremiadas",
+              "total": 14702,
+              "esperado": 14629.274789167437,
+              "z": 0.6356914457698171
+            },
+            {
+              "medida": "concursosPremiados",
+              "total": 14386,
+              "esperado": 14329.774156556241,
+              "z": 0.5074594567705448
+            }
+          ],
+          "aprovado": true
+        },
+        {
+          "caso": "B",
+          "concursos": 100000,
+          "repeticoes": 1,
+          "medidas": [
+            {
+              "medida": "acertos",
+              "total": 156064,
+              "esperado": 156250,
+              "z": -0.582437721056158
+            },
+            {
+              "medida": "apostasPremiadas",
+              "total": 14524,
+              "esperado": 14629.274789167437,
+              "z": -0.9202074791235418
+            },
+            {
+              "medida": "concursosPremiados",
+              "total": 14237,
+              "esperado": 14329.774156556241,
+              "z": -0.8373217759813126
+            }
+          ],
+          "aprovado": true
+        }
+      ],
+      "controleNegativo": {
+        "historicos": 2000,
+        "concursos": 400,
+        "repeticoes": 39,
+        "alarmes": 50,
+        "taxa": 0.025,
+        "wilson95": {
+          "lower": 0.01901442350399248,
+          "upper": 0.032806771413197815
+        },
+        "aprovado": true
+      },
+      "controlePositivo": {
+        "historicos": 100,
+        "concursos": 7192,
+        "repeticoes": 199,
+        "peso": 3,
+        "acima": 100,
+        "abaixo": 0,
+        "aprovado": true
+      }
+    }
+  },
+  "geradoEm": "2026-12-30T03:15:50.048Z"
+}
