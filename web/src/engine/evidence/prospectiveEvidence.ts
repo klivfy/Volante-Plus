@@ -39,7 +39,7 @@ export interface EvidenceState {
   maxEvidence: number;
 }
 
-function validLabels(labels: readonly number[], drawn: number, universe: number): boolean {
+export function validLabels(labels: readonly number[], drawn: number, universe: number): boolean {
   return labels.length === drawn && new Set(labels).size === drawn &&
     labels.every((label) => Number.isInteger(label) && label >= 1 && label <= universe);
 }

@@ -14,6 +14,8 @@ test('placar abre pela Análise Avançada e traz a ressalva', async ({ page }) =
   await expect(page.getByTestId('scoreboard-evidence')).toHaveText(/ de 60$/);
   await expect(page.getByRole('table', { name: 'Concursos contados' })).toBeVisible();
   await expect(page.getByText(/3064 a 3099 já tinham sido sorteados/)).toBeVisible();
+  // A contagem da rede neural só existe no programa de Windows.
+  await expect(page.getByTestId('network-evidence')).toHaveCount(0);
 });
 
 test('painel de evidência compara períodos e trata a pista da Mega-Sena como hipótese', async ({ page }) => {

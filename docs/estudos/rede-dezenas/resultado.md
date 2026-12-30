@@ -40,6 +40,9 @@ O mais provável é a contagem terminar sem confirmação.
 - Os pesos ficam em `redes.json`, com o SHA-256 completo, e não mudam.
 - A evidência `E` começa em 1 e só pode influir nos jogos se alcançar 60 em até 2.000 concursos,
   todos conferidos com a Caixa. O gerador não tem hoje nenhuma ligação com a rede.
+- No programa do Windows, o Placar de previsões mostra a contagem. Ele não mostra as dezenas que a
+  rede prefere. O cálculo está em `web/src/engine/evidence/networkEvidence.ts`, conferido com o
+  código do estudo pelos casos que `exportar.py` grava.
 - A Mega da Virada de 2026, concurso 3.100, será o primeiro da Mega-Sena a contar.
 
 ## Detalhes do código que o protocolo não dizia

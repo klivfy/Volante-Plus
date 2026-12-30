@@ -25,6 +25,10 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 - Critério do teste de uma rede neural para as dezenas, antes de treinar
   (`docs/estudos/rede-dezenas/protocolo.md`). Nada muda na geração.
 
+- Redes das dezenas da Mega-Sena e da Quina treinadas uma vez e publicadas em 30/12/2026. O treino não
+  mostrou sinal de previsão. No programa do Windows (só nele), o Placar de previsões conta a evidência
+  nos concursos novos. Nada muda na geração (`docs/estudos/rede-dezenas/resultado.md`).
+
 ### Adicionado (teste contra o acaso)
 
 - Programa do Windows (só nele): a Análise Avançada compara os pesos do histórico com os mesmos pesos
