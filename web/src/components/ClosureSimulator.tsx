@@ -7,9 +7,8 @@ import AccordionSummary from '@mui/material/AccordionSummary';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
-import { closureCost, offeredGuarantees } from '@/engine/closureDesigner';
+import { offeredGuarantees } from '@/engine/closureDesigner';
 import { compareClosures } from '@/engine/closureSimulator';
-import { ClosurePreview } from '@/hooks/useClosurePreview';
 import { formatBrl } from '@/lib/formatMoney';
 import { Lottery } from '@/types/domain';
 
@@ -17,9 +16,6 @@ export interface ClosureSimulatorProps {
   lottery: Lottery;
   /** Dezenas já marcadas: a linha desse tamanho fica em destaque. */
   poolSize: number;
-  /** Garantia escolhida, a que `preview` se refere. */
-  guarantee: number;
-  preview: ClosurePreview;
 }
 
 /** Quanto custa cada tamanho de fechamento e cada garantia, antes de marcar as dezenas. */
@@ -43,10 +39,9 @@ export default function ClosureSimulator(props: ClosureSimulatorProps) {
   );
 }
 
-function SimulatorTable({ lottery, poolSize, guarantee, preview }: ClosureSimulatorProps) {
+function SimulatorTable({ lottery, poolSize }: ClosureSimulatorProps) {
   const { t } = useTranslation();
   const rows = compareClosures(lottery);
-  const approximate = rows.some((row) => row.options.some((option) => !option.exact));
   return (
     <>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('simulator.intro')}</Typography>
@@ -85,29 +80,24 @@ function SimulatorTable({ lottery, poolSize, guarantee, preview }: ClosureSimula
                 </th>
               </tr>
               <tr>
-                {row.options.map((option) => {
-                  // Com as dezenas marcadas, o total da garantia escolhida já é o do lote.
-                  const known = current && option.guarantee === guarantee && preview.status === 'ready';
-                  const games = known ? preview.games : option.games;
-                  return (
-                    <td key={option.guarantee}>
-                      <Box component="span" sx={{ display: 'block' }}>
-                        {t(known || option.exact ? 'simulator.games' : 'simulator.gamesAbout', { count: games })}
-                      </Box>
-                      <Box component="span" sx={{ display: 'block' }}>{formatBrl(closureCost(games, lottery))}</Box>
-                      <Box component="span" sx={{ display: 'block', color: 'text.secondary' }}>
-                        {t('simulator.oneIn', { oneIn: Math.round(1 / option.probability).toLocaleString('pt-BR') })}
-                      </Box>
-                    </td>
-                  );
-                })}
+                {row.options.map((option) => (
+                  <td key={option.guarantee}>
+                    <Box component="span" sx={{ display: 'block' }}>
+                      {t('simulator.games', { count: option.games })}
+                    </Box>
+                    <Box component="span" sx={{ display: 'block' }}>{formatBrl(option.cost)}</Box>
+                    <Box component="span" sx={{ display: 'block', color: 'text.secondary' }}>
+                      {t('simulator.oneIn', { oneIn: Math.round(1 / option.probability).toLocaleString('pt-BR') })}
+                    </Box>
+                  </td>
+                ))}
               </tr>
             </tbody>
           );
         })}
       </Box>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-        {t('simulator.note')} {approximate && t('simulator.approximate')}
+        {t('simulator.note')}
       </Typography>
     </>
   );
